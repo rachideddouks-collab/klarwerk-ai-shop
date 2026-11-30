@@ -12,12 +12,18 @@ const TYPES = {
 };
 
 http.createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split("?")[0]);
+  // Online liegt die Seite unter /klarwerk-ai-shop/ (nur die 404-Seite nutzt diese Pfade)
+  let p = decodeURIComponent(req.url.split("?")[0]).replace(/^\/klarwerk-ai-shop(?=\/)/, "");
   if (p.endsWith("/")) p += "index.html";
   const file = path.resolve(ROOT, "." + p);
   if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404); return res.end("Nicht gefunden"); }
+    if (err) {
+      return fs.readFile(path.join(ROOT, "404.html"), (e, seite) => {
+        res.writeHead(404, { "Content-Type": TYPES[".html"], "Cache-Control": "no-store" });
+        res.end(e ? "Nicht gefunden" : seite);
+      });
+    }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
     res.end(data);
   });

@@ -5,19 +5,19 @@ Stand: 30.11.2026. Status: **Auswahl freigegeben, Originale am 30.11.2026 herunt
 Für alle sechs Fotos gilt:
 - **Lizenz:** Pexels-Lizenz, https://www.pexels.com/license/ (gelesen am 30.11.2026)
 - **Bedingungen:** kostenlos, auch bearbeitet nutzbar, Namensnennung nicht nötig; erkennbare Personen nicht in schlechtem Licht zeigen; keine Empfehlung durch Personen oder Marken andeuten; unveränderte Kopien nicht verkaufen; nicht auf Bildportalen weitergeben; nicht als Teil einer Marke oder eines Firmennamens nutzen
-- **Änderungen (30.11.2026):** Produktbilder auf 16 : 9 zugeschnitten und auf 1200 × 675 px verkleinert, Startbild auf 4 : 3 mit 1200 × 900 px; als WebP (Qualität 82) gespeichert, ohne EXIF-Daten (nur Farbprofil). 16 : 9 und 4 : 3 entsprechen den Seitenverhältnissen, die das Layout schon zeigt. Ausschnitt mittig, außer Roboterarm (oben, damit die Kamera ganz zu sehen ist) und Besprechungsraum (unten, damit der Tisch zu sehen ist).
-- **Dateigrößen:** Fertigungshalle 130 KB, Planungstafel 22 KB, Serverschränke 157 KB, Roboterarm 19 KB, Tablet 42 KB, Besprechungsraum 51 KB (alle unter 300 KB).
+- **Änderungen (30.11.2026):** Produktbilder auf 16 : 9 zugeschnitten und auf 1200 × 675 px verkleinert, Startbild auf 4 : 3 mit 1200 × 900 px; als WebP (Qualität 82) gespeichert, ohne EXIF-Daten (nur Farbprofil). 16 : 9 und 4 : 3 entsprechen den Seitenverhältnissen, die das Layout schon zeigt. Ausschnitt mittig, außer Roboterarm (oben, damit die Kamera ganz zu sehen ist) und Besprechungsraum (unten, damit der Tisch zu sehen ist). Neues Titelbild (30.11.2026): mittig auf 4 : 3.
+- **Dateigrößen:** Roboterhand 36 KB, Planungstafel 22 KB, Serverschränke 157 KB, Roboterarm 19 KB, Tablet 42 KB, Besprechungsraum 51 KB (alle unter 300 KB).
 
 ## 1 · Startseite
 | Angabe | Eintrag |
 |---|---|
-| Datei | fertigungshalle-gang.webp |
+| Datei | roboterhand-netz.webp |
 | Seite | Startseite, Titelbild (erster sichtbarer Bereich, nicht verzögert laden) |
-| Quelle | https://www.pexels.com/photo/industrial-factory-interior-with-conveyor-belt-34718926/ |
-| Urheber | Yetkin Ağaç |
-| Original | 7008 × 4672 px, hochgeladen 13.11.2025 |
-| Alternativtext | Gang durch eine Fertigungshalle mit Förderanlage und gelben Geländern |
-| Rechteprüfung | keine Personen; einzige Schrift ist die Typenbezeichnung „NV.60“ an einem Deckengerät, kein Logo |
+| Quelle | https://www.pexels.com/photo/robot-pointing-on-a-wall-8386440/ |
+| Urheber | Tara Winstead |
+| Original | 6177 × 4118 px, hochgeladen 18.06.2021 (bilder-original/7-roboterhand-netz.jpg) |
+| Alternativtext | Roboterhand zeigt auf ein Netz aus verbundenen Lichtpunkten |
+| Rechteprüfung | Entscheidungsweg Tag 46: keine Personen, in der Vergrößerung keine Marken, Logos oder Kunstwerke gesehen; sinnbildliches Titelbild, kein Produktfoto; Original ohne GPS-Daten; auf der Bildseite kein Hinweis auf KI-Erzeugung gefunden |
 | Abgerufen am | 30.11.2026 (Original in bilder-original/, nicht im Repository) |
 
 ## 2 · Strategie
@@ -88,12 +88,18 @@ Für alle sechs Fotos gilt:
 | https://www.pexels.com/photo/30990853/ | Herstellername auf einer Maschine lesbar |
 | https://www.pexels.com/photo/36823725/ | Firmenname und Schautafel lesbar |
 | Fotos mit erkennbaren Personen | Einwilligung nicht nachweisbar (KUG § 22) |
+| https://www.pexels.com/photo/industrial-factory-interior-with-conveyor-belt-34718926/ (Yetkin Ağaç) | bis 30.11.2026 Titelbild; ersetzt, weil das Motiv keinen Bezug zu KI zeigt; Datei in archiv/startbild-fertigungshalle/ |
+| https://www.pexels.com/photo/36522029/, /18471441/, /18471453/, /8438976/, /16544056/, /8438865/ | Titelbild-Suche: Firmenname, Logo oder Schriftzug sichtbar |
+| https://www.pexels.com/photo/32026165/ | Titelbild-Suche: Bedienpult im Science-Fiction-Stil, geschütztes Design möglich |
+| https://www.pexels.com/photo/17483874/ | Titelbild-Suche: Grafik eines Firmenkontos, kein Foto |
+| https://www.pexels.com/photo/person-reaching-out-to-a-robot-8386434/ | Titelbild-Vorschlag B, nicht gewählt |
 
 ## Nachweis beim Herunterladen
 Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
 - je Foto ein Bildschirmfoto der Bildseite (Urheber, „License: Free“, Maße, Datum),
 - zwei Bildschirmfotos der Lizenzseite (erlaubt, nicht erlaubt),
 - `seitentexte_2026-11-30.txt` mit Adressen, Lizenztext und Angaben je Foto,
-- `Nachweise_Pexels_2026-11-30.pdf` (8 Seiten): Zusammenstellung aus diesen Bildschirmfotos und Texten.
+- `Nachweise_Pexels_2026-11-30.pdf` (8 Seiten): Zusammenstellung aus diesen Bildschirmfotos und Texten (enthält noch das frühere Titelbild).
+- Neues Titelbild: `7-roboterhand-netz_2026-11-30.jpg`, `7-roboterhand-netz-angaben_2026-11-30.jpg`, `seitentext_7-roboterhand-netz_2026-11-30.txt` und `Nachweis_Pexels_8386440_2026-11-30.pdf` (Zusammenstellung).
 
 Urheber, Maße und Upload-Datum auf den Seiten stimmen mit den Tabellen oben überein. Das PDF ist kein Ausdruck der Originalseiten; das Handout nennt PDF als Beispiel für das Speichern („z. B.“).

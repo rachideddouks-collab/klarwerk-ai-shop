@@ -1,5 +1,5 @@
 Fotos (Pexels-Lizenz, https://www.pexels.com/license/, abgerufen am 30.11.2026; zugeschnitten, verkleinert, als WebP gespeichert):
-- fertigungshalle-gang.webp: Titelbild Startseite, Foto von Yetkin Ağaç auf Pexels
+- roboterhand-netz.webp: Titelbild Startseite, Foto von Tara Winstead auf Pexels
 - planungstafel-haftzettel.webp: Strategie, Foto von Walls.io auf Pexels
 - serverschraenke-gang.webp: Governance, Foto von Brett Sayles auf Pexels
 - roboterarm-greifer.webp: Automatisierung, Foto von Pavel Danilyuk auf Pexels

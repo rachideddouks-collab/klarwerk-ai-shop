@@ -42,16 +42,16 @@
   /* 2 · Warenkorb (Demo, alle Seiten)
      Produktliste: einzige Stelle mit Preisen (netto, in Cent). Links gelten ab dem Ordner website/.
      min: kleinste Menge. monate: Menge bedeutet Monate (Head of AI, Mindestlaufzeit 3 Monate).
-     pakete: nur bei Bundles, die enthaltenen Pakete. */
+     pakete: nur bei Bundles, die enthaltenen Pakete. dauer: Laufzeit in Wochen (nicht beim Head of AI). */
   var PRODUKTE = {
-    "strategie":       { kurz: "Strategie", name: "Conversational AI & Digital Analytics Strategy", preis: 520000,  link: "produkte/strategie.html",       min: 1 },
-    "governance":      { kurz: "Governance", name: "Data Governance, Compliance & AI",               preis: 590000,  link: "produkte/governance.html",      min: 1 },
-    "automatisierung": { kurz: "Automatisierung", name: "AI Automation & LowCode Integration",            preis: 890000,  link: "produkte/automatisierung.html", min: 1 },
-    "agenten-bi":      { kurz: "Agenten & BI", name: "AI Agents & Generative Business Intelligence",   preis: 1190000, link: "produkte/agenten-bi.html",      min: 1 },
+    "strategie":       { kurz: "Strategie", name: "Conversational AI & Digital Analytics Strategy", preis: 520000,  link: "produkte/strategie.html",       min: 1, dauer: 4 },
+    "governance":      { kurz: "Governance", name: "Data Governance, Compliance & AI",               preis: 590000,  link: "produkte/governance.html",      min: 1, dauer: 4 },
+    "automatisierung": { kurz: "Automatisierung", name: "AI Automation & LowCode Integration",            preis: 890000,  link: "produkte/automatisierung.html", min: 1, dauer: 5 },
+    "agenten-bi":      { kurz: "Agenten & BI", name: "AI Agents & Generative Business Intelligence",   preis: 1190000, link: "produkte/agenten-bi.html",      min: 1, dauer: 6 },
     "head-of-ai":      { kurz: "Head of AI", name: "Strategic AI Business Management (Head of AI)",  preis: 690000,  link: "produkte/head-of-ai.html",      min: 3, monate: true },
-    "startpaket":      { kurz: "Startpaket", name: "Startpaket: Strategie + Governance",             preis: 1060000, link: "index.html#bundles-titel",      min: 1, pakete: ["strategie", "governance"] },
-    "umsetzungspaket": { kurz: "Umsetzungspaket", name: "Umsetzungspaket: Automatisierung + Agenten & BI", preis: 1980000, link: "index.html#bundles-titel",     min: 1, pakete: ["automatisierung", "agenten-bi"] },
-    "komplettpaket":   { kurz: "Komplettpaket", name: "Komplettpaket: Strategie, Governance, Automatisierung, Agenten & BI", preis: 3000000, link: "index.html#bundles-titel", min: 1, pakete: ["strategie", "governance", "automatisierung", "agenten-bi"] }
+    "startpaket":      { kurz: "Startpaket", name: "Startpaket: Strategie + Governance",             preis: 1060000, link: "index.html#bundles-titel",      min: 1, dauer: 8, pakete: ["strategie", "governance"] },
+    "umsetzungspaket": { kurz: "Umsetzungspaket", name: "Umsetzungspaket: Automatisierung + Agenten & BI", preis: 1980000, link: "index.html#bundles-titel",     min: 1, dauer: 11, pakete: ["automatisierung", "agenten-bi"] },
+    "komplettpaket":   { kurz: "Komplettpaket", name: "Komplettpaket: Strategie, Governance, Automatisierung, Agenten & BI", preis: 3000000, link: "index.html#bundles-titel", min: 1, dauer: 19, pakete: ["strategie", "governance", "automatisierung", "agenten-bi"] }
   };
   var MAX_MONATE = 99;
   // Pakete und Bundles liegen genau einmal im Warenkorb; nur beim Head of AI ist die Menge (Monate) wählbar
@@ -139,6 +139,11 @@
   ["mouseenter", "focusin"].forEach(function (t) { toast.addEventListener(t, function () { window.clearTimeout(timer); }); });
   ["mouseleave", "focusout"].forEach(function (t) { toast.addEventListener(t, starteTimer); });
 
+  // Anfragen sind nur simuliert (Erstgespräch, Frage zum Paket): kurze Einblendung, nichts wird versendet
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("button[data-demo]")) melde("Demo: Ihre Anfrage wurde nicht versendet.");
+  });
+
   // „In den Warenkorb“: Paket einmal hinzufügen (Head of AI mit 3 Monaten), Button bestätigt kurz.
   // Ein Bundle ersetzt enthaltene Artikel; was schon enthalten ist, wird nicht zusätzlich aufgenommen.
   document.querySelectorAll("button[data-id]").forEach(function (b) {
@@ -170,6 +175,14 @@
     });
   });
 
+  /* Link auf #konditionen (FAQ): die Abschnitte zu Zahlung, Rücktritt und Kündigung öffnen */
+  var oeffneKonditionen = function () {
+    if (window.location.hash !== "#konditionen") return;
+    document.querySelectorAll("details[data-konditionen]").forEach(function (d) { d.open = true; });
+  };
+  oeffneKonditionen();
+  window.addEventListener("hashchange", oeffneKonditionen);
+
   /* Aufklappbare Details: am Handy zugeklappt, darüber offen (ohne JavaScript bleiben die Karten offen) */
   var handy = window.matchMedia("(max-width: 560px)");
   var klappe = function () {
@@ -181,7 +194,7 @@
 
   /* Startseite: aktuellen Bereich im Menü markieren */
   if (nav && document.getElementById("top")) {
-    var ziele = [["orientierung", 'a[href="#orientierung"]'], ["produkte", 'a[href="#produkte"]'], ["service", 'a[href="service/index.html"]'], ["ueber-uns", 'a[href="#ueber-uns"]'], ["kontakt", 'a[href="#kontakt"]']]
+    var ziele = [["orientierung", 'a[href="#orientierung"]'], ["produkte", 'a[href="#produkte"]'], ["service", 'a[href="#service"]'], ["ueber-uns", 'a[href="#ueber-uns"]'], ["kontakt", 'a[href="#kontakt"]']]
       .map(function (z) { return { bereich: document.getElementById(z[0]), link: nav.querySelector(z[1]) }; })
       .filter(function (z) { return z.bereich && z.link; });
     var markiere = function () {
@@ -274,7 +287,9 @@
 
         var name = el("div", { "class": "korb-name" });
         name.appendChild(el("a", { href: p.link }, p.name));
-        name.appendChild(el("span", { "class": "korb-einzel" }, p.monate ? mengeText(p, a.menge) + " × " + formatiere(p.preis) : "Festpreis"));
+        name.appendChild(el("span", { "class": "korb-einzel" }, p.monate
+          ? mengeText(p, a.menge) + " × " + formatiere(p.preis) + " · mindestens " + p.min + " Monate"
+          : "Festpreis · Laufzeit " + p.dauer + " Wochen"));
         li.appendChild(name);
 
         if (p.monate) {
@@ -308,7 +323,16 @@
       var abschluss = el("div", { "class": "korb-abschluss" });
       abschluss.appendChild(el("h2", { "class": "korb-box-titel" }, "Zusammenfassung"));
       var summen = el("dl", { "class": "korb-summen" });
-      [["Zwischensumme netto", netto, ""], ["zzgl. " + MWST_PROZENT + " % MwSt.", mwst, ""], ["Gesamtbetrag", netto + mwst, "gesamt"]].forEach(function (r) {
+      var rechenzeilen = [["Zwischensumme netto", netto, ""], ["zzgl. " + MWST_PROZENT + " % MwSt.", mwst, ""], ["Gesamtbetrag", netto + mwst, "gesamt"]];
+      // Pakete und Monatsleistung zusammen: Einmalbetrag und Monate zuerst getrennt ausweisen
+      var monatlich = korb.filter(function (a) { return PRODUKTE[a.id].monate; });
+      if (monatlich.length && monatlich.length < korb.length) {
+        var summeMonate = monatlich.reduce(function (s, a) { return s + PRODUKTE[a.id].preis * a.menge; }, 0);
+        rechenzeilen = [["Pakete (einmalig)", netto - summeMonate, ""]].concat(monatlich.map(function (a) {
+          return [PRODUKTE[a.id].kurz + ", " + mengeText(PRODUKTE[a.id], a.menge), PRODUKTE[a.id].preis * a.menge, ""];
+        }), rechenzeilen);
+      }
+      rechenzeilen.forEach(function (r) {
         var zeile = el("div", r[2] ? { "class": r[2] } : {});
         zeile.appendChild(el("dt", {}, r[0]));
         zeile.appendChild(el("dd", {}, formatiere(r[1])));
@@ -316,6 +340,9 @@
       });
       abschluss.appendChild(summen);
       abschluss.appendChild(el("p", { "class": "korb-hinweis" }, "Digitale Leistung, kein Versand. Angebot nur für Unternehmen."));
+      var konditionen = el("p", { "class": "korb-konditionen" });
+      konditionen.appendChild(el("a", { href: "service/faq.html#konditionen" }, "Zahlung, Rücktritt und Kündigung"));
+      abschluss.appendChild(konditionen);
       abschluss.appendChild(el("button", { type: "button", "class": "btn", "data-aktion": "bestellen" }, "Demo-Bestellung absenden"));
       layout.appendChild(abschluss);
       bereich.appendChild(layout);

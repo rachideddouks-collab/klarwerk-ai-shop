@@ -19,6 +19,7 @@ Klarwerk-AI/
 │   ├── warenkorb.html (Warenkorb-Seite, Inhalt baut js/app.js auf; seit 26.11.2026)
 │   ├── impressum.html, datenschutz.html (Platzhalter; seit 26.11.2026)
 │   ├── bildnachweis.html (Herkunft und Lizenz aller Bilder; seit 30.11.2026)
+│   ├── 404.html („Seite nicht gefunden“)
 │   ├── css/klarwerk.css
 │   ├── js/ (app.js: Handy-Menü, Produktliste mit Preisen, Warenkorb und Warenkorb-Seite, alle Seiten · reifegrad-test.js · potenzial-check.js)
 │   ├── fonts/ (SourceSans3.ttf, OFL.txt)
@@ -27,8 +28,8 @@ Klarwerk-AI/
 │   ├── leistungen/ (index.html: Übersicht mit Links auf die Produktseiten und Zusatzleistungen)
 │   ├── produkte/ (strategie.html, governance.html, automatisierung.html, agenten-bi.html, head-of-ai.html; seit 26.11.2026)
 │   └── service/ (index.html, faq.html)
-├── vorschau/ (45 ganzseitige Screenshots: 15 Seiten x 1440, 768, 390 px, Stand 30.11.2026; Namen seite_geraet-breite.jpg, Produktseiten als produkt-…)
-└── archiv/ (hero-entwuerfe/: verworfene SVG-Entwürfe)
+├── vorschau/ (48 ganzseitige Screenshots: 16 Seiten x 1440, 768, 390 px, Stand 30.11.2026; Namen seite_geraet-breite.jpg, Produktseiten als produkt-…)
+└── archiv/ (hero-entwuerfe/: verworfene SVG-Entwürfe; startbild-fertigungshalle/: früheres Titelfoto)
 ```
 Im Projekt, aber nicht im Repository (`.gitignore`): `bilder-original/` (Original-Fotos von Pexels und Lizenz-Nachweise als PDF in `nachweise/`).
 Außerhalb des Projekts: `C:\projekte\klarwerk_ai_privat\` (Pixabay-Original und früheres Titelfoto, nicht im Repository).

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KI-Reifegrad-Test – Klarwerk AI (Demo-Shop)</title>
   <meta name="description" content="Kostenloser Selbsttest: 12 Fragen in fünf Bereichen zeigen, wie KI-reif Ihr Unternehmen ist. Demo-Shop, alle Inhalte sind erfunden.">
-  <link rel="stylesheet" href="../css/klarwerk.css?v=2026-11-30-4">
+  <link rel="stylesheet" href="../css/klarwerk.css?v=2026-11-30-8">
   <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
-  <script src="../js/app.js?v=2026-11-30-4" defer></script>
-  <script src="../js/reifegrad-test.js?v=2026-11-30-4" defer></script>
+  <script src="../js/app.js?v=2026-11-30-8" defer></script>
+  <script src="../js/reifegrad-test.js?v=2026-11-30-8" defer></script>
 </head>
 <body class="seite-reifegrad">
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -27,9 +27,9 @@
       <button class="menue-btn" type="button" aria-expanded="false" aria-controls="hauptnav" hidden>Menü</button>
       <nav id="hauptnav" aria-label="Hauptnavigation">
         <ul>
-          <li><a href="../index.html#orientierung" aria-current="page">Orientierung</a></li>
+          <li><a href="../index.html#orientierung" aria-current="page">Selbsttest</a></li>
           <li><a href="../index.html#produkte">Leistungen</a></li>
-          <li><a href="../service/index.html">Service</a></li>
+          <li><a href="../index.html#service">Service</a></li>
           <li><a href="../index.html#ueber-uns">Über uns</a></li>
           <li class="nav-cta"><a href="../index.html#kontakt">Erstgespräch</a></li>
         </ul>
@@ -49,7 +49,7 @@
           <div class="track" aria-hidden="true"><div class="fill" id="fort-fill"></div></div>
         </div>
         <div id="quiz"></div>
-        <p class="note">Selbsteinschätzung zur Orientierung, keine Prüfung oder Zertifizierung. Ihre Antworten bleiben in Ihrem Browser. Erst wenn Sie „Ergebnis an Klarwerk AI senden“ wählen, öffnet sich ein E-Mail-Entwurf mit Ihrem ausgefüllten Ergebnis, den Sie prüfen und selbst abschicken. Der Shop überträgt nichts automatisch.</p>
+        <p class="note">Selbsteinschätzung zur Orientierung, keine Prüfung oder Zertifizierung. Ihre Antworten bleiben in Ihrem Browser. Es wird nichts versendet.</p>
       </section>
 
       <aside class="panel" id="ergebnis" tabindex="0" aria-live="polite" aria-label="Ihr Ergebnis">
@@ -64,10 +64,10 @@
             <div class="small" id="count">0 von 12 Fragen beantwortet</div>
           </div>
         </div>
-        <div class="bars" id="bars"></div>
         <div class="rec" id="rec"><strong>Ihr nächster Schritt</strong><p>Beantworten Sie die Fragen, dann erscheint hier Ihre Empfehlung.</p></div>
+        <div class="bars" id="bars"></div>
         <div class="btns">
-          <button id="send" type="button">Ergebnis an Klarwerk AI senden</button>
+          <button id="send" type="button">Ergebnis senden (Demo)</button>
           <button id="copy" type="button">Ergebnis kopieren</button>
           <button id="reset" type="button">Zurücksetzen</button>
         </div>

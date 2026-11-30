@@ -15,13 +15,14 @@ Alternativ lokale Vorschau mit Node.js (ohne Zusatzpakete): `node .claude/vorsch
 | Ordner / Datei | Zweck |
 |---|---|
 | `website/` | die fertige Website (statisch: HTML, CSS, etwas JavaScript, keine Server, keine externen Schriften) |
-| `website/css/klarwerk.css` | die gesamte Gestaltung aller 15 Seiten |
+| `website/css/klarwerk.css` | die gesamte Gestaltung aller 16 Seiten |
 | `website/js/` | `app.js` (Handy-Menü, Produktliste mit Preisen, Warenkorb und Warenkorb-Seite, alle Seiten), `reifegrad-test.js`, `potenzial-check.js` |
 | `.github/workflows/pages.yml` | veröffentlicht `website/` mit GitHub Pages |
 | `docs/` | Konzept, Projektanweisungen, Designsystem, Entscheidungen, Abnahme-Checkliste, Bildnachweise, Bildliste, Ordnerstruktur |
 | `CLAUDE.md` | Regeln für Claude (Kurzfassung aus `docs/`) |
-| `vorschau/` | 45 ganzseitige Screenshots aller 15 Seiten bei 1440 px (Rechner), 768 px (Tablet), 390 px (Handy), Stand 30.11.2026; Warenkorb mit Beispielinhalt |
+| `vorschau/` | 48 ganzseitige Screenshots aller 16 Seiten bei 1440 px (Rechner), 768 px (Tablet), 390 px (Handy), Stand 30.11.2026; Warenkorb mit Beispielinhalt |
 | `archiv/hero-entwuerfe/` | verworfene eigene Entwürfe für das Startbild (SVG) |
+| `archiv/startbild-fertigungshalle/` | früheres Titelfoto (Pexels, bis 30.11.2026) |
 
 Das frühere Titelbild (Pixabay) liegt nur noch außerhalb des Projekts in `C:\projekte\klarwerk_ai_privat\` und ist nicht Teil des Repositorys.
 
@@ -30,9 +31,10 @@ Das frühere Titelbild (Pixabay) liegt nur noch außerhalb des Projekts in `C:\p
 - `produkte/` je Paket eine Seite (strategie, governance, automatisierung, agenten-bi, head-of-ai)
 - `warenkorb.html` Warenkorb mit Summen, Monatswahl für Head of AI und Demo-Bestellung
 - `impressum.html`, `datenschutz.html` Platzhalterseiten
+- `404.html` Seite „Nicht gefunden“ (GitHub Pages zeigt sie bei unbekannten Adressen)
 - `bildnachweis.html` Herkunft und Lizenz aller Bilder (Fotos von Pexels)
-- `orientierung/reifegrad-test.html` KI-Reifegrad-Test (12 Fragen, Empfehlung sofort, Ergebnis auf Wunsch als E-Mail-Entwurf)
-- `orientierung/potenzial-check.html` Angebot KI-Startworkshop (Kurzüberblick mit Preis, Details zum Aufklappen, Kurzanfrage per E-Mail)
+- `orientierung/reifegrad-test.html` KI-Reifegrad-Test (12 Fragen, Empfehlung sofort, Senden nur simuliert)
+- `orientierung/potenzial-check.html` Angebot KI-Startworkshop (Kurzüberblick mit Preis, Details zum Aufklappen, Demo-Anfrage ohne Versand)
 - `leistungen/index.html` Paketübersicht (Tabelle mit Links zu den Produktseiten) und Zusatzleistungen
 - `service/index.html` Zusagen, Ablauf, Support; `service/faq.html` 7 häufige Fragen
 
@@ -52,3 +54,5 @@ Fertig und geprüft (siehe `docs/Abnahme-Checkliste.md`). Offene Punkte: Impress
 30.11.2026: Fotos von Pexels als Titel- und Produktbilder (WebP, optimiert), neue Seite `bildnachweis.html`, Bildregeln in `CLAUDE.md`. Screenshots in `vorschau/` neu erzeugt (48 Stück).
 
 30.11.2026: Prüfbericht zu Aufbau, Logik und Verständlichkeit umgesetzt (28 Punkte, siehe `docs/Entscheidungsprotokoll.md`). Screenshots in `vorschau/` neu erzeugt (45 Stück).
+
+30.11.2026: Zweite Prüfung umgesetzt (siehe `docs/Entscheidungsprotokoll.md`), neue Seite `404.html`, 48 Screenshots.

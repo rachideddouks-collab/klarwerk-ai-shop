@@ -392,6 +392,7 @@
     .seite-reifegrad .rec { border-top: 1px solid rgba(255,255,255,.4); margin-top: 18px; padding-top: 16px; }
     .seite-reifegrad .rec p { margin: 6px 0 0; }
     .seite-reifegrad .rec a { color: var(--weiss); }
+    .seite-reifegrad .rec .aktion { margin-top: 12px; }
     .seite-reifegrad .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     /* Knöpfe nur im Ergebnisfeld (sonst würden Warenkorb und Menü mit umgestaltet) */
     .seite-reifegrad .panel button, .seite-reifegrad .panel .btn { font: 600 16px "Source Sans 3", Arial, sans-serif; min-height: 44px; padding: 0 18px; border-radius: 4px; border: 2px solid var(--weiss); background: transparent; color: var(--weiss); cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
@@ -487,6 +488,8 @@
     /* mit .seite-potenzial davor, weil die Startseite ebenfalls ein Element mit id="meldung" hat */
     .seite-potenzial #meldung { margin-top: 16px; padding: 12px 16px; border-left: 4px solid var(--aktion); background: var(--flaeche); border-radius: 4px; min-height: 48px; }
     .seite-potenzial #meldung.fehler { border-left-color: #9B1C1C; }
+    .seite-potenzial #meldung:empty { margin: 0; padding: 0; border: 0; min-height: 0; }
+    .seite-potenzial .beispiel-rest { margin-top: 16px; }
 
     .seite-potenzial footer { padding: 32px 0; border-top: 0; }
     .seite-potenzial footer p { color: #E1E8F4; margin: 12px 0 0; font-size: 14px; }
@@ -624,6 +627,14 @@
       .seite-produkt .weiter .btn-zweit { margin-top: 0; }
     }
 
+    /* Handy: Produktbild flacher, damit der Warenkorb-Knopf früher erscheint */
+    @media (max-width: 560px) {
+      .seite-produkt .produkt-kopf .bild { aspect-ratio: 3 / 1; }
+      /* Ausschnitt so wählen, dass zu sehen ist, was der Alternativtext nennt: Tisch und Stühle; Kamera und Greifer */
+      .seite-produkt .produkt-kopf .bild[src$="besprechungsraum-leer.webp"] { object-position: 50% 100%; }
+      .seite-produkt .produkt-kopf .bild[src$="roboterarm-greifer.webp"] { aspect-ratio: 5 / 2; object-position: 50% 15%; }
+    }
+
     /* Startseite: Produktname als Link (bleibt Überschrift in Nachtblau, Unterstreichung zeigt den Link) */
     .karte h3 a { color: var(--marke); text-decoration: underline; text-decoration-thickness: 1px; }
     .karte h3 a:hover, .karte h3 a:focus-visible { color: var(--aktion); text-decoration-thickness: 2px; }
@@ -676,9 +687,9 @@
     /* Summen und Absenden: rechts, schmal */
     .korb-abschluss { max-width: 420px; margin-left: auto; }
     .korb-summen { margin: 0 0 12px; }
-    .korb-summen div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
+    .korb-summen div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 6px 0; } /* sehr große Beträge brechen bei 320 px unter die Bezeichnung um */
     .korb-summen dt, .korb-summen dd { margin: 0; }
-    .korb-summen dd { text-align: right; white-space: nowrap; }
+    .korb-summen dd { margin-left: auto; text-align: right; white-space: nowrap; }
     .korb-summen .gesamt { border-top: 2px solid var(--marke); margin-top: 6px; padding-top: 12px; align-items: baseline; }
     .korb-summen .gesamt dt { font-weight: 700; color: var(--marke); }
     .korb-summen .gesamt dd { font-size: 28px; font-weight: 700; color: var(--marke); }
@@ -730,6 +741,8 @@
     .start-knoepfe { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
     .start .start-knoepfe .btn { margin: 0; padding-left: 18px; padding-right: 18px; }
     .orient-liste .btn { margin: 0; }
+    .textlink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+    .produkte .intro .weiter { margin-top: 16px; }
     @media (min-width: 1101px) { .start .wrap { grid-template-columns: 1.35fr 1fr; } }
 
     /* Häkchenliste (Karten und Bundles) und aufklappbare Details */
@@ -749,11 +762,12 @@
     .karte details.mehr { flex-grow: 1; }
     .karte .dauer { color: var(--text-leise); margin: 0 0 8px; }
     .karte .ausschluss { color: var(--text-leise); font-size: 14px; margin: 8px 0 0; padding-left: 24px; }
+    .karte .reihenfolge { margin: 8px 0 0; padding-left: 24px; line-height: 1.45; }
+    .korb-konditionen { margin: 0 0 12px; }
+    .korb-konditionen a { display: inline-block; padding: 2px 0; }
     @media (min-width: 861px) and (max-width: 1000px) { .raster .karte:last-child { grid-column: 1 / -1; } }
 
     /* Punkt 9 · Empfohlenes Bundle */
-    .karte.bundle.empfohlen { border: 2px solid var(--aktion); border-top-width: 4px; position: relative; }
-    .empfehlung { position: absolute; top: -17px; left: 16px; margin: 0; background: var(--weiss); color: var(--aktion); border: 2px solid var(--aktion); border-radius: var(--radius); font-size: 14px; font-weight: 700; line-height: 1.5; padding: 2px 10px; }
     .bundles { margin-top: 32px; }
 
     /* Punkt 11 · Beispielergebnis als Prioritätenliste: drei Stufen, nach Reihenfolge geordnet (seit 26.11.2026 statt Tabelle).

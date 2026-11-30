@@ -5,7 +5,7 @@ Stand 30.11.2026. Ausführliche Angaben je Foto (Quelle, Original, Bedingungen, 
 ## Fotos (Pexels-Lizenz, https://www.pexels.com/license/)
 | Datei | Seite | Urheber | Quelle |
 |---|---|---|---|
-| website/images/fertigungshalle-gang.webp | Startseite (Titelbild) | Yetkin Ağaç | https://www.pexels.com/photo/34718926/ |
+| website/images/roboterhand-netz.webp | Startseite (Titelbild) | Tara Winstead | https://www.pexels.com/photo/8386440/ |
 | website/images/planungstafel-haftzettel.webp | Strategie | Walls.io (Firmenkonto) | https://www.pexels.com/photo/15505432/ |
 | website/images/serverschraenke-gang.webp | Governance | Brett Sayles | https://www.pexels.com/photo/4508751/ |
 | website/images/roboterarm-greifer.webp | Automatisierung | Pavel Danilyuk | https://www.pexels.com/photo/8439084/ |
