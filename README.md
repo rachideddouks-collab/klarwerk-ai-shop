@@ -15,10 +15,10 @@ Alternativ lokale Vorschau mit Node.js (ohne Zusatzpakete): `node .claude/vorsch
 | Ordner / Datei | Zweck |
 |---|---|
 | `website/` | die fertige Website (statisch: HTML, CSS, etwas JavaScript, keine Server, keine externen Schriften) |
-| `website/css/klarwerk.css` | die gesamte Gestaltung aller 15 Seiten |
+| `website/css/klarwerk.css` | die gesamte Gestaltung aller 16 Seiten |
 | `website/js/` | `app.js` (Handy-Menü, Produktliste mit Preisen, Warenkorb und Warenkorb-Seite, alle Seiten), `reifegrad-test.js`, `potenzial-check.js` |
 | `.github/workflows/pages.yml` | veröffentlicht `website/` mit GitHub Pages |
-| `docs/` | Konzept, Projektanweisungen, Designsystem, Entscheidungen, Abnahme-Checkliste, Bildnachweise, Ordnerstruktur |
+| `docs/` | Konzept, Projektanweisungen, Designsystem, Entscheidungen, Abnahme-Checkliste, Bildnachweise, Bildliste, Ordnerstruktur |
 | `CLAUDE.md` | Regeln für Claude (Kurzfassung aus `docs/`) |
 | `vorschau/` | 45 ganzseitige Screenshots aller 15 Seiten bei 1440 px (Rechner), 768 px (Tablet), 390 px (Handy), Stand 26.11.2026; Warenkorb mit Beispielinhalt |
 | `archiv/hero-entwuerfe/` | verworfene eigene Entwürfe für das Startbild (SVG) |
@@ -30,6 +30,7 @@ Das frühere Titelbild (Pixabay) liegt nur noch außerhalb des Projekts in `C:\p
 - `produkte/` je Paket eine Seite (strategie, governance, automatisierung, agenten-bi, head-of-ai)
 - `warenkorb.html` Warenkorb mit Summen, Monatswahl für Head of AI und Demo-Bestellung
 - `impressum.html`, `datenschutz.html` Platzhalterseiten
+- `bildnachweis.html` Herkunft und Lizenz aller Bilder (Fotos von Pexels)
 - `orientierung/reifegrad-test.html` KI-Reifegrad-Test (12 Fragen, Ergebnis per E-Mail)
 - `orientierung/potenzial-check.html` Angebot KI-Startworkshop (Kurzüberblick mit Preis, Details zum Aufklappen, Kurzanfrage per E-Mail)
 - `leistungen/index.html` Paketübersicht (Tabelle), `leistungen/paketumfang.html` Kurzübersicht mit Links zu den Produktseiten
@@ -47,3 +48,5 @@ Fertig und geprüft (siehe `docs/Abnahme-Checkliste.md`). Offene Punkte: Impress
 26.11.2026: Produktseiten, Warenkorb mit Summen (localStorage), Veröffentlichung mit GitHub Pages.
 
 26.11.2026: Design-Überarbeitung (Punkte 1 bis 16, einzeln freigegeben, siehe `docs/Entscheidungsprotokoll.md`). Danach Rückweg-Link auf `potenzial-check.html` korrigiert und Screenshots in `vorschau/` für alle 15 Seiten neu erzeugt.
+
+30.11.2026: Fotos von Pexels als Titel- und Produktbilder (WebP, optimiert), neue Seite `bildnachweis.html`, Bildregeln in `CLAUDE.md`. Die Screenshots in `vorschau/` zeigen noch den Stand vom 26.11.2026.

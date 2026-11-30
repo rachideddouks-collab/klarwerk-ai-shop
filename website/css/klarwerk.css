@@ -520,7 +520,7 @@
     }
 
     /* ===== 11 · Ehemalige style-Angaben (übrige Seiten) ===== */
-    /* Bildnachweis-Zeile im Fußbereich (5 Seiten); schlägt .klein und footer p */
+    /* Hinweiszeile im Fußbereich (Fotos, erfundene Daten); schlägt .klein und footer p */
     footer .klein { color: #C9D6EA; margin-top: 24px; }
     /* Kontaktbox der Startseite ohne Abstand oben */
     .kontakt .kontaktbox { margin-top: 0; }
@@ -628,6 +628,8 @@
     .karte h3 a { color: var(--marke); text-decoration: underline; text-decoration-thickness: 1px; }
     .karte h3 a:hover, .karte h3 a:focus-visible { color: var(--aktion); text-decoration-thickness: 2px; }
     .karte .bild-link { display: block; }
+    /* Foto Roboterarm: Kamera sitzt am oberen Rand; bei engerem Zuschnitt (2 : 1) oben ausrichten statt mittig */
+    img.bild[src$="roboterarm-greifer.webp"] { object-position: 50% 0; }
 
     /* Leistungsumfang: Kurzübersicht je Paket mit Link zur Produktseite */
     .paket-uebersicht { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -695,6 +697,14 @@
        Schriftstufen: 14 · 16 · 20 · 28 · 40 · 56 px. Petrolgrün = Hauptaktion, Umriss = Nebenaktion. */
     .seite-recht .recht-titel { margin-top: 0; }
     .seite-recht main { min-height: 62vh; background: var(--weiss); }
+    /* Bildnachweis-Seite: je Foto Vorschaubild links, Angaben rechts; bis 560 px untereinander */
+    .nachweis-liste { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 24px; }
+    .nachweis-liste li { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: start; padding-top: 24px; border-top: 1px solid var(--linie); }
+    .nachweis-liste img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
+    .nachweis-liste h3 { font-size: 20px; color: var(--marke); line-height: 1.2; margin: 0 0 8px; }
+    .nachweis-liste p { margin: 0 0 4px; }
+    .nachweis-liste .quelle { font-size: 14px; color: var(--text-leise); overflow-wrap: anywhere; }
+    @media (max-width: 560px) { .nachweis-liste li { grid-template-columns: 1fr; gap: 12px; } .nachweis-liste img { max-width: 320px; } }
     .weiter { display: flex; flex-wrap: wrap; gap: 12px; }
     .weiter .btn-zweit, .kauf-knoepfe .btn-zweit, .start-knoepfe .btn-zweit { margin: 0; }
     .btn { text-align: center; min-height: 48px; }

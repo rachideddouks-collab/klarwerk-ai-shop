@@ -10,7 +10,8 @@
 | Keine Bezahlfunktion | erfüllt (Warenkorb-Seite mit „Demo-Bestellung absenden“: leert nur den Warenkorb, nichts wird bestellt oder bezahlt) |
 | Warenkorb (26.11.2026, nach Design-Überarbeitung) | geprüft in headless Chrome: Zähler, doppelter Klick erhöht die Menge nicht, Monate für Head of AI ändern, Entfernen, Demo-Bestellung leert den Warenkorb, früher gespeicherte höhere Mengen werden auf 1 begrenzt; Summen nachgerechnet (Strategie + 3 Monate Head of AI: 25.900,00 € netto, 4.921,00 € MwSt., 30.821,00 € gesamt) |
 | Fünf feste Produkte, Preise netto, „zzgl. MwSt.“ | erfüllt |
-| Alle Bilder lizenzfrei, Bildnachweis | erfüllt (alle Grafiken selbst erstellt, seit 25.11.2026) |
+| Alle Bilder lizenzfrei, Bildnachweis | erfüllt (30.11.2026: sechs Fotos unter Pexels-Lizenz, Angaben in `docs/Bildliste.md`, Seite `bildnachweis.html` im Fußbereich aller 16 Seiten verlinkt; übrige Grafiken selbst erstellt) |
+| Bilder optimiert (30.11.2026) | erfüllt: WebP, 1200 px breit, 19 bis 157 KB (Grenze 300 KB), ohne EXIF und Standort; alle Bilder mit width/height, unterhalb des ersten Bildschirms `loading="lazy"`; alle 16 Seiten bei 320 und 1440 px ohne seitliches Überlaufen, Konsole ohne Fehler |
 | Alternativtexte für Bilder | erfüllt (kein Bild ohne Alt-Attribut; die vier Team-Avatare sind Schmuck und haben leeren Alt-Text, der Name steht darunter) |
 | Sprache der Seiten (lang=de) | erfüllt |
 | Links und Anker | geprüft 26.11.2026 auf allen 15 Seiten: keine defekten internen Links. „Zurück zur Orientierung“ auf `potenzial-check.html` führt seit 26.11.2026 zur Orientierung der Startseite (vorher zur Service-Seite) |

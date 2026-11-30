@@ -20,11 +20,11 @@ Quellen: `docs/Projektanweisungen_Klarwerk-AI.md`, `docs/Designsystem_Stil-C.md`
 - Anmeldung bei GitHub (`gh auth login`) mache ich selbst; keine Passwörter oder Tokens in Dateien oder Befehle schreiben.
 
 ## Ordnerstruktur (`website/`)
-- `index.html`; `warenkorb.html`; `impressum.html`, `datenschutz.html` (Platzhalter, `body.seite-recht`); `orientierung/` (reifegrad-test.html: kostenloser Test; potenzial-check.html: Angebotsseite KI-Startworkshop mit Beispielergebnis, Dateiname bleibt); `leistungen/` (index.html, paketumfang.html: Kurzübersicht mit Links); `produkte/` (strategie.html, governance.html, automatisierung.html, agenten-bi.html, head-of-ai.html); `service/` (index.html, faq.html).
+- `index.html`; `warenkorb.html`; `impressum.html`, `datenschutz.html` (Platzhalter, `body.seite-recht`); `bildnachweis.html` (Herkunft und Lizenz aller Bilder, `body.seite-recht`); `orientierung/` (reifegrad-test.html: kostenloser Test; potenzial-check.html: Angebotsseite KI-Startworkshop mit Beispielergebnis, Dateiname bleibt); `leistungen/` (index.html, paketumfang.html: Kurzübersicht mit Links); `produkte/` (strategie.html, governance.html, automatisierung.html, agenten-bi.html, head-of-ai.html); `service/` (index.html, faq.html).
 - Produktseiten: Inhalte (Enthalten, Sie erhalten, Ihre Mitwirkung) stehen nur dort, fest im HTML, `body.seite-produkt`. Laufzeit, Preis und Knöpfe („In den Warenkorb“, „Frage zum Paket?“ als mailto an `kontakt@klarwerk-ai.example`) im Kaufkasten. Warenkorb-Schaltflächen tragen `data-id` (strategie, governance, automatisierung, agenten-bi, head-of-ai, startpaket, umsetzungspaket, komplettpaket); Namen und Preise der Artikel stehen nur in der Produktliste in `js/app.js` (Preise in Cent).
 - `css/klarwerk.css`: die gesamte Gestaltung. Keine `<style>`-Blöcke und keine `style="…"` in den Seiten. Seitenspezifisches CSS steht als beschrifteter Abschnitt mit Körperklasse davor (`.seite-reifegrad`, `.seite-potenzial`).
 - `js/app.js` (auf allen Seiten: Handy-Menü, Produktliste mit Preisen, Warenkorb-Speicher und Zähler, Warenkorb-Seite), `js/reifegrad-test.js`, `js/potenzial-check.js`. Einbindung im `<head>` mit `defer`, kein JavaScript in den Seiten. Jeder Code-Teil läuft nur, wenn sein Element existiert.
-- Versionsmarke: CSS und JS werden mit `?v=JJJJ-MM-TT` eingebunden (z. B. `klarwerk.css?v=2026-11-27`). Nach jeder Änderung an CSS oder JS die Marke auf allen 15 Seiten auf das aktuelle Datum setzen, damit Browser keine alte Datei aus dem Zwischenspeicher zeigen.
+- Versionsmarke: CSS und JS werden mit `?v=JJJJ-MM-TT` eingebunden (z. B. `klarwerk.css?v=2026-11-30`). Nach jeder Änderung an CSS oder JS die Marke auf allen 16 Seiten auf das aktuelle Datum setzen, damit Browser keine alte Datei aus dem Zwischenspeicher zeigen.
 - `fonts/` (Source Sans 3, lokal) und `images/`.
 - Jede Information gehört in genau einen Bereich.
 
@@ -36,11 +36,11 @@ Quellen: `docs/Projektanweisungen_Klarwerk-AI.md`, `docs/Designsystem_Stil-C.md`
 - Ecken 4 px, eckige Buttons, Karten mit 4-px-Balken oben, kurzer Balken über jeder h2.
 - Inhaltsbreite 1100 px. Umbrüche bei 1100, 860 und 560 px. Produktkarten (Nutzenzeile, Häkchenliste, Laufzeit, Preis) ab 1001 px drei plus zwei, 861 bis 1000 px zwei Spalten (fünfte Karte über die volle Breite), bis 860 px eine Spalte; bis 560 px kompakt mit kleinem Bild und zugeklappten Leistungen. Tabellen bis 700 px als Karten.
 - Kopf: bis 860 px Schaltfläche „Menü“ (oben rechts, neben dem Warenkorb), darüber Navigation wie gewohnt. Letzter Menüpunkt ist der Knopf „Erstgespräch“; auf der Startseite markiert das Menü den aktuellen Abschnitt.
-- Kopf läuft beim Scrollen mit (sticky). Warenkorb als Link zu `warenkorb.html` (Symbol, Wort, Zahl im Kreis) auf allen 15 Seiten. Gespeichert wird in localStorage („klarwerk-warenkorb“, nur Kennung und Menge) und erst beim Klick auf „In den Warenkorb“. Jedes Paket und Bundle liegt höchstens einmal im Warenkorb; Zähler = Anzahl der Artikel (Head of AI zählt als 1); bleibt nach Seitenwechsel und Neuladen. Gesperrter oder kaputter Speicher: Warenkorb leer, keine Fehlermeldung. Bis 560 px: Kopf in einer Zeile, Warenkorb nur als Symbol mit Zahl, Demo-Leiste in Kurzfassung.
+- Kopf läuft beim Scrollen mit (sticky). Warenkorb als Link zu `warenkorb.html` (Symbol, Wort, Zahl im Kreis) auf allen 16 Seiten. Gespeichert wird in localStorage („klarwerk-warenkorb“, nur Kennung und Menge) und erst beim Klick auf „In den Warenkorb“. Jedes Paket und Bundle liegt höchstens einmal im Warenkorb; Zähler = Anzahl der Artikel (Head of AI zählt als 1); bleibt nach Seitenwechsel und Neuladen. Gesperrter oder kaputter Speicher: Warenkorb leer, keine Fehlermeldung. Bis 560 px: Kopf in einer Zeile, Warenkorb nur als Symbol mit Zahl, Demo-Leiste in Kurzfassung.
 - Rückmeldungen des Warenkorbs als kurze Einblendung (role="status") mit Link „Zum Warenkorb“, ab 861 px oben rechts, darunter unten; der Knopf zeigt kurz „✓ Hinzugefügt“. Kein Meldungskasten im Inhalt.
 - Preise 28 px fett in Nachtblau; Bundles mit Häkchenliste und Etikett „Sie sparen … €“ (weiß auf Petrolgrün), Startpaket als „Empfohlen zum Einstieg“.
 - Team im Bereich „Über uns“ als gezeichnete Avatare `images/team-1..4.svg` (keine Fotos, leerer Alt-Text, Name steht darunter).
-- Titelbild: eigene Grafik `images/start.svg` im Stil der Produktbilder; alle Bilder selbst erstellt.
+- Titelbild und Produktbilder: Fotos von Pexels (Titelbild 4 : 3, Produktbilder 16 : 9); Logo, Favicon, Team-Avatare und Symbole selbst erstellt.
 - Startseite als Kundenreise: Kopf, Start (Nutzenversprechen, Hauptknopf „In 2 Schritten starten“ zur Orientierung), Orientierung (einziger Knopf zum Reifegrad-Test), fünf Produktkarten, Bundles, Service (Kurzfassung), Über uns, Kontakt (helle Kontaktbox), Fußbereich. Das Beispielergebnis (erfundener Musterbericht) steht auf der Workshop-Seite (potenzial-check.html#beispiel).
 
 ## Pflichten
@@ -51,8 +51,15 @@ Quellen: `docs/Projektanweisungen_Klarwerk-AI.md`, `docs/Designsystem_Stil-C.md`
 - Preise netto, großer Preis mit kleinem Hinweis „zzgl. MwSt.“, sonst nichts Kleingedrucktes am Preis.
 - Keine Bezahlfunktion: „In den Warenkorb“ zeigt nur eine Bestätigung. Die Warenkorb-Seite zeigt die Artikel (Festpreis; nur bei Head of AI Monate mit −/+, mindestens 3) und rechts den Kasten „Zusammenfassung“ mit Zwischensumme netto, 19 % MwSt. (in Cent, kaufmännisch gerundet) und Gesamtbetrag; „Demo-Bestellung absenden“ leert nur den Warenkorb, es wird nichts bestellt oder bezahlt.
 - Impressum und Datenschutzerklärung bleiben Platzhalter (eigene Seiten, im Fußbereich jeder Seite verlinkt).
-- Bilder nur lizenzfrei, Bildnachweis im Fußbereich jeder Seite und in `docs/Bildnachweise_und_Lizenzen.md`.
 - Shop-Texte kurz, sachlich, freundlich; Kunden mit „Sie“ ansprechen.
+
+## Bilder
+- Nur Fotos mit freier Lizenz (bisher Pexels) oder selbst erstellte Grafiken. Keine erkennbaren Personen, keine lesbaren Marken oder Logos, Fotograf muss genannt sein (kein Sammelkonto).
+- Jedes fremde Bild steht vor dem Einbau in `docs/Bildliste.md` (Datei, Seite, Quelle, Urheber, Lizenz, Bedingungen, Änderungen, Alternativtext, Abgerufen am) und auf der Seite `bildnachweis.html`. Diese Seite ist im Fußbereich jeder Seite verlinkt.
+- Originale und Lizenz-Nachweise (PDF der Bild- und Lizenzseite) liegen in `bilder-original/`; der Ordner ist in `.gitignore` und kommt nie ins Repository.
+- Format: WebP, doppelte Anzeigebreite (1200 px breit), höchstens 300 KB, ohne Standort- und EXIF-Daten. Seitenverhältnis passend zum Layout zuschneiden.
+- Im HTML: aussagekräftiger Alternativtext (rein schmückende Bilder `alt=""`), `width` und `height`, `loading="lazy"` für alles unterhalb des ersten sichtbaren Bereichs; das Titelbild lädt sofort (`fetchpriority="high"`).
+- Bilder liegen in `website/images/` und werden nie von fremden Servern geladen.
 
 ## Vorschau
 - Lokaler Server: `node .claude/vorschau-server.js` → http://127.0.0.1:8000 (nur lokal, keine Zusatzpakete).

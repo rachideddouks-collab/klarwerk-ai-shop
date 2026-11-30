@@ -45,3 +45,6 @@ node_modules/
 # --- Fremde Bilder (Pixabay): nur privat, liegen in C:\projekte\klarwerk_ai_privat ---
 quellen/
 archiv/startbild-pixabay/
+
+# --- Heruntergeladene Originalfotos und Lizenz-Nachweise (nicht veröffentlichen) ---
+bilder-original/

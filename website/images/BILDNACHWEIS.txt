@@ -1,6 +1,15 @@
-Alle Grafiken in diesem Ordner sind selbst erstellt (SVG):
-- start.svg: Titelbild (Fabrik, Daten, KI-Baustein, Roadmap), erstellt am 25.11.2026
-- produkt-1..5.svg: Produktbilder
+Fotos (Pexels-Lizenz, https://www.pexels.com/license/, abgerufen am 30.11.2026; zugeschnitten, verkleinert, als WebP gespeichert):
+- fertigungshalle-gang.webp: Titelbild Startseite, Foto von Yetkin Ağaç auf Pexels
+- planungstafel-haftzettel.webp: Strategie, Foto von Walls.io auf Pexels
+- serverschraenke-gang.webp: Governance, Foto von Brett Sayles auf Pexels
+- roboterarm-greifer.webp: Automatisierung, Foto von Pavel Danilyuk auf Pexels
+- tablet-balkendiagramm.webp: Agenten und BI, Foto von Jakub Zerdzicki auf Pexels
+- besprechungsraum-leer.webp: Head of AI, Foto von Jakub Zerdzicki auf Pexels
+
+Selbst erstellt (SVG):
 - team-1..4.svg: illustrierte Avatare der erfundenen Teammitglieder, erstellt am 26.11.2026
 - favicon.svg: Logo für den Browser-Tab
+- start.svg, produkt-1..5.svg: frühere Titel- und Produktbilder, seit 30.11.2026 nicht mehr eingebunden
+
 Das frühere Titelbild (Pixabay, Gerd Altmann/geralt, Pixabay Content License) wird nicht mehr verwendet und ist nicht Teil dieser Website.
+Ausführlich: Seite bildnachweis.html und docs/Bildliste.md.

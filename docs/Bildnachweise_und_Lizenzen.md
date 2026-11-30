@@ -1,14 +1,30 @@
 # Bildnachweise und Lizenzen
 
-| Datei | Quelle | Urheber | Lizenz |
-|---|---|---|---|
-| website/images/start.svg | selbst erstellt (25.11.2026) | Projekt | frei von Rechten Dritter |
-| website/images/produkt-1..5.svg | selbst erstellt | Projekt | frei von Rechten Dritter |
-| website/images/favicon.svg | selbst erstellt | Projekt | frei von Rechten Dritter |
-| website/images/team-1..4.svg | selbst erstellt (26.11.2026) | Projekt | frei von Rechten Dritter |
-| website/fonts/SourceSans3.ttf | Source Sans 3 | Adobe, Open-Source-Projekt | SIL Open Font License (docs: website/fonts/OFL.txt) |
+Stand 30.11.2026. Ausführliche Angaben je Foto (Quelle, Original, Bedingungen, Änderungen, Rechteprüfung): `docs/Bildliste.md`. Auf der Website: Seite `bildnachweis.html`, im Fußbereich jeder Seite verlinkt.
 
-Alle Bilder der Website sind selbst erstellt. Im Projekt liegen keine fremden Bilder.
+## Fotos (Pexels-Lizenz, https://www.pexels.com/license/)
+| Datei | Seite | Urheber | Quelle |
+|---|---|---|---|
+| website/images/fertigungshalle-gang.webp | Startseite (Titelbild) | Yetkin Ağaç | https://www.pexels.com/photo/34718926/ |
+| website/images/planungstafel-haftzettel.webp | Strategie | Walls.io (Firmenkonto) | https://www.pexels.com/photo/15505432/ |
+| website/images/serverschraenke-gang.webp | Governance | Brett Sayles | https://www.pexels.com/photo/4508751/ |
+| website/images/roboterarm-greifer.webp | Automatisierung | Pavel Danilyuk | https://www.pexels.com/photo/8439084/ |
+| website/images/tablet-balkendiagramm.webp | Agenten und BI | Jakub Zerdzicki | https://www.pexels.com/photo/37685036/ |
+| website/images/besprechungsraum-leer.webp | Head of AI | Jakub Zerdzicki | https://www.pexels.com/photo/38816547/ |
+
+Alle sechs Fotos am 30.11.2026 abgerufen, zugeschnitten, verkleinert und als WebP ohne EXIF-Daten gespeichert. Originale und Lizenz-Nachweise liegen in `bilder-original/` (in `.gitignore`, nicht im Repository).
+
+## Selbst erstellt
+| Datei | Quelle | Lizenz |
+|---|---|---|
+| website/images/favicon.svg | selbst erstellt | frei von Rechten Dritter |
+| website/images/team-1..4.svg | selbst erstellt (26.11.2026) | frei von Rechten Dritter |
+| website/images/start.svg, produkt-1..5.svg | selbst erstellt (bis 30.11.2026 Titel- und Produktbilder, jetzt nicht mehr eingebunden) | frei von Rechten Dritter |
+
+## Schrift
+| Datei | Quelle | Lizenz |
+|---|---|---|
+| website/fonts/SourceSans3.ttf | Source Sans 3, Adobe, Open-Source-Projekt | SIL Open Font License (website/fonts/OFL.txt) |
 
 ## Früheres Titelbild (nicht mehr im Projekt)
 Bis 25.11.2026 war das Titelbild ein Bild von Pixabay (Gerd Altmann/geralt, Pixabay Content License, nicht CC0). Seit 26.11.2026 liegen die bearbeitete Fassung und das Original nur noch außerhalb des Projekts in `C:\projekte\klarwerk_ai_privat\`. Sie werden nicht veröffentlicht und sind in `.gitignore` ausgeschlossen.

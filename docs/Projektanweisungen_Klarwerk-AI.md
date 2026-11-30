@@ -14,11 +14,11 @@ Shop-Texte: kurz, sachlich und freundlich, Kunden mit Sie ansprechen (B2B).
 - Sechs Schriftgrößen: 14, 16, 20, 28, 40, 56 px; Preise 28 px.
 - Produktkarten mit Nutzenzeile und Häkchenliste: ab 1001 px drei plus zwei, 861 bis 1000 px zwei Spalten, darunter eine Spalte; bis 560 px kompakt mit zugeklappten Leistungen. Tabellen werden bis 700 px zu Karten.
 - Kopfbereich: Menüknopf „Erstgespräch“, auf der Startseite Markierung des aktuellen Abschnitts. Auf Tablets (561 bis 860 px) steht der Warenkorb oben rechts neben dem Logo, die Navigation darunter.
-- Titelbild der Startseite: eigene Grafik (siehe unten). Produktbilder: selbst gezeichnete SVG-Grafiken images/produkt-1 bis 5.svg. Team: gezeichnete Avatare images/team-1 bis 4.svg.
-- Alle Bilder müssen lizenzfrei sein; Nachweis im Fußbereich jeder Seite und in docs/Bildnachweise_und_Lizenzen.md.
+- Titelbild der Startseite und Produktbilder: Fotos von Pexels (seit 30.11.2026, siehe unten). Team: gezeichnete Avatare images/team-1 bis 4.svg.
+- Fremde Bilder nur mit freier Lizenz; jedes steht in docs/Bildliste.md und auf der Seite bildnachweis.html (im Fußbereich jeder Seite verlinkt). Bildregeln (WebP, höchstens 300 KB, doppelte Anzeigebreite, Alternativtext, width/height, lazy loading) stehen in CLAUDE.md.
 - Arbeitsregel: Gestaltungsänderungen erst vorschlagen, nach Freigabe umsetzen.
 
 ## Titelbild Startseite
-- Datei: website/images/start.svg (eigene Grafik, 4:3, seit 25.11.2026). Früheres Foto und Original (Pixabay) liegen außerhalb des Projekts in `C:\projekte\klarwerk_ai_privat\` und werden nicht veröffentlicht.
-- Selbst erstellt, keine fremden Rechte. Details: website/images/BILDNACHWEIS.txt.
-- Bildnachweis steht im Fußbereich aller 15 Seiten.
+- Datei: website/images/fertigungshalle-gang.webp (Foto von Yetkin Ağaç auf Pexels, 4:3, 1200 × 900 px, seit 30.11.2026). Davor eigene Grafik start.svg (25. bis 30.11.2026) und ein Pixabay-Foto; dieses liegt außerhalb des Projekts in `C:\projekte\klarwerk_ai_privat\` und wird nicht veröffentlicht.
+- Details: docs/Bildliste.md, website/images/BILDNACHWEIS.txt.
+- Die Seite „Bildnachweis“ ist im Fußbereich aller 16 Seiten verlinkt.
