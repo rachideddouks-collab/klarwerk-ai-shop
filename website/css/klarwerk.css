@@ -824,6 +824,11 @@
     .seite-warenkorb .korb-abschluss { max-width: none; margin: 0; position: sticky; top: 96px; background: var(--flaeche); border: 1px solid var(--linie); border-top: 4px solid var(--marke); border-radius: var(--radius); padding: 20px; }
     .seite-warenkorb #korb .korb-box-titel { font-size: 20px; margin-bottom: 8px; }
     .seite-warenkorb #korb .korb-box-titel::before { content: none; }
+    /* Bundle-Hinweis über der Artikelliste: hellblauer Kasten, nur Rahmenknopf (die Bestellschaltfläche bleibt die Hauptaktion) */
+    .korb-angebot { background: #E4ECF7; border: 1px solid var(--linie); border-left: 8px solid var(--aktion); border-radius: var(--radius); padding: 16px 20px; margin: 0 0 20px; }
+    .seite-warenkorb #korb .korb-angebot h3 { font-size: 20px; line-height: 1.2; color: var(--marke); margin: 0 0 4px; }
+    .korb-angebot p { margin: 0 0 12px; }
+    .korb-angebot .btn { margin: 0; }
     @media (max-width: 960px) {
       .korb-layout { grid-template-columns: 1fr; gap: 24px; }
       .seite-warenkorb .korb-abschluss { position: static; }
@@ -837,6 +842,7 @@
       .korb-zeile { row-gap: 4px; }
       .korb-zeile:not(:has(.korb-menge)) .korb-summe { grid-row: 2; }
       .korb-zeile:not(:has(.korb-menge)) .korb-entfernen { grid-column: 1; grid-row: 2; }
+      .korb-angebot .btn { width: 100%; }
     }
 
     /* Punkt 1 · Reifegrad-Test: Fortschrittsanzeige (nur wenn das Ergebnis unter den Fragen steht) */

@@ -41,16 +41,17 @@
 
   /* 2 · Warenkorb (Demo, alle Seiten)
      Produktliste: einzige Stelle mit Preisen (netto, in Cent). Links gelten ab dem Ordner website/.
-     min: kleinste Menge. monate: Menge bedeutet Monate (Head of AI, Mindestlaufzeit 3 Monate). */
+     min: kleinste Menge. monate: Menge bedeutet Monate (Head of AI, Mindestlaufzeit 3 Monate).
+     pakete: nur bei Bundles, die enthaltenen Pakete. */
   var PRODUKTE = {
     "strategie":       { kurz: "Strategie", name: "Conversational AI & Digital Analytics Strategy", preis: 520000,  link: "produkte/strategie.html",       min: 1 },
     "governance":      { kurz: "Governance", name: "Data Governance, Compliance & AI",               preis: 590000,  link: "produkte/governance.html",      min: 1 },
     "automatisierung": { kurz: "Automatisierung", name: "AI Automation & LowCode Integration",            preis: 890000,  link: "produkte/automatisierung.html", min: 1 },
     "agenten-bi":      { kurz: "Agenten & BI", name: "AI Agents & Generative Business Intelligence",   preis: 1190000, link: "produkte/agenten-bi.html",      min: 1 },
     "head-of-ai":      { kurz: "Head of AI", name: "Strategic AI Business Management (Head of AI)",  preis: 690000,  link: "produkte/head-of-ai.html",      min: 3, monate: true },
-    "startpaket":      { kurz: "Startpaket", name: "Startpaket: Strategie + Governance",             preis: 1060000, link: "index.html#bundles-titel",      min: 1 },
-    "umsetzungspaket": { kurz: "Umsetzungspaket", name: "Umsetzungspaket: Automatisierung + Agenten & BI", preis: 1980000, link: "index.html#bundles-titel",     min: 1 },
-    "komplettpaket":   { kurz: "Komplettpaket", name: "Komplettpaket: Strategie, Governance, Automatisierung, Agenten & BI", preis: 3000000, link: "index.html#bundles-titel", min: 1 }
+    "startpaket":      { kurz: "Startpaket", name: "Startpaket: Strategie + Governance",             preis: 1060000, link: "index.html#bundles-titel",      min: 1, pakete: ["strategie", "governance"] },
+    "umsetzungspaket": { kurz: "Umsetzungspaket", name: "Umsetzungspaket: Automatisierung + Agenten & BI", preis: 1980000, link: "index.html#bundles-titel",     min: 1, pakete: ["automatisierung", "agenten-bi"] },
+    "komplettpaket":   { kurz: "Komplettpaket", name: "Komplettpaket: Strategie, Governance, Automatisierung, Agenten & BI", preis: 3000000, link: "index.html#bundles-titel", min: 1, pakete: ["strategie", "governance", "automatisierung", "agenten-bi"] }
   };
   var MAX_MONATE = 99;
   // Pakete und Bundles liegen genau einmal im Warenkorb; nur beim Head of AI ist die Menge (Monate) wählbar
@@ -60,6 +61,14 @@
   var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
   var formatiere = function (cent) { return euro.format(cent / 100); };
   var istProdukt = function (id) { return Object.prototype.hasOwnProperty.call(PRODUKTE, id); };
+
+  /* Keine Leistung doppelt: Ein Bundle enthält seine Pakete und jedes kleinere Bundle daraus.
+     (Die Bundles überschneiden sich nie nur teilweise: sie sind getrennt oder eines steckt ganz im anderen.) */
+  var inhalt = function (id) { return PRODUKTE[id].pakete || [id]; };
+  // true, wenn alle Leistungen von „teil“ in „ganz“ stecken (auch bei ganz === teil)
+  var enthaelt = function (ganz, teil) { return inhalt(teil).every(function (p) { return inhalt(ganz).indexOf(p) !== -1; }); };
+  var aufzaehlung = function (namen) { return namen.length > 1 ? namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1] : namen[0]; };
+  var kurzNamen = function (artikel) { return aufzaehlung(artikel.map(function (a) { return PRODUKTE[a.id].kurz; })); };
 
   /* Speicher (localStorage): nur Kennung und Menge, z. B. [{"id":"strategie","menge":1}].
      Gesperrter oder kaputter Speicher: Warenkorb startet leer, ohne Fehlermeldung.
@@ -78,7 +87,10 @@
         gesehen[a.id] = true;
         korb.push({ id: a.id, menge: m });
       });
-      return korb;
+      // ältere Warenkörbe: Artikel verwerfen, die in einem anderen Artikel schon enthalten sind
+      return korb.filter(function (a) {
+        return !korb.some(function (b) { return b.id !== a.id && enthaelt(b.id, a.id); });
+      });
     } catch (e) { return []; }
   };
   var speichereKorb = function (korb) {
@@ -127,7 +139,8 @@
   ["mouseenter", "focusin"].forEach(function (t) { toast.addEventListener(t, function () { window.clearTimeout(timer); }); });
   ["mouseleave", "focusout"].forEach(function (t) { toast.addEventListener(t, starteTimer); });
 
-  // „In den Warenkorb“: Paket einmal hinzufügen (Head of AI mit 3 Monaten), Button bestätigt kurz
+  // „In den Warenkorb“: Paket einmal hinzufügen (Head of AI mit 3 Monaten), Button bestätigt kurz.
+  // Ein Bundle ersetzt enthaltene Artikel; was schon enthalten ist, wird nicht zusätzlich aufgenommen.
   document.querySelectorAll("button[data-id]").forEach(function (b) {
     var id = b.getAttribute("data-id");
     if (!istProdukt(id)) return;
@@ -136,14 +149,24 @@
     b.addEventListener("click", function () {
       var p = PRODUKTE[id];
       var korb = liesKorb();
-      var schonDa = korb.some(function (a) { return a.id === id; });
-      if (!schonDa) korb.push({ id: id, menge: p.min });
+      var deckung = korb.filter(function (a) { return enthaelt(a.id, id); })[0]; // gleicher Artikel oder Bundle, das ihn enthält
+      var knopfText, meldung;
+      if (deckung) {
+        knopfText = deckung.id === id ? "✓ Im Warenkorb" : "✓ Enthalten";
+        meldung = p.kurz + (deckung.id === id ? " ist schon im Warenkorb." : " ist schon im " + PRODUKTE[deckung.id].kurz + " enthalten.");
+      } else {
+        var ersetzt = korb.filter(function (a) { return enthaelt(id, a.id); });
+        korb = korb.filter(function (a) { return !enthaelt(id, a.id); });
+        korb.push({ id: id, menge: p.min });
+        knopfText = "✓ Hinzugefügt";
+        meldung = p.kurz + " hinzugefügt" + (p.monate ? " (" + p.min + " Monate)" : "") + (ersetzt.length ? ", es ersetzt " + kurzNamen(ersetzt) : "") + ". Demo, keine Bestellung.";
+      }
       speichereKorb(korb);
       zeigeZahl(korb);
-      b.textContent = schonDa ? "✓ Im Warenkorb" : "✓ Hinzugefügt";
+      b.textContent = knopfText;
       window.clearTimeout(zurueck);
       zurueck = window.setTimeout(function () { b.textContent = beschriftung; }, 2000);
-      melde(p.kurz + (schonDa ? " ist schon im Warenkorb." : " hinzugefügt" + (p.monate ? " (" + p.min + " Monate)" : "") + ". Demo, keine Bestellung."), true);
+      melde(meldung, true);
     });
   });
 
@@ -201,6 +224,28 @@
       bereich.appendChild(p);
     };
 
+    // Günstigeres Bundle: Die Artikel decken es vollständig ab und kosten zusammen mehr. Es zählt die höchste Ersparnis.
+    var angebot = function (korb) {
+      var bestes = null;
+      Object.keys(PRODUKTE).forEach(function (id) {
+        if (!PRODUKTE[id].pakete) return;
+        var teile = korb.filter(function (a) { return a.id !== id && enthaelt(id, a.id); });
+        var gedeckt = inhalt(id).every(function (paket) { return teile.some(function (a) { return enthaelt(a.id, paket); }); });
+        if (!gedeckt) return;
+        var ersparnis = teile.reduce(function (summe, a) { return summe + PRODUKTE[a.id].preis * a.menge; }, 0) - PRODUKTE[id].preis;
+        if (ersparnis > 0 && (!bestes || ersparnis > bestes.ersparnis)) bestes = { id: id, teile: teile, ersparnis: ersparnis };
+      });
+      return bestes;
+    };
+    var baueAngebot = function (a) {
+      var p = PRODUKTE[a.id];
+      var kasten = el("div", { "class": "korb-angebot" });
+      kasten.appendChild(el("h3", {}, "Günstiger als " + p.kurz));
+      kasten.appendChild(el("p", {}, kurzNamen(a.teile) + " gibt es zusammen für " + formatiere(p.preis) + ". Sie sparen " + formatiere(a.ersparnis) + "."));
+      kasten.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-aktion": "uebernehmen", "data-id": a.id }, "Als " + p.kurz + " übernehmen"));
+      return kasten;
+    };
+
     var zeigeKorb = function (fokus) {
       var korb = liesKorb();
       bereich.textContent = "";
@@ -215,6 +260,8 @@
       var layout = el("div", { "class": "korb-layout" });
       var haupt = el("div", { "class": "korb-haupt" });
       haupt.appendChild(el("h2", { id: "korb-titel", tabindex: "-1" }, "Ihre Auswahl"));
+      var hinweis = angebot(korb);
+      if (hinweis) haupt.appendChild(baueAngebot(hinweis));
       var liste = el("ul", { "class": "korb-liste" });
       var netto = 0;
 
@@ -302,6 +349,20 @@
       if (!istProdukt(id)) return;
       var p = PRODUKTE[id];
       var korb = liesKorb();
+
+      if (aktion === "uebernehmen") {
+        var a = angebot(korb);
+        if (!a || a.id !== id) { zeigeKorb(); return; } // Warenkorb hat sich inzwischen geändert (z. B. zweiter Tab)
+        korb = korb.filter(function (x) { return !enthaelt(id, x.id); });
+        korb.push({ id: id, menge: p.min });
+        speichereKorb(korb);
+        zeigeZahl(korb);
+        zeigeKorb();
+        document.getElementById("korb-titel").focus();
+        melde(p.kurz + " übernommen. Sie sparen " + formatiere(a.ersparnis) + ".");
+        return;
+      }
+
       var artikel = korb.filter(function (a) { return a.id === id; })[0];
       if (!artikel) { zeigeKorb(); return; }
 
