@@ -93,6 +93,7 @@ Für alle sechs Fotos gilt:
 Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
 - je Foto ein Bildschirmfoto der Bildseite (Urheber, „License: Free“, Maße, Datum),
 - zwei Bildschirmfotos der Lizenzseite (erlaubt, nicht erlaubt),
-- `seitentexte_2026-11-30.txt` mit Adressen, Lizenztext und Angaben je Foto.
+- `seitentexte_2026-11-30.txt` mit Adressen, Lizenztext und Angaben je Foto,
+- `Nachweise_Pexels_2026-11-30.pdf` (8 Seiten): Zusammenstellung aus diesen Bildschirmfotos und Texten.
 
-Urheber, Maße und Upload-Datum auf den Seiten stimmen mit den Tabellen oben überein. PDF-Ausdrucke gibt es nicht; die Bildschirmfotos sind klein (325 × 428 px).
+Urheber, Maße und Upload-Datum auf den Seiten stimmen mit den Tabellen oben überein. Das PDF ist kein Ausdruck der Originalseiten; das Handout nennt PDF als Beispiel für das Speichern („z. B.“).
