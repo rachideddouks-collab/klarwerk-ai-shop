@@ -90,4 +90,9 @@ Für alle sechs Fotos gilt:
 | Fotos mit erkennbaren Personen | Einwilligung nicht nachweisbar (KUG § 22) |
 
 ## Nachweis beim Herunterladen
-Je Foto die Bildseite und einmal die Lizenzseite als PDF speichern, in `bilder-original/nachweise/` (nicht im Repository). Danach hier das Abrufdatum eintragen.
+Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
+- je Foto ein Bildschirmfoto der Bildseite (Urheber, „License: Free“, Maße, Datum),
+- zwei Bildschirmfotos der Lizenzseite (erlaubt, nicht erlaubt),
+- `seitentexte_2026-11-30.txt` mit Adressen, Lizenztext und Angaben je Foto.
+
+Urheber, Maße und Upload-Datum auf den Seiten stimmen mit den Tabellen oben überein. PDF-Ausdrucke gibt es nicht; die Bildschirmfotos sind klein (325 × 428 px).
