@@ -27,7 +27,7 @@ Klarwerk-AI/
 │   ├── leistungen/ (index.html, paketumfang.html: Kurzübersicht mit Links auf die Produktseiten)
 │   ├── produkte/ (strategie.html, governance.html, automatisierung.html, agenten-bi.html, head-of-ai.html; seit 26.11.2026)
 │   └── service/ (index.html, faq.html)
-├── vorschau/ (45 ganzseitige Screenshots: 15 Seiten x 1440, 768, 390 px, Stand 26.11.2026; Namen seite_geraet-breite.jpg, Produktseiten als produkt-…)
+├── vorschau/ (48 ganzseitige Screenshots: 16 Seiten x 1440, 768, 390 px, Stand 30.11.2026; Namen seite_geraet-breite.jpg, Produktseiten als produkt-…)
 └── archiv/ (hero-entwuerfe/: verworfene SVG-Entwürfe)
 ```
 Im Projekt, aber nicht im Repository (`.gitignore`): `bilder-original/` (Original-Fotos von Pexels und Lizenz-Nachweise als PDF in `nachweise/`).
