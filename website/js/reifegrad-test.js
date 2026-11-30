@@ -6,7 +6,7 @@
   {
     const DIMS = [
       { k: "s", n: "Strategie",  d: "Ziele, Verantwortung und Budget für KI.", pk: "Conversational AI &amp; Digital Analytics Strategy", seite: "../produkte/strategie.html",
-        tip: "Legen Sie zwei bis drei messbare KI-Ziele fest und benennen Sie eine verantwortliche Person mit Budget. Das Strategie-Paket liefert dafür Ist-Aufnahme, Use-Case-Bewertung und eine Roadmap, die die Geschäftsführung freigeben kann." },
+        tip: "Legen Sie zwei bis drei messbare KI-Ziele fest und benennen Sie eine verantwortliche Person mit Budget. Das Strategie-Paket liefert dafür Ist-Aufnahme, Bewertung der Anwendungsfälle und eine Roadmap (Fahrplan), die die Geschäftsführung freigeben kann." },
       { k: "d", n: "Daten",      d: "Verfügbarkeit und Qualität Ihrer Daten.", pk: "AI Agents &amp; Generative Business Intelligence", seite: "../produkte/agenten-bi.html",
         tip: "Klären Sie, welche Daten aus ERP, Produktion und Vertrieb zentral verfügbar sind. Ohne saubere Stammdaten liefert keine KI verlässliche Ergebnisse. Im Pilot entsteht ein KI-Agent auf Ihren Kennzahlen.",
         // gilt, solange der Bereich unter DATEN_GRENZE liegt: erst die Datenlage klären, noch kein Pilot
@@ -16,7 +16,7 @@
       { k: "m", n: "Menschen",   d: "Kompetenz und Akzeptanz im Team.",
         tip: "Schulen Sie Führungskräfte und Teams praxisnah. Der EU AI Act verlangt ohnehin, dass Mitarbeitende, die KI nutzen, ausreichend KI-Kompetenz haben. Ein eigenes Schulungspaket gibt es nicht; den Bedarf klären wir im Erstgespräch." },
       { k: "g", n: "Governance", d: "Regeln, Risiken und EU AI Act.", pk: "Data Governance, Compliance &amp; AI", seite: "../produkte/governance.html",
-        tip: "Erstellen Sie eine KI-Richtlinie und eine Übersicht der eingesetzten KI-Systeme. Das schützt vor Datenabfluss und ist die Basis für die Pflichten nach EU AI Act. Das Paket liefert Compliance-Check, Rollenmodell und Richtlinien. Es ersetzt keine Rechtsberatung." }
+        tip: "Erstellen Sie eine KI-Richtlinie und eine Übersicht der eingesetzten KI-Systeme. Das schützt vor Datenabfluss und ist die Basis für die Pflichten nach EU AI Act. Das Paket liefert Compliance-Check, Rollenmodell und einen Richtlinienentwurf. Es ersetzt keine Rechtsberatung." }
     ];
     // Bei Gleichstand zählt die Paketreihenfolge der Website
     const REIHENFOLGE = ["s","g","p","d","m"];
@@ -64,7 +64,7 @@
       return {per, done, pct, lv: LV[i], schwach, min, begrenzt};
     }
     const aufzaehlung = n => n.length > 1 ? n.slice(0,-1).join(", ") + " und " + n[n.length-1] : n[0];
-    const gespraech = `<p><a class="btn" href="mailto:kontakt@klarwerk-ai.example?subject=Erstgespr%C3%A4ch%20anfragen">Erstgespräch anfragen</a></p>`;
+    const gespraech = `<p><a class="btn" href="mailto:kontakt@klarwerk-ai.example?subject=Erstgespr%C3%A4ch%20anfragen">Erstgespräch anfragen</a></p><p class="small">Demo: erfundene Adresse, E-Mails kommen nicht an.</p>`;
     // Empfehlungstext, sobald alle Fragen beantwortet sind
     function empfehlung({lv, schwach, min, begrenzt}) {
       if (min >= OHNE_LUECKE) return `<strong>${lv[2]} Keine deutliche Schwachstelle.</strong><p>Alle fünf Bereiche liegen bei mindestens ${OHNE_LUECKE} %. Welche nächsten Schritte lohnen, klären wir im Erstgespräch.</p>${gespraech}`;
@@ -125,7 +125,7 @@
         "Bereiche:\n" + DIMS.map(d => "- " + d.n + ": " + Math.round(per[d.k].s/per[d.k].m*100) + " %").join("\n") + "\n\n" +
         "Antworten:\n" + Q.map((q,i) => (i+1) + ". " + q[1] + "\n   -> " + q[2][A[i]]).join("\n") + "\n\n" +
         "Unternehmen / Ansprechperson (bitte ergänzen): \n";
-      msg.textContent = "Ihr E-Mail-Programm öffnet sich mit dem ausgefüllten Ergebnis. Bitte prüfen und absenden.";
+      msg.textContent = "Ihr E-Mail-Programm öffnet sich mit dem ausgefüllten Ergebnis. Demo: Die Adresse ist erfunden, die E-Mail kommt nicht an. Öffnet sich nichts, nutzen Sie „Ergebnis kopieren“.";
       location.href = "mailto:kontakt@klarwerk-ai.example?subject=" + encodeURIComponent("KI-Reifegrad-Test: Ergebnis " + pct + " %") + "&body=" + encodeURIComponent(body);
     });
     document.getElementById("copy").addEventListener("click", async e => {

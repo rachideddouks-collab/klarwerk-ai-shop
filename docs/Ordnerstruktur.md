@@ -24,10 +24,10 @@ Klarwerk-AI/
 │   ├── fonts/ (SourceSans3.ttf, OFL.txt)
 │   ├── images/ (sechs Pexels-Fotos als .webp, team-1..4.svg, favicon.svg, BILDNACHWEIS.txt; start.svg und produkt-1..5.svg nicht mehr eingebunden)
 │   ├── orientierung/ (reifegrad-test.html, potenzial-check.html)
-│   ├── leistungen/ (index.html, paketumfang.html: Kurzübersicht mit Links auf die Produktseiten)
+│   ├── leistungen/ (index.html: Übersicht mit Links auf die Produktseiten und Zusatzleistungen)
 │   ├── produkte/ (strategie.html, governance.html, automatisierung.html, agenten-bi.html, head-of-ai.html; seit 26.11.2026)
 │   └── service/ (index.html, faq.html)
-├── vorschau/ (48 ganzseitige Screenshots: 16 Seiten x 1440, 768, 390 px, Stand 30.11.2026; Namen seite_geraet-breite.jpg, Produktseiten als produkt-…)
+├── vorschau/ (45 ganzseitige Screenshots: 15 Seiten x 1440, 768, 390 px, Stand 30.11.2026; Namen seite_geraet-breite.jpg, Produktseiten als produkt-…)
 └── archiv/ (hero-entwuerfe/: verworfene SVG-Entwürfe)
 ```
 Im Projekt, aber nicht im Repository (`.gitignore`): `bilder-original/` (Original-Fotos von Pexels und Lizenz-Nachweise als PDF in `nachweise/`).

@@ -13,7 +13,7 @@
 | Teal | #6FC2C9 | große Schritt-Ziffern auf dunkel |
 | Hell auf dunkel | #E1E8F4 | Text auf Nachtblau |
 | Linie dunkel | #2B4670 | Rahmen auf dunklen Flächen |
-| Hellblau | #E4ECF7 | Kontaktbox |
+| Hellblau | #E4ECF7 | Kontaktbox, Bundle-Hinweis im Warenkorb |
 
 ## Typografie
 Source Sans 3 (lokal, OFL), Fließtext 16 px, Zeilenabstand mindestens 1,5, linksbündig, etwa 80 Zeichen pro Zeile. Startüberschrift 56 px (bis 860 px Breite: 40 px). Nur sechs Schriftgrößen: 14, 16, 20, 28, 40, 56 px.

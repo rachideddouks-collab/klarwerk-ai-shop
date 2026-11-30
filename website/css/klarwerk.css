@@ -406,6 +406,9 @@
     .seite-reifegrad footer p { color: #E1E8F4; margin: 12px 0 0; font-size: 14px; }
     .seite-reifegrad footer nav ul { margin: 0; gap: 22px; } /* gap: sonst greift bis 860 px die gemeinsame Regel nav ul { gap: 16px } */
 
+    /* Ergebnisfeld läuft mit: höher als das Fenster wird es innen scrollbar, damit die Knöpfe erreichbar bleiben */
+    @media (min-width: 901px) { .seite-reifegrad .panel { max-height: calc(100vh - 104px); overflow-y: auto; } }
+
     @media (max-width: 900px) {
       .seite-reifegrad .test { grid-template-columns: 1fr; gap: 24px; }
       .seite-reifegrad .panel { position: relative; top: 0; }
@@ -564,9 +567,6 @@
       font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius); margin: 0 0 8px;
     }
 
-    /* Punkt 9 · Leistungsumfang: Hinweis auf die Bundles */
-    .hinweis-bundles { margin-top: 24px; padding: 12px 16px; background: var(--weiss); border-left: 4px solid var(--aktion); border-radius: var(--radius); }
-
     /* Punkt 13 · Offenes Handy-Menü als Liste mit Trennlinien und großen Tippflächen */
     @media (max-width: 860px) {
       .kopf.menue-js nav li + li { border-top: 1px solid var(--dunkel-linie); }
@@ -631,16 +631,16 @@
     /* Foto Roboterarm: Kamera sitzt am oberen Rand; bei engerem Zuschnitt (2 : 1) oben ausrichten statt mittig */
     img.bild[src$="roboterarm-greifer.webp"] { object-position: 50% 0; }
 
-    /* Leistungsumfang: Kurzübersicht je Paket mit Link zur Produktseite */
-    .paket-uebersicht { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .paket-uebersicht li { background: var(--flaeche); border: 1px solid var(--linie); border-top: 4px solid var(--marke); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; }
-    .paket-uebersicht h2 { font-size: 20px; margin: 0 0 8px; }
-    .service .paket-uebersicht h2::before { content: none; } /* der 4-px-Balken der Karte ersetzt hier den Balken über der h2 */
-    .paket-uebersicht .laufzeit { margin: 0 0 4px; color: var(--text-leise); flex-grow: 1; }
-    .paket-uebersicht .preis { margin: 0; }
-    .paket-uebersicht .preis-hinweis { margin: 0 0 12px; }
-    .paket-uebersicht a { font-weight: 600; align-self: flex-start; padding: 2px 0; }
-    @media (max-width: 900px) { .paket-uebersicht { grid-template-columns: 1fr; } }
+    /* Kurzname über der Überschrift, Hinweise unter den drei Abschnitten, Vergleich Workshop und Strategie-Paket */
+    .seite-produkt .seitenband .kat { color: var(--hell-auf-dunkel); margin-bottom: 4px; }
+    .seite-produkt .produkt-hinweis { margin: 8px 0 0; }
+    .seite-produkt .produkt-umfang + .produkt-hinweis { margin-top: 32px; }
+    .seite-produkt .vergleich { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--linie); }
+    .seite-produkt .vergleich h2 { font-size: 20px; margin-bottom: 16px; }
+    .seite-produkt .vergleich h2::before { content: ""; display: block; width: 56px; height: 4px; background: var(--marke); margin-bottom: 12px; }
+    .seite-produkt .vergleich p { margin: 12px 0 0; }
+    /* Service: Ausnahmen unter dem Ablauf */
+    .service .ablauf-hinweis { margin: 16px 0 0; }
 
     /* ===== 13 · Warenkorb: Link im Kopf und Seite warenkorb.html (body.seite-warenkorb) (26.11.2026) ===== */
     /* Kopf: Link sieht aus wie der frühere Knopf; auf der Warenkorb-Seite hell hinterlegt (aktuelle Seite) */
