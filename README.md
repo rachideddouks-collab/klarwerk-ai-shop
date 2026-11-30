@@ -41,7 +41,7 @@ Strategie 5.200 € · Governance 5.900 € · Automatisierung (2 Prozesse) 8.90
 Bundles: Startpaket (1 + 4) 10.600 € · Umsetzungspaket (3 + 2) 19.800 € · Komplettpaket (1 + 4 + 3 + 2) 30.000 €
 
 ## Stand
-Fertig und geprüft (siehe `docs/Abnahme-Checkliste.md`). Offene Punkte: Impressum und Datenschutzerklärung sind bewusst Platzhalter; Prüfung auf echten Geräten steht aus.
+Fertig und geprüft (siehe `docs/Abnahme-Checkliste.md`). Offene Punkte: Impressum und Datenschutzerklärung sind bewusst Platzhalter; andere echte Geräte (ein Handy ist seit 30.11.2026 geprüft) und die Tastaturbedienung von Hand sind noch offen.
 
 25.11.2026: Projektstruktur aufgeräumt. CSS vollständig in `klarwerk.css`, JavaScript in `website/js/`, Handy-Menü (Schaltfläche „Menü“ bis 860 px) auf allen 7 Seiten. Vorschau-Screenshots in `vorschau/` neu erzeugt.
 

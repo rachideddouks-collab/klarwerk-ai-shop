@@ -1,4 +1,4 @@
-# Abnahme-Checkliste (Stand 26.11.2026)
+# Abnahme-Checkliste (Stand 30.11.2026)
 
 | Anforderung | Ergebnis |
 |---|---|
@@ -20,5 +20,5 @@
 | Schriftgrößen | sechs Stufen: 14, 16, 20, 28, 40, 56 px (Mindestschrift 14 px) |
 | Responsive (320 bis 1440 px) | geprüft in headless Chrome am 26.11.2026: alle 15 Seiten bei 320, 390, 768, 900, 1024, 1366 und 1440 px ohne seitliches Überlaufen |
 | Tastaturbedienung | Sprunglink, sichtbarer Fokus; manuelle Prüfung auf echtem Gerät offen |
-| Test auf echten Geräten | offen |
+| Test auf echten Geräten | Handy: 30.11.2026 von Hand an der Online-Seite geprüft, in Ordnung (Bilder auf Start- und Produktseiten, Seite Bildnachweis, Menü, Warenkorb, kein seitliches Schieben). Weitere Geräte nicht geprüft |
 | Impressum/Datenschutz mit echten Texten | bewusst offen (Platzhalter) |
