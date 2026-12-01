@@ -19,6 +19,9 @@ Quellen: `docs/Projektanweisungen_Klarwerk-AI.md`, `docs/Designsystem_Stil-C.md`
 - Vor jedem Git- oder gh-Befehl kurz sagen, was er tut und was ich selbst tun muss (z. B. Anmeldung bei GitHub).
 - Anmeldung bei GitHub (`gh auth login`) mache ich selbst; keine Passwörter oder Tokens in Dateien oder Befehle schreiben.
 
+## Datenmodell
+- Änderungen am Datenmodell immer zuerst in `docs/datenmodell.md` eintragen, dann erst im Code umsetzen (z. B. Produktliste in `js/app.js`).
+
 ## Ordnerstruktur (`website/`)
 - `index.html`; `warenkorb.html`; `impressum.html`, `datenschutz.html` (Platzhalter, `body.seite-recht`); `bildnachweis.html` (Herkunft und Lizenz aller Bilder, `body.seite-recht`); `orientierung/` (reifegrad-test.html: kostenloser Test; potenzial-check.html: Angebotsseite KI-Startworkshop mit Beispielergebnis, Dateiname bleibt); `leistungen/` (index.html: Übersicht aller Pakete mit Preisen und den Zusatzleistungen, `#zusatz`); `404.html` („Seite nicht gefunden“, alle Pfade mit `/klarwerk-ai-shop/`, damit sie unter jeder Adresse lädt); `produkte/` (strategie.html, governance.html, automatisierung.html, agenten-bi.html, head-of-ai.html); `service/` (index.html, faq.html).
 - Produktseiten: Inhalte (Enthalten, Sie erhalten, Ihre Mitwirkung) stehen nur dort, fest im HTML, `body.seite-produkt`. Laufzeit, Preis und Knöpfe („In den Warenkorb“, „Frage zum Paket?“ als Demo-Knopf) im Kaufkasten. Warenkorb-Schaltflächen tragen `data-id` (strategie, governance, automatisierung, agenten-bi, head-of-ai, startpaket, umsetzungspaket, komplettpaket); Namen und Preise der Artikel stehen nur in der Produktliste in `js/app.js` (Preise in Cent); dort steht bei Bundles auch, welche Pakete sie enthalten (`pakete`), und die Laufzeit in Wochen für den Warenkorb (`dauer`). Bundle-Karten verlinken ihre Pakete; die Reihenfolge steht als Satz unter der Liste, „Keine Rechtsberatung“ bei jedem Bundle mit Governance.

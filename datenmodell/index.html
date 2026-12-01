@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klarwerk Datenmodell</title>
+<meta name="description" content="Datenmodell des Demo-Shops Klarwerk AI: ER-Diagramm, Tabellen und Regeln für Onboarding und externe Entwickler.">
+<style>
+  @font-face {
+    font-family: "Source Sans 3";
+    src: url("../website/fonts/SourceSans3.ttf") format("truetype");
+    font-weight: 200 900;
+    font-display: swap;
+  }
+  :root {
+    --nachtblau: #12284C;
+    --petrol: #0B6B73;
+    --grund: #F4F6F8;
+    --flaeche: #FFFFFF;
+    --text: #1A1A1A;
+    --leise: #4A5568;
+    --linie: #D5DBE3;
+    --hellblau: #E4ECF7;
+    --demo: #FFD966;
+    --demo-grund: #1A1A1A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--grund);
+    color: var(--text);
+    font: 16px/1.5 "Source Sans 3", system-ui, sans-serif;
+  }
+  .demo-leiste { background: var(--demo-grund); color: var(--demo); font-size: 14px; padding: 6px 16px; text-align: center; }
+  header.kopf { background: var(--nachtblau); color: #fff; }
+  .innen { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header.kopf .innen { padding-top: 40px; padding-bottom: 40px; }
+  .marke { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: #E1E8F4; margin: 0 0 8px; }
+  h1 { font-size: 40px; line-height: 1.2; margin: 0 0 12px; }
+  header.kopf p { color: #E1E8F4; max-width: 70ch; margin: 0; }
+  header.kopf code { color: var(--nachtblau); }
+  main .innen { padding-top: 40px; padding-bottom: 56px; }
+  section { margin-bottom: 48px; }
+  h2 { font-size: 28px; line-height: 1.25; color: var(--nachtblau); margin: 0 0 16px; }
+  h2::before { content: ""; display: block; width: 40px; height: 4px; background: var(--petrol); margin-bottom: 12px; }
+  h3 { font-size: 20px; color: var(--nachtblau); margin: 0 0 8px; }
+  p, li { max-width: 80ch; }
+  a { color: var(--petrol); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 14px; background: var(--hellblau); padding: 1px 5px; border-radius: 4px; }
+
+  .karte { background: var(--flaeche); border: 1px solid var(--linie); border-top: 4px solid var(--nachtblau); border-radius: 4px; padding: 20px; }
+  .diagramm-rahmen { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .er { display: block; width: 100%; min-width: 760px; height: auto; }
+  .scroll-hinweis { display: none; font-size: 14px; color: var(--leise); margin: 8px 0 0; }
+  @media (max-width: 800px) { .scroll-hinweis { display: block; } }
+
+  .er .box { fill: var(--flaeche); stroke: var(--nachtblau); stroke-width: 1.5; }
+  .er .kopf { fill: var(--nachtblau); }
+  .er .titel { fill: #fff; font-weight: 700; font-size: 15px; letter-spacing: .03em; }
+  .er .trenn { stroke: var(--linie); }
+  .er .schluessel { fill: var(--petrol); font-weight: 700; font-size: 14px; }
+  .er .spalte { fill: var(--text); font-size: 14px; }
+  .er .typ { fill: var(--leise); font-size: 14px; }
+  .er .beschriftung { fill: var(--leise); font-size: 14px; font-style: italic; }
+  .linie { fill: none; stroke: var(--nachtblau); stroke-width: 1.5; }
+  .ende { fill: none; stroke: var(--nachtblau); stroke-width: 1.5; }
+  .ende-kreis { fill: var(--flaeche); stroke: var(--nachtblau); stroke-width: 1.5; }
+
+  .legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 24px; margin-top: 16px; }
+  .legende-eintrag { display: flex; align-items: center; gap: 12px; }
+  .legende-eintrag svg { flex: none; }
+  .lesart { background: var(--hellblau); border-radius: 4px; padding: 16px 20px; margin-top: 20px; }
+  .lesart p { margin: 0 0 8px; }
+  .lesart p:last-child { margin: 0; }
+
+  .raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  @media (max-width: 400px) { .raster { grid-template-columns: 1fr; } }
+  .karte p { margin: 0 0 10px; }
+  .karte ul { margin: 0 0 10px; padding-left: 20px; }
+  .fakten { font-size: 14px; color: var(--leise); }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--petrol); font-weight: 600; padding: 4px 0; }
+  summary:focus-visible, a:focus-visible { outline: 3px solid var(--petrol); outline-offset: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linie); vertical-align: top; }
+  th { color: var(--nachtblau); }
+  .tabelle-rahmen { overflow-x: auto; }
+
+  .regeln { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 0; list-style: none; margin: 0; }
+  .regeln li { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 4px; padding: 16px; max-width: none; }
+  .regeln strong { display: block; color: var(--nachtblau); }
+
+  footer { border-top: 1px solid var(--linie); }
+  footer .innen { padding-top: 20px; padding-bottom: 32px; font-size: 14px; color: var(--leise); }
+  @media (max-width: 560px) { h1 { font-size: 28px; } h2 { font-size: 20px; } header.kopf .innen { padding-top: 28px; padding-bottom: 28px; } }
+</style>
+</head>
+<body>
+<div class="demo-leiste">Demo-Projekt: Alle Daten sind erfunden.</div>
+<header class="kopf">
+  <div class="innen">
+    <p class="marke">Klarwerk AI · Technische Doku</p>
+    <h1>Datenmodell des Shops</h1>
+    <p>Diese Seite erklärt, welche Daten der Klarwerk-Shop speichert und wie sie zusammenhängen. Sie richtet sich an neue Teammitglieder sowie externe Entwickler und Partner. Die Grundlage ist <code>docs/datenmodell.md</code>: Bei Abweichungen gilt diese Datei. Stand: 01.12.2026.</p>
+  </div>
+</header>
+
+<main>
+<div class="innen">
+
+<section aria-labelledby="t-diagramm">
+  <h2 id="t-diagramm">ER-Diagramm</h2>
+  <p>Ein ER-Diagramm (Entity-Relationship) zeigt die Tabellen als Kästen und ihre Beziehungen als Linien. Die Linienenden in Krähenfuß-Notation sagen, wie viele Zeilen auf jeder Seite beteiligt sind.</p>
+  <div class="karte">
+    <div class="diagramm-rahmen" tabindex="0" aria-label="ER-Diagramm, seitlich verschiebbar">
+      <svg class="er" viewBox="0 0 980 560" role="img" aria-labelledby="er-titel er-text">
+<title id="er-titel">ER-Diagramm des Klarwerk-Shops</title>
+<desc id="er-text">Sechs Tabellen: Firma hat null bis viele Ansprechpartner und Bestellungen. Ansprechpartner gibt null bis viele Bestellungen auf. Bestellung enthält eine bis viele Bestellpositionen. Produkt kommt in null bis vielen Bestellpositionen vor. Produkt ist über Bundle-Inhalt mit sich selbst verbunden: ein Bundle enthält Pakete.</desc>
+<defs>
+<marker id="eins" viewBox="-20 -10 22 20" refX="0" refY="0" markerWidth="22" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M-7 -8 V8 M-13 -8 V8"/></marker>
+<marker id="nullviele" viewBox="-26 -10 28 20" refX="0" refY="0" markerWidth="28" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M-14 0 L0 -8 M-14 0 L0 8 M-14 0 H0"/><circle class="ende-kreis" cx="-19" cy="0" r="4.5"/></marker>
+<marker id="nulleins" viewBox="-26 -10 28 20" refX="0" refY="0" markerWidth="28" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M-7 -8 V8"/><circle class="ende-kreis" cx="-16" cy="0" r="4.5"/></marker>
+<marker id="einsviele" viewBox="-26 -10 28 20" refX="0" refY="0" markerWidth="28" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M-14 0 L0 -8 M-14 0 L0 8 M-14 0 H0 M-19 -8 V8"/></marker></defs><g class="entitaet"><rect class="box" x="20" y="20" width="260" height="228" rx="4"/><rect class="kopf" x="20" y="20" width="260" height="36" rx="4"/><rect class="kopf" x="20" y="52" width="260" height="4"/><text class="titel" x="32" y="44">FIRMA</text><text class="schluessel" x="30" y="73">PK</text><text class="spalte" x="76" y="73">firma_id</text><text class="typ" x="270" y="73" text-anchor="end">int</text><line class="trenn" x1="20" y1="80" x2="280" y2="80"/><text class="spalte" x="76" y="97">name</text><text class="typ" x="270" y="97" text-anchor="end">text</text><line class="trenn" x1="20" y1="104" x2="280" y2="104"/><text class="schluessel" x="30" y="121">UK</text><text class="spalte" x="76" y="121">ust_id</text><text class="typ" x="270" y="121" text-anchor="end">text</text><line class="trenn" x1="20" y1="128" x2="280" y2="128"/><text class="spalte" x="76" y="145">strasse</text><text class="typ" x="270" y="145" text-anchor="end">text</text><line class="trenn" x1="20" y1="152" x2="280" y2="152"/><text class="spalte" x="76" y="169">plz</text><text class="typ" x="270" y="169" text-anchor="end">text</text><line class="trenn" x1="20" y1="176" x2="280" y2="176"/><text class="spalte" x="76" y="193">ort</text><text class="typ" x="270" y="193" text-anchor="end">text</text><line class="trenn" x1="20" y1="200" x2="280" y2="200"/><text class="spalte" x="76" y="217">land</text><text class="typ" x="270" y="217" text-anchor="end">text</text><line class="trenn" x1="20" y1="224" x2="280" y2="224"/><text class="spalte" x="76" y="241">angelegt_am</text><text class="typ" x="270" y="241" text-anchor="end">timestamptz</text></g><g class="entitaet"><rect class="box" x="20" y="300" width="260" height="204" rx="4"/><rect class="kopf" x="20" y="300" width="260" height="36" rx="4"/><rect class="kopf" x="20" y="332" width="260" height="4"/><text class="titel" x="32" y="324">ANSPRECHPARTNER</text><text class="schluessel" x="30" y="353">PK</text><text class="spalte" x="76" y="353">ansprechpartner_id</text><text class="typ" x="270" y="353" text-anchor="end">int</text><line class="trenn" x1="20" y1="360" x2="280" y2="360"/><text class="schluessel" x="30" y="377">FK</text><text class="spalte" x="76" y="377">firma_id</text><text class="typ" x="270" y="377" text-anchor="end">int</text><line class="trenn" x1="20" y1="384" x2="280" y2="384"/><text class="spalte" x="76" y="401">vorname</text><text class="typ" x="270" y="401" text-anchor="end">text</text><line class="trenn" x1="20" y1="408" x2="280" y2="408"/><text class="spalte" x="76" y="425">nachname</text><text class="typ" x="270" y="425" text-anchor="end">text</text><line class="trenn" x1="20" y1="432" x2="280" y2="432"/><text class="schluessel" x="30" y="449">UK</text><text class="spalte" x="76" y="449">email</text><text class="typ" x="270" y="449" text-anchor="end">text</text><line class="trenn" x1="20" y1="456" x2="280" y2="456"/><text class="spalte" x="76" y="473">rolle</text><text class="typ" x="270" y="473" text-anchor="end">text</text><line class="trenn" x1="20" y1="480" x2="280" y2="480"/><text class="spalte" x="76" y="497">angelegt_am</text><text class="typ" x="270" y="497" text-anchor="end">timestamptz</text></g><g class="entitaet"><rect class="box" x="360" y="20" width="260" height="276" rx="4"/><rect class="kopf" x="360" y="20" width="260" height="36" rx="4"/><rect class="kopf" x="360" y="52" width="260" height="4"/><text class="titel" x="372" y="44">BESTELLUNG</text><text class="schluessel" x="370" y="73">PK</text><text class="spalte" x="416" y="73">bestellung_id</text><text class="typ" x="610" y="73" text-anchor="end">int</text><line class="trenn" x1="360" y1="80" x2="620" y2="80"/><text class="schluessel" x="370" y="97">FK</text><text class="spalte" x="416" y="97">firma_id</text><text class="typ" x="610" y="97" text-anchor="end">int</text><line class="trenn" x1="360" y1="104" x2="620" y2="104"/><text class="schluessel" x="370" y="121">FK</text><text class="spalte" x="416" y="121">ansprechpartner_id</text><text class="typ" x="610" y="121" text-anchor="end">int</text><line class="trenn" x1="360" y1="128" x2="620" y2="128"/><text class="spalte" x="416" y="145">bestellt_am</text><text class="typ" x="610" y="145" text-anchor="end">timestamptz</text><line class="trenn" x1="360" y1="152" x2="620" y2="152"/><text class="spalte" x="416" y="169">status</text><text class="typ" x="610" y="169" text-anchor="end">text</text><line class="trenn" x1="360" y1="176" x2="620" y2="176"/><text class="spalte" x="416" y="193">rechnung_… (Kopie)</text><text class="typ" x="610" y="193" text-anchor="end">text</text><line class="trenn" x1="360" y1="200" x2="620" y2="200"/><text class="spalte" x="416" y="217">zwischensumme_cent</text><text class="typ" x="610" y="217" text-anchor="end">int</text><line class="trenn" x1="360" y1="224" x2="620" y2="224"/><text class="spalte" x="416" y="241">mwst_satz</text><text class="typ" x="610" y="241" text-anchor="end">int</text><line class="trenn" x1="360" y1="248" x2="620" y2="248"/><text class="spalte" x="416" y="265">mwst_cent</text><text class="typ" x="610" y="265" text-anchor="end">int</text><line class="trenn" x1="360" y1="272" x2="620" y2="272"/><text class="spalte" x="416" y="289">gesamt_cent</text><text class="typ" x="610" y="289" text-anchor="end">int</text></g><g class="entitaet"><rect class="box" x="700" y="20" width="260" height="204" rx="4"/><rect class="kopf" x="700" y="20" width="260" height="36" rx="4"/><rect class="kopf" x="700" y="52" width="260" height="4"/><text class="titel" x="712" y="44">BESTELLPOSITION</text><text class="schluessel" x="710" y="73">PK FK</text><text class="spalte" x="756" y="73">bestellung_id</text><text class="typ" x="950" y="73" text-anchor="end">int</text><line class="trenn" x1="700" y1="80" x2="960" y2="80"/><text class="schluessel" x="710" y="97">PK</text><text class="spalte" x="756" y="97">position_nr</text><text class="typ" x="950" y="97" text-anchor="end">int</text><line class="trenn" x1="700" y1="104" x2="960" y2="104"/><text class="schluessel" x="710" y="121">FK</text><text class="spalte" x="756" y="121">produkt_id</text><text class="typ" x="950" y="121" text-anchor="end">text</text><line class="trenn" x1="700" y1="128" x2="960" y2="128"/><text class="spalte" x="756" y="145">produktname</text><text class="typ" x="950" y="145" text-anchor="end">text</text><line class="trenn" x1="700" y1="152" x2="960" y2="152"/><text class="spalte" x="756" y="169">menge</text><text class="typ" x="950" y="169" text-anchor="end">int</text><line class="trenn" x1="700" y1="176" x2="960" y2="176"/><text class="spalte" x="756" y="193">einzelpreis_cent</text><text class="typ" x="950" y="193" text-anchor="end">int</text><line class="trenn" x1="700" y1="200" x2="960" y2="200"/><text class="spalte" x="756" y="217">laufzeit_wochen</text><text class="typ" x="950" y="217" text-anchor="end">int</text></g><g class="entitaet"><rect class="box" x="700" y="300" width="260" height="228" rx="4"/><rect class="kopf" x="700" y="300" width="260" height="36" rx="4"/><rect class="kopf" x="700" y="332" width="260" height="4"/><text class="titel" x="712" y="324">PRODUKT</text><text class="schluessel" x="710" y="353">PK</text><text class="spalte" x="756" y="353">produkt_id</text><text class="typ" x="950" y="353" text-anchor="end">text</text><line class="trenn" x1="700" y1="360" x2="960" y2="360"/><text class="spalte" x="756" y="377">art</text><text class="typ" x="950" y="377" text-anchor="end">text</text><line class="trenn" x1="700" y1="384" x2="960" y2="384"/><text class="spalte" x="756" y="401">kurzname</text><text class="typ" x="950" y="401" text-anchor="end">text</text><line class="trenn" x1="700" y1="408" x2="960" y2="408"/><text class="spalte" x="756" y="425">name</text><text class="typ" x="950" y="425" text-anchor="end">text</text><line class="trenn" x1="700" y1="432" x2="960" y2="432"/><text class="spalte" x="756" y="449">preis_cent</text><text class="typ" x="950" y="449" text-anchor="end">int</text><line class="trenn" x1="700" y1="456" x2="960" y2="456"/><text class="spalte" x="756" y="473">laufzeit_wochen</text><text class="typ" x="950" y="473" text-anchor="end">int</text><line class="trenn" x1="700" y1="480" x2="960" y2="480"/><text class="spalte" x="756" y="497">min_menge</text><text class="typ" x="950" y="497" text-anchor="end">int</text><line class="trenn" x1="700" y1="504" x2="960" y2="504"/><text class="spalte" x="756" y="521">aktiv</text><text class="typ" x="950" y="521" text-anchor="end">boolean</text></g><g class="entitaet"><rect class="box" x="360" y="412" width="260" height="84" rx="4"/><rect class="kopf" x="360" y="412" width="260" height="36" rx="4"/><rect class="kopf" x="360" y="444" width="260" height="4"/><text class="titel" x="372" y="436">BUNDLE_INHALT</text><text class="schluessel" x="370" y="465">PK FK</text><text class="spalte" x="416" y="465">bundle_id</text><text class="typ" x="610" y="465" text-anchor="end">text</text><line class="trenn" x1="360" y1="472" x2="620" y2="472"/><text class="schluessel" x="370" y="489">PK FK</text><text class="spalte" x="416" y="489">paket_id</text><text class="typ" x="610" y="489" text-anchor="end">text</text></g><path class="linie" d="M280 70 H360" marker-start="url(#eins)" marker-end="url(#nullviele)"/><text class="beschriftung" x="320" y="62" text-anchor="middle">bestellt</text><path class="linie" d="M150 248 V300" marker-start="url(#eins)" marker-end="url(#nullviele)"/><text class="beschriftung" x="160" y="279" text-anchor="start">beschäftigt</text><path class="linie" d="M280 400 H320 V280 H360" marker-start="url(#eins)" marker-end="url(#nullviele)"/><text class="beschriftung" x="326" y="366" text-anchor="start">gibt auf</text><path class="linie" d="M620 70 H700" marker-start="url(#eins)" marker-end="url(#einsviele)"/><text class="beschriftung" x="660" y="62" text-anchor="middle">enthält</text><path class="linie" d="M830 300 V224" marker-start="url(#eins)" marker-end="url(#nullviele)"/><text class="beschriftung" x="840" y="266" text-anchor="start">kommt vor in</text><path class="linie" d="M700 460 H620" marker-start="url(#eins)" marker-end="url(#nullviele)"/><text class="beschriftung" x="660" y="452" text-anchor="middle">ist Bundle</text><path class="linie" d="M700 484 H620" marker-start="url(#eins)" marker-end="url(#nullviele)"/><text class="beschriftung" x="660" y="504" text-anchor="middle">ist enthalten</text></svg>
+    </div>
+    <p class="scroll-hinweis">Das Diagramm lässt sich seitlich verschieben.</p>
+  </div>
+</section>
+
+<section aria-labelledby="t-legende">
+  <h2 id="t-legende">Legende der Linienenden</h2>
+  <p>Jedes Linienende beschreibt die Seite, an der es sitzt. Der Strich bedeutet „mindestens eins“, der Kreis „kann auch null sein“, der Krähenfuß „viele“.</p>
+  <div class="legende">
+    <div class="legende-eintrag"><svg viewBox="0 0 90 24" width="90" height="24" aria-hidden="true"><path class="linie" d="M4 12 H84" marker-end="url(#eins)"/></svg><div><code>||</code> <span>genau eins</span></div></div>
+<div class="legende-eintrag"><svg viewBox="0 0 90 24" width="90" height="24" aria-hidden="true"><path class="linie" d="M4 12 H84" marker-end="url(#nulleins)"/></svg><div><code>o|</code> <span>null oder eins (kommt im Modell nicht vor)</span></div></div>
+<div class="legende-eintrag"><svg viewBox="0 0 90 24" width="90" height="24" aria-hidden="true"><path class="linie" d="M4 12 H84" marker-end="url(#einsviele)"/></svg><div><code>|{</code> <span>eins bis viele</span></div></div>
+<div class="legende-eintrag"><svg viewBox="0 0 90 24" width="90" height="24" aria-hidden="true"><path class="linie" d="M4 12 H84" marker-end="url(#nullviele)"/></svg><div><code>o{</code> <span>null bis viele</span></div></div>
+  </div>
+  <div class="lesart">
+    <p><strong>So liest man eine Linie, und zwar in beide Richtungen.</strong> Beispiel Bestellung zu Bestellposition:</p>
+    <p>Von links nach rechts: Eine Bestellung enthält <strong>eine bis viele</strong> Positionen (Krähenfuß mit Strich bei der Position).</p>
+    <p>Von rechts nach links: Eine Position gehört zu <strong>genau einer</strong> Bestellung (Doppelstrich bei der Bestellung).</p>
+  </div>
+</section>
+
+<section aria-labelledby="t-tabellen">
+  <h2 id="t-tabellen">Die Tabellen</h2>
+  <p>Abkürzungen: <strong>PK</strong> Primärschlüssel (kennzeichnet eine Zeile eindeutig), <strong>FK</strong> Fremdschlüssel (verweist auf eine andere Tabelle), <strong>UK</strong> eindeutiger Wert.</p>
+  <div class="raster">
+
+    <article class="karte">
+      <h3>firma</h3>
+      <p>Der Kunde. Klarwerk verkauft nur an Unternehmen (B2B), deshalb ist der Kunde eine Firma und keine Privatperson.</p>
+      <p class="fakten">Schlüssel: <code>firma_id</code> · Beziehungen: hat Ansprechpartner und Bestellungen</p>
+      <details><summary>Spalten anzeigen</summary><div class="tabelle-rahmen"><table>
+        <thead><tr><th>Spalte</th><th>Typ</th><th>Regel</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td>firma_id</td><td>INTEGER</td><td>PK, automatisch</td><td>1</td></tr>
+          <tr><td>name</td><td>TEXT</td><td>Pflicht</td><td>Muster Metallbau GmbH</td></tr>
+          <tr><td>ust_id</td><td>TEXT</td><td>optional, eindeutig</td><td>DE123456789</td></tr>
+          <tr><td>strasse, plz, ort</td><td>TEXT</td><td>Pflicht; PLZ als Text</td><td>Werkstraße 12, 09111, Chemnitz</td></tr>
+          <tr><td>land</td><td>TEXT</td><td>2 Buchstaben, Standard DE</td><td>DE</td></tr>
+          <tr><td>angelegt_am</td><td>TIMESTAMPTZ</td><td>Standard jetzt</td><td>2026-12-01 10:15+01</td></tr>
+        </tbody></table></div></details>
+    </article>
+
+    <article class="karte">
+      <h3>ansprechpartner</h3>
+      <p>Die Person, die für die Firma bestellt. Eine Firma kann mehrere Ansprechpartner haben, etwa Geschäftsleitung und IT-Leitung.</p>
+      <p class="fakten">Schlüssel: <code>ansprechpartner_id</code> · verweist auf <code>firma</code></p>
+      <details><summary>Spalten anzeigen</summary><div class="tabelle-rahmen"><table>
+        <thead><tr><th>Spalte</th><th>Typ</th><th>Regel</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td>ansprechpartner_id</td><td>INTEGER</td><td>PK, automatisch</td><td>7</td></tr>
+          <tr><td>firma_id</td><td>INTEGER</td><td>FK → firma, Löschen gesperrt</td><td>1</td></tr>
+          <tr><td>vorname, nachname</td><td>TEXT</td><td>Pflicht</td><td>Jana Kröger</td></tr>
+          <tr><td>email</td><td>TEXT</td><td>Pflicht, eindeutig</td><td>j.kroeger@muster-metallbau.example</td></tr>
+          <tr><td>rolle</td><td>TEXT</td><td>optional</td><td>Leitung IT</td></tr>
+          <tr><td>angelegt_am</td><td>TIMESTAMPTZ</td><td>Standard jetzt</td><td>2026-12-01 10:16+01</td></tr>
+        </tbody></table></div></details>
+    </article>
+
+    <article class="karte">
+      <h3>produkt</h3>
+      <p>Alles, was man in den Warenkorb legen kann: vier Pakete, drei Bundles und das Monatspaket Head of AI. Die Kennungen entsprechen <code>data-id</code> und der Produktliste in <code>website/js/app.js</code>.</p>
+      <p class="fakten">Schlüssel: <code>produkt_id</code> (z. B. <code>strategie</code>) · Arten: paket, bundle, monatspaket</p>
+      <details><summary>Spalten anzeigen</summary><div class="tabelle-rahmen"><table>
+        <thead><tr><th>Spalte</th><th>Typ</th><th>Regel</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td>produkt_id</td><td>TEXT</td><td>PK</td><td>strategie</td></tr>
+          <tr><td>art</td><td>TEXT</td><td>paket, bundle oder monatspaket</td><td>paket</td></tr>
+          <tr><td>kurzname, name</td><td>TEXT</td><td>Pflicht</td><td>Strategie</td></tr>
+          <tr><td>preis_cent</td><td>INTEGER</td><td>netto in Cent; Head of AI pro Monat</td><td>520000</td></tr>
+          <tr><td>laufzeit_wochen</td><td>INTEGER</td><td>leer nur bei Head of AI</td><td>4</td></tr>
+          <tr><td>min_menge</td><td>INTEGER</td><td>Head of AI: 3 Monate, sonst 1</td><td>1</td></tr>
+          <tr><td>aktiv</td><td>BOOLEAN</td><td>statt Löschen auf false setzen</td><td>true</td></tr>
+        </tbody></table></div></details>
+    </article>
+
+    <article class="karte">
+      <h3>bundle_inhalt</h3>
+      <p>Hält fest, welche Pakete ein Bundle enthält. Ein Bundle hat mehrere Pakete, und ein Paket steckt in mehreren Bundles. Diese n : m-Beziehung braucht eine Zwischentabelle.</p>
+      <p class="fakten">Schlüssel: <code>bundle_id</code> + <code>paket_id</code> · beide verweisen auf <code>produkt</code></p>
+      <details><summary>Inhalt anzeigen</summary><div class="tabelle-rahmen"><table>
+        <thead><tr><th>Bundle</th><th>enthält die Pakete</th></tr></thead>
+        <tbody>
+          <tr><td>startpaket</td><td>strategie, governance</td></tr>
+          <tr><td>umsetzungspaket</td><td>automatisierung, agenten-bi</td></tr>
+          <tr><td>komplettpaket</td><td>strategie, governance, automatisierung, agenten-bi</td></tr>
+        </tbody></table></div></details>
+    </article>
+
+    <article class="karte">
+      <h3>bestellung</h3>
+      <p>Der Kopf einer Bestellung: wer, wann, welcher Status und welche Beträge. Rechnungsadresse und MwSt.-Satz werden beim Kauf kopiert, damit alte Bestellungen richtig bleiben.</p>
+      <p class="fakten">Schlüssel: <code>bestellung_id</code> · verweist auf <code>firma</code> und <code>ansprechpartner</code></p>
+      <details><summary>Spalten anzeigen</summary><div class="tabelle-rahmen"><table>
+        <thead><tr><th>Spalte</th><th>Typ</th><th>Regel</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td>bestellung_id</td><td>INTEGER</td><td>PK, automatisch</td><td>1001</td></tr>
+          <tr><td>firma_id, ansprechpartner_id</td><td>INTEGER</td><td>FK, Löschen gesperrt</td><td>1, 7</td></tr>
+          <tr><td>bestellt_am</td><td>TIMESTAMPTZ</td><td>Standard jetzt</td><td>2026-12-01 14:02+01</td></tr>
+          <tr><td>status</td><td>TEXT</td><td>eingegangen, bestaetigt, in_arbeit, abgeschlossen, storniert</td><td>eingegangen</td></tr>
+          <tr><td>rechnung_…</td><td>TEXT</td><td>Kopie der Adresse beim Kauf</td><td>Werkstraße 12 …</td></tr>
+          <tr><td>zwischensumme_cent</td><td>INTEGER</td><td>Summe der Positionen, netto</td><td>3130000</td></tr>
+          <tr><td>mwst_satz / mwst_cent</td><td>INTEGER</td><td>Satz beim Kauf, kaufmännisch gerundet</td><td>19 / 594700</td></tr>
+          <tr><td>gesamt_cent</td><td>INTEGER</td><td>Zwischensumme + MwSt.</td><td>3724700</td></tr>
+        </tbody></table></div></details>
+    </article>
+
+    <article class="karte">
+      <h3>bestellposition</h3>
+      <p>Eine Zeile je gekauftem Artikel. Löst die n : m-Beziehung zwischen Bestellung und Produkt auf. Preis, Name und Laufzeit werden beim Kauf kopiert.</p>
+      <p class="fakten">Schlüssel: <code>bestellung_id</code> + <code>position_nr</code> · verweist auf <code>bestellung</code> und <code>produkt</code></p>
+      <details><summary>Spalten anzeigen</summary><div class="tabelle-rahmen"><table>
+        <thead><tr><th>Spalte</th><th>Typ</th><th>Regel</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td>bestellung_id</td><td>INTEGER</td><td>PK + FK → bestellung</td><td>1001</td></tr>
+          <tr><td>position_nr</td><td>INTEGER</td><td>PK, ab 1</td><td>2</td></tr>
+          <tr><td>produkt_id</td><td>TEXT</td><td>FK → produkt, je Bestellung einmal</td><td>head-of-ai</td></tr>
+          <tr><td>produktname</td><td>TEXT</td><td>Kopie beim Kauf</td><td>Strategic AI Business Management (Head of AI)</td></tr>
+          <tr><td>menge</td><td>INTEGER</td><td>Pakete 1; Head of AI Monate, mindestens 3</td><td>3</td></tr>
+          <tr><td>einzelpreis_cent</td><td>INTEGER</td><td>Kopie beim Kauf</td><td>690000</td></tr>
+          <tr><td>laufzeit_wochen</td><td>INTEGER</td><td>Kopie; leer bei Head of AI</td><td>–</td></tr>
+        </tbody></table></div></details>
+    </article>
+
+  </div>
+</section>
+
+<section aria-labelledby="t-regeln">
+  <h2 id="t-regeln">Grundregeln</h2>
+  <ul class="regeln">
+    <li><strong>Geld in Cent</strong>Ganze Zahlen, netto. 5.200 € werden als 520000 gespeichert, so entstehen keine Rundungsfehler.</li>
+    <li><strong>Zeit mit Zeitzone</strong>Jeder Zeitpunkt wird als <code>TIMESTAMPTZ</code> gespeichert, also eindeutig, auch über Sommer- und Winterzeit hinweg.</li>
+    <li><strong>PLZ als Text</strong>Sonst würde aus 09111 die Zahl 9111.</li>
+    <li><strong>Kauf festhalten</strong>Preis, Name, Laufzeit, MwSt.-Satz und Rechnungsadresse werden in die Bestellung kopiert.</li>
+    <li><strong>Nicht löschen, sondern abschalten</strong>Produkte werden auf <code>aktiv = false</code> gesetzt. Firmen mit Bestellungen werden höchstens anonymisiert.</li>
+    <li><strong>Keine Passwörter</strong>Der Login folgt später. Passwörter werden dann nur als Hash gespeichert.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-offen">
+  <h2 id="t-offen">Offene Fragen</h2>
+  <ul>
+    <li>Wird „Demo-Bestellung absenden“ später wirklich gespeichert?</li>
+    <li>Sollen Reifegrad-Test-Ergebnisse und Anfragen zum Erstgespräch gespeichert werden? Das wird beim Thema Tracking entschieden.</li>
+    <li>Braucht eine Firma mehrere Standorte oder Rechnungsadressen?</li>
+    <li>Darf ein Bundle andere Bundles enthalten? Vorschlag: nein.</li>
+    <li>Werden Regeln, die ein Fremdschlüssel nicht prüft, in der Datenbank oder in der Anwendung umgesetzt?</li>
+  </ul>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="innen">Klarwerk AI ist ein erfundenes Demo-Projekt: keine echten Firmen-, Personen- oder Kundendaten. Quelle: <code>docs/datenmodell.md</code>.</div>
+</footer>
+</body>
+</html>
