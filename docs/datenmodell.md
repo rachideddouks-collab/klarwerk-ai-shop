@@ -97,8 +97,7 @@ Die Ersparnis eines Bundles wird nicht gespeichert, sie ergibt sich aus den Einz
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
 | bestellung_id | INTEGER | PK, automatisch | 1001 |
-| firma_id | INTEGER | FK → firma, NOT NULL, ON DELETE RESTRICT | 1 |
-| ansprechpartner_id | INTEGER | FK → ansprechpartner, NOT NULL, ON DELETE RESTRICT; muss zur selben Firma gehören | 7 |
+| ansprechpartner_id | INTEGER | FK → ansprechpartner, NOT NULL, ON DELETE RESTRICT; die Firma ergibt sich über den Ansprechpartner | 7 |
 | bestellt_am | TIMESTAMPTZ | NOT NULL, Standard jetzt | 2026-12-01 14:02:00+01 |
 | status | TEXT | NOT NULL, nur `eingegangen`, `bestaetigt`, `in_arbeit`, `abgeschlossen`, `storniert` | eingegangen |
 | rechnung_firmenname | TEXT | NOT NULL, Kopie beim Kauf | Muster Metallbau GmbH |
@@ -146,7 +145,6 @@ Das ist eine bewusste Ausnahme von „jede Information nur einmal“.
 ```mermaid
 erDiagram
     FIRMA ||--o{ ANSPRECHPARTNER : "beschäftigt"
-    FIRMA ||--o{ BESTELLUNG : "bestellt"
     ANSPRECHPARTNER ||--o{ BESTELLUNG : "gibt auf"
     BESTELLUNG ||--|{ BESTELLPOSITION : "enthält"
     PRODUKT ||--o{ BESTELLPOSITION : "kommt vor in"
@@ -188,7 +186,6 @@ erDiagram
     }
     BESTELLUNG {
         int bestellung_id PK
-        int firma_id FK
         int ansprechpartner_id FK
         timestamptz bestellt_am
         text status
@@ -215,7 +212,6 @@ erDiagram
 | Linie | Links → rechts | Rechts → links |
 |---|---|---|
 | FIRMA `\|\|--o{` ANSPRECHPARTNER | Eine Firma hat null bis viele Ansprechpartner. | Ein Ansprechpartner gehört zu genau einer Firma. |
-| FIRMA `\|\|--o{` BESTELLUNG | Eine Firma hat null bis viele Bestellungen. | Eine Bestellung gehört zu genau einer Firma. |
 | ANSPRECHPARTNER `\|\|--o{` BESTELLUNG | Ein Ansprechpartner gibt null bis viele Bestellungen auf. | Eine Bestellung hat genau einen Ansprechpartner. |
 | BESTELLUNG `\|\|--\|{` BESTELLPOSITION | Eine Bestellung hat eine bis viele Positionen. | Eine Position gehört zu genau einer Bestellung. |
 | PRODUKT `\|\|--o{` BESTELLPOSITION | Ein Produkt kommt in null bis vielen Positionen vor. | Eine Position verweist auf genau ein Produkt. |
@@ -231,12 +227,20 @@ erDiagram
 | `\|{` | eins bis viele |
 | `o{` | null bis viele |
 
-## Prüfung auf Normalisierung (Kurzfassung)
+## Prüfung auf Normalisierung (vier Prüffragen)
 
-- **Atomar:** Name und Adresse sind in Einzelspalten zerlegt, Bundle-Inhalte stehen als einzelne Zeilen statt als Liste.
-- **Keine Wiederholungsgruppen:** keine Spalten wie `produkt1`, `produkt2`, dafür Bestellpositionen.
-- **Abhängig vom ganzen Schlüssel:** In `bestellposition` hängt jede Spalte von Bestellung und Positionsnummer zusammen ab.
-- **Keine Abhängigkeit über Umwege:** Die Firmenadresse steht in `firma`, nicht beim Ansprechpartner. Ausnahme: die bewusst kopierten Kaufdaten.
+Merksatz nach William Kent (1983): Jede Spalte beschreibt den Schlüssel, den ganzen Schlüssel und nichts als den Schlüssel.
+Lautet eine Antwort Ja, ist das Modell noch nicht normalisiert, außer es ist eine bewusste Ausnahme.
+
+| Prüffrage | Antwort | Begründung |
+|---|---|---|
+| 1. Steht in einer Zelle mehr als ein Wert, als Liste oder zusammengesetzt? (1. Normalform) | Nein | Name und Adresse sind in Einzelspalten zerlegt, Bundle-Inhalte stehen als einzelne Zeilen in `bundle_inhalt` statt als Liste. Straße und Hausnummer bleiben zusammen, weil der Shop sie nie getrennt braucht. |
+| 2. Steht dieselbe Angabe in mehreren Zeilen? | Ja, bewusst | Produktname, Einzelpreis und Laufzeit in `bestellposition` sowie Rechnungsadresse, MwSt.-Satz und Summen in `bestellung` sind Kopien zum Kaufzeitpunkt (Denormalisierung mit Grund: Der Wert muss so bleiben, wie er damals war). Sonst steht jede Angabe einmal: Firmenadresse nur in `firma`, Preise nur in `produkt`. |
+| 3. Hängt eine Spalte nur an einem Teil des Schlüssels? (2. Normalform) | Nein | In `bestellposition` hängen Produkt, Menge und Preis an Bestellung und Positionsnummer zusammen. `bundle_inhalt` hat außer dem Schlüssel keine Spalten. Alle anderen Tabellen haben einen einfachen Schlüssel. |
+| 4. Hängt eine Spalte an einer anderen Spalte statt am Schlüssel? (3. Normalform) | Nein, nach Korrektur | Im ersten Entwurf hatte `bestellung` zusätzlich `firma_id`. Die Firma ergibt sich aber schon über `ansprechpartner_id`, weil jeder Ansprechpartner zu genau einer Firma gehört (Umweg Bestellung → Ansprechpartner → Firma). Korrektur am 01.12.2026: `firma_id` aus `bestellung` gestrichen. Der Firmenname beim Kauf bleibt über `rechnung_firmenname` erhalten. |
+
+Bewusste Ausnahme bei Frage 4: `mwst_cent` und `gesamt_cent` lassen sich aus Zwischensumme und Satz berechnen,
+werden aber wie ein Beleg festgehalten.
 
 ## Offene Fragen
 
@@ -245,5 +249,5 @@ erDiagram
 - Kann eine Firma mehrere Standorte oder Rechnungsadressen haben (eigene Tabelle `adresse`)?
 - Sind die Status-Werte vollständig (eingegangen, bestaetigt, in_arbeit, abgeschlossen, storniert)?
 - Darf ein Bundle andere Bundles enthalten? Vorschlag: nein, `bundle_inhalt` nennt nur Pakete.
-- Regeln, die ein einfacher Fremdschlüssel nicht prüft (Art des Produkts in `bundle_inhalt`, Ansprechpartner gehört zur bestellenden Firma, Head of AI mindestens 3 Monate): in der Datenbank per Prüfregel oder in der Anwendung umsetzen?
+- Regeln, die ein einfacher Fremdschlüssel nicht prüft (Art des Produkts in `bundle_inhalt`, Head of AI mindestens 3 Monate): in der Datenbank per Prüfregel oder in der Anwendung umsetzen?
 - Bleiben die Preise netto in Cent, wenn später auch Verbraucher kaufen dürfen (§ 6 PAngV)?
