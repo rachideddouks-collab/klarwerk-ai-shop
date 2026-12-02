@@ -47,3 +47,4 @@
 | Startknopf | 30.11.2026: Hauptknopf im Startbereich heißt „KI-Reifegrad-Test starten“ (vorher „Kostenlosen Test starten“); „kostenlos“ steht in der Unterzeile |
 | Titelbild neu | 30.11.2026: Foto „Roboterhand vor Lichtpunktnetz“ (Tara Winstead, Pexels 8386440) ersetzt die Fertigungshalle. Grund: Das Titelbild soll den KI-Bezug sofort zeigen; ein geprüftes Foto mit KI- und Industriebezug fand sich nicht |
 | Produktbilder am Handy | 30.11.2026: Head of AI zeigt bis 560 px den unteren Ausschnitt, das Roboterbild ist dort 5 : 2. Grund: Beim flachen Zuschnitt fehlten Motive, die der Alternativtext nennt |
+| Bestellen als Gast (Bonus Tag 48) | 02.12.2026: „Demo-Bestellung absenden“ speichert die Bestellung über die Funktion `bestellung_anlegen`, auch ohne Konto. Grund: Übung „Bestellen als Gast“. Die Funktion rechnet Preise selbst und begrenzt Missbrauch (3 je E-Mail, 30 Gäste, 100 insgesamt pro Stunde); Gast-Bestellungen löscht pg_cron nach 30 Tagen |

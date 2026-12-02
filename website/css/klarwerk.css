@@ -945,15 +945,15 @@
     .konto-box h2 { font-size: 28px; }
     .konto-box h2::before { content: ""; display: block; width: 56px; height: 4px; background: var(--marke); margin-bottom: 14px; }
     .konto-box h2:focus { outline: none; }
-    .seite-konto .feld { margin-bottom: 14px; }
-    .seite-konto label { display: block; font-weight: 600; margin-bottom: 4px; }
-    .seite-konto input, .seite-konto select {
+    .seite-konto .feld, .korb-rechnung .feld { margin-bottom: 14px; }
+    .seite-konto label, .korb-rechnung label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .seite-konto input, .seite-konto select, .korb-rechnung input, .korb-rechnung select {
       width: 100%; min-height: 44px; font: inherit; color: var(--text); background: var(--weiss);
       border: 1px solid #6B7685; border-radius: 4px; padding: 9px 12px;
     }
-    .seite-konto input:focus-visible, .seite-konto select:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
-    .seite-konto .zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .seite-konto .zeile-plz { grid-template-columns: 1fr 2fr; }
+    .seite-konto input:focus-visible, .seite-konto select:focus-visible, .korb-rechnung input:focus-visible, .korb-rechnung select:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
+    .seite-konto .zeile, .korb-rechnung .zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .seite-konto .zeile-plz, .korb-rechnung .zeile-plz { grid-template-columns: 1fr 2fr; }
     .feld-hilfe { font-size: 14px; color: var(--text-leise); margin: 4px 0 0; }
     .konto-box .btn-zweit { margin-left: 0; }
     .form-meldung { margin: 12px 0 0; }
@@ -965,7 +965,7 @@
     .konto-daten dd { margin: 0; overflow-wrap: anywhere; }
     @media (max-width: 860px) { .konto-raster { grid-template-columns: 1fr; } }
     @media (max-width: 560px) {
-      .seite-konto .zeile, .seite-konto .zeile-plz { grid-template-columns: 1fr; gap: 0; }
+      .seite-konto .zeile, .seite-konto .zeile-plz, .korb-rechnung .zeile, .korb-rechnung .zeile-plz { grid-template-columns: 1fr; gap: 0; }
       .konto-box { padding: 16px; }
     }
 
@@ -990,3 +990,13 @@
       .admin-tabelle td { align-items: center; }
       .admin-tabelle td[data-label=""] { display: block; padding-top: 8px; }
     }
+
+    /* ===== 22 · Warenkorb: Rechnungsangaben (body.seite-warenkorb) (02.12.2026) ===== */
+    .seite-warenkorb .korb-rechnung { margin-top: 32px; }
+    .korb-demo-hinweis { font-weight: 600; }
+    .korb-rechnung input[readonly] { background: var(--flaeche); color: var(--text-leise); }
+    .korb-rechnung [aria-invalid="true"] { border-color: #9B1C1C; border-width: 2px; }
+    /* Honigtopf: aus dem sichtbaren Bereich geschoben, nicht display:none (sonst füllen Programme es nicht aus) */
+    .honig { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    .korb-abschluss .form-meldung { font-size: 16px; }
+    .korb-rechnung .feld-hilfe { margin: 0 0 16px; }

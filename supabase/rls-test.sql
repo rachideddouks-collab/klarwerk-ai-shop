@@ -1,7 +1,9 @@
 -- =====================================================================
 -- Klarwerk AI – Rechte-Test (RLS) für Supabase
 -- Prüft als Besucher, Kunde und Admin, was erlaubt ist und was nicht,
--- dazu den Registrierungs-Trigger mit Namen und mit zu langem Namen.
+-- dazu den Registrierungs-Trigger mit Namen und mit zu langem Namen
+-- und das Bestellen über bestellung_anlegen (Gast und Kunde: Preise,
+-- Prüfungen, Bestellgrenzen; Nr. 50 bis 73).
 -- Voraussetzung: schema.sql und seed.sql sind gelaufen, das Testkonto
 -- test@klarwerk.example existiert.
 -- Alle Testdaten und Änderungen werden am Ende zurückgenommen. Übrig
@@ -48,8 +50,20 @@ begin
 end;
 $f$;
 
+-- Baut den Aufruf von bestellung_anlegen für pg_temp.als: 1 = angelegt
+create or replace function pg_temp.bestell(p_artikel jsonb, p_kontakt jsonb)
+returns text
+language sql
+as $f$
+  select format('select (public.bestellung_anlegen(%L::jsonb, %L::jsonb) is not null)::int', p_artikel, p_kontakt);
+$f$;
+
 do $$
 declare
+  k          jsonb := jsonb_build_object('vorname', 'Gast', 'nachname', 'Test', 'email', 'gast1@klarwerk.example',
+                        'firma', 'Testfirma Gast GmbH', 'strasse', 'Teststraße 4', 'plz', '01234', 'ort', 'Teststadt', 'land', 'DE');
+  s1         jsonb := '[{"id": "strategie", "menge": 1}]';
+  n_fehlt    int;
   kunde      uuid;
   fremd      uuid := gen_random_uuid();
   mit_name   uuid := gen_random_uuid();
@@ -86,13 +100,13 @@ begin
     update public.profiles set firma_id = f_kunde where id = kunde;
     update public.profiles set firma_id = f_fremd where id = fremd;
 
-    insert into public.bestellung (profile_id, rechnung_firmenname, rechnung_strasse, rechnung_plz,
+    insert into public.bestellung (profile_id, kontakt_vorname, kontakt_nachname, kontakt_email, rechnung_firmenname, rechnung_strasse, rechnung_plz,
       rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent)
-    values (kunde, 'Testfirma Kunde GmbH', 'Teststraße 1', '01234', 'Teststadt', 'DE', 520000, 19, 98800, 618800)
+    values (kunde, 'Kunde', 'Test', 'kunde-alt@klarwerk.example', 'Testfirma Kunde GmbH', 'Teststraße 1', '01234', 'Teststadt', 'DE', 520000, 19, 98800, 618800)
     returning bestellung_id into b_kunde;
-    insert into public.bestellung (profile_id, rechnung_firmenname, rechnung_strasse, rechnung_plz,
+    insert into public.bestellung (profile_id, kontakt_vorname, kontakt_nachname, kontakt_email, rechnung_firmenname, rechnung_strasse, rechnung_plz,
       rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent)
-    values (fremd, 'Testfirma Fremd GmbH', 'Teststraße 2', '01234', 'Teststadt', 'DE', 520000, 19, 98800, 618800)
+    values (fremd, 'Fremd', 'Test', 'fremd@klarwerk.example', 'Testfirma Fremd GmbH', 'Teststraße 2', '01234', 'Teststadt', 'DE', 520000, 19, 98800, 618800)
     returning bestellung_id into b_fremd;
     insert into public.bestellposition values (b_kunde, 1, 'strategie', 'Conversational AI & Digital Analytics Strategy', 1, 520000, 4);
     insert into public.bestellposition values (b_fremd, 1, 'strategie', 'Conversational AI & Digital Analytics Strategy', 1, 520000, 4);
@@ -152,7 +166,7 @@ begin
     r := r || row(22, 'Kunde', 'Fremde Bestellpositionen lesen', '0',
       pg_temp.als('authenticated', kunde, format('select count(*) from public.bestellposition where bestellung_id = %s', b_fremd)))::rls_ergebnis;
     r := r || row(23, 'Kunde', 'Bestellung anlegen', 'verweigert',
-      pg_temp.als('authenticated', kunde, format('with x as (insert into public.bestellung (profile_id, rechnung_firmenname, rechnung_strasse, rechnung_plz, rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent) values (%L, %L, %L, %L, %L, %L, 0, 19, 0, 0) returning 1) select count(*) from x', kunde, 'A', 'B', '01234', 'C', 'DE')))::rls_ergebnis;
+      pg_temp.als('authenticated', kunde, format('with x as (insert into public.bestellung (profile_id, kontakt_vorname, kontakt_nachname, kontakt_email, rechnung_firmenname, rechnung_strasse, rechnung_plz, rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent) values (%L, %L, %L, %L, %L, %L, 0, 19, 0, 0) returning 1) select count(*) from x', kunde, 'A', 'B', '01234', 'C', 'DE')))::rls_ergebnis;
     r := r || row(24, 'Kunde', 'Eigene Bestellung ändern', 'verweigert',
       pg_temp.als('authenticated', kunde, format('with x as (update public.bestellung set status = %L where bestellung_id = %s returning 1) select count(*) from x', 'storniert', b_kunde)))::rls_ergebnis;
     r := r || row(25, 'Kunde', 'Preis ändern', '0',
@@ -164,7 +178,85 @@ begin
     r := r || row(28, 'Kunde', 'Bundle-Inhalt löschen', '0',
       pg_temp.als('authenticated', kunde, 'with x as (delete from public.bundle_inhalt returning 1) select count(*) from x'))::rls_ergebnis;
 
+    -- Bestellen über bestellung_anlegen (Gast = anon)
+    r := r || row(50, 'Gast', 'Bestellen mit gefälschtem Preis (1 Cent)', '1',
+      pg_temp.als('anon', null, pg_temp.bestell('[{"id": "strategie", "menge": 1, "preis": 1}]', k)))::rls_ergebnis;
+    r := r || row(51, 'Gast', 'Gespeicherter Betrag kommt aus der Datenbank',
+      (select (preis_cent + round(preis_cent * 19 / 100.0))::text from public.produkt where produkt_id = 'strategie'),
+      (select string_agg(gesamt_cent::text, ',') from public.bestellung where kontakt_email = 'gast1@klarwerk.example'))::rls_ergebnis;
+    r := r || row(52, 'Gast', 'Gast-Bestellung hat kein Konto, Position angelegt', 'leer / 1',
+      (select coalesce(b.profile_id::text, 'leer') || ' / ' || count(bp.*) from public.bestellung b
+       left join public.bestellposition bp using (bestellung_id)
+       where b.kontakt_email = 'gast1@klarwerk.example' group by b.profile_id))::rls_ergebnis;
+    r := r || row(53, 'Gast', 'Inaktives Produkt bestellen', 'Fehler: Produkt nicht buchbar',
+      pg_temp.als('anon', null, pg_temp.bestell('[{"id": "komplettpaket", "menge": 1}]', k)))::rls_ergebnis;
+    r := r || row(54, 'Gast', 'Erfundenes Produkt bestellen', 'Fehler: Produkt nicht buchbar',
+      pg_temp.als('anon', null, pg_temp.bestell('[{"id": "gratis", "menge": 1}]', k)))::rls_ergebnis;
+    r := r || row(55, 'Gast', 'Bundle mit enthaltenem Paket', 'Fehler: Leistung doppelt',
+      pg_temp.als('anon', null, pg_temp.bestell('[{"id": "startpaket", "menge": 1}, {"id": "strategie", "menge": 1}]', k)))::rls_ergebnis;
+    r := r || row(56, 'Gast', 'Dasselbe Produkt zweimal', 'Fehler: Leistung doppelt',
+      pg_temp.als('anon', null, pg_temp.bestell('[{"id": "strategie", "menge": 1}, {"id": "strategie", "menge": 1}]', k)))::rls_ergebnis;
+    r := r || row(57, 'Gast', 'Head of AI mit 2 Monaten', 'Fehler: Menge ungültig',
+      pg_temp.als('anon', null, pg_temp.bestell('[{"id": "head-of-ai", "menge": 2}]', k)))::rls_ergebnis;
+    r := r || row(58, 'Gast', 'Paket mit Menge 2', 'Fehler: Menge ungültig',
+      pg_temp.als('anon', null, pg_temp.bestell('[{"id": "strategie", "menge": 2}]', k)))::rls_ergebnis;
+    r := r || row(59, 'Gast', 'Leerer Warenkorb', 'Fehler: Warenkorb ungültig',
+      pg_temp.als('anon', null, pg_temp.bestell('[]', k)))::rls_ergebnis;
+    r := r || row(60, 'Gast', '9 Artikel', 'Fehler: Warenkorb ungültig',
+      pg_temp.als('anon', null, pg_temp.bestell((select jsonb_agg(jsonb_build_object('id', 'x' || i, 'menge', 1)) from generate_series(1, 9) i), k)))::rls_ergebnis;
+    r := r || row(61, 'Gast', 'Menge als Text', 'Fehler: Warenkorb ungültig',
+      pg_temp.als('anon', null, pg_temp.bestell('[{"id": "strategie", "menge": "1"}]', k)))::rls_ergebnis;
+    r := r || row(62, 'Gast', 'E-Mail ohne @', 'Fehler: E-Mail ungültig',
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k || '{"email": "gast.klarwerk.example"}')))::rls_ergebnis;
+    r := r || row(63, 'Gast', 'PLZ fehlt', 'Fehler: Angaben unvollständig',
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k - 'plz')))::rls_ergebnis;
+    r := r || row(64, 'Gast', 'Land als Wort', 'Fehler: Land ungültig',
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k || '{"land": "Deutschland"}')))::rls_ergebnis;
+    r := r || row(65, 'Gast', 'Firma mit 300 Zeichen', 'Fehler: Angaben zu lang',
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k || jsonb_build_object('firma', repeat('x', 300)))))::rls_ergebnis;
+    r := r || row(66, 'Gast', 'Direkt in bestellung schreiben', 'verweigert',
+      pg_temp.als('anon', null, format('with x as (insert into public.bestellung (kontakt_vorname, kontakt_nachname, kontakt_email, rechnung_firmenname, rechnung_strasse, rechnung_plz, rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent) values (%L, %L, %L, %L, %L, %L, %L, %L, 0, 19, 0, 0) returning 1) select count(*) from x', 'A', 'B', 'a@klarwerk.example', 'C', 'D', '01234', 'E', 'DE')))::rls_ergebnis;
+    r := r || row(67, 'Gast', 'Drei Bestellungen mit derselben E-Mail', '1 / 1 / 1',
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k || '{"email": "gast2@klarwerk.example"}')) || ' / ' ||
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k || '{"email": "gast2@klarwerk.example"}')) || ' / ' ||
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k || '{"email": "GAST2@klarwerk.example"}')))::rls_ergebnis;
+    r := r || row(68, 'Gast', 'Vierte Bestellung derselben E-Mail in der Stunde', 'Fehler: Bestellgrenze erreicht',
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k || '{"email": "gast2@klarwerk.example"}')))::rls_ergebnis;
+    r := r || row(69, 'Kunde', 'Gast-Bestellungen lesen', '0',
+      pg_temp.als('authenticated', kunde, 'select count(*) from public.bestellung where profile_id is null'))::rls_ergebnis;
+
+    -- Gast-Grenze: bis 30 Gast-Bestellungen in der letzten Stunde auffüllen
+    select 30 - count(*) into n_fehlt from public.bestellung
+    where profile_id is null and bestellt_am > now() - interval '1 hour';
+    insert into public.bestellung (kontakt_vorname, kontakt_nachname, kontakt_email, rechnung_firmenname,
+      rechnung_strasse, rechnung_plz, rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent)
+    select 'Füll', 'Test', 'fuell' || i || '@klarwerk.example', 'Testfirma', 'Teststraße 5', '01234', 'Teststadt', 'DE', 0, 19, 0, 0
+    from generate_series(1, greatest(n_fehlt, 0)) i;
+    r := r || row(70, 'Gast', '31. Gast-Bestellung in der Stunde', 'Fehler: Bestellgrenze erreicht',
+      pg_temp.als('anon', null, pg_temp.bestell(s1, k || '{"email": "gast3@klarwerk.example"}')))::rls_ergebnis;
+
+    -- Kunde bestellt über die Funktion (Gast-Grenze gilt für ihn nicht)
+    r := r || row(71, 'Kunde', 'Bestellen trotz voller Gast-Grenze', '1',
+      pg_temp.als('authenticated', kunde, pg_temp.bestell('[{"id": "head-of-ai", "menge": 3}]', k || '{"email": "falsch@klarwerk.example"}')))::rls_ergebnis;
+    r := r || row(72, 'Kunde', 'Bestellung hängt am eigenen Konto, E-Mail aus dem Profil', 'ja / ja',
+      (select case when b.profile_id = kunde then 'ja' else 'nein' end || ' / ' ||
+              case when b.kontakt_email = (select lower(p.email) from public.profiles p where p.id = kunde) then 'ja' else 'nein' end
+       from public.bestellung b join public.bestellposition bp using (bestellung_id)
+       where bp.produkt_id = 'head-of-ai' and b.profile_id is not distinct from kunde
+       order by b.bestellung_id desc limit 1))::rls_ergebnis;
+
+    -- Gesamtgrenze: bis 100 Bestellungen in der letzten Stunde auffüllen
+    select 100 - count(*) into n_fehlt from public.bestellung
+    where bestellt_am > now() - interval '1 hour';
+    insert into public.bestellung (kontakt_vorname, kontakt_nachname, kontakt_email, rechnung_firmenname,
+      rechnung_strasse, rechnung_plz, rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent)
+    select 'Füll', 'Test', 'gesamt' || i || '@klarwerk.example', 'Testfirma', 'Teststraße 5', '01234', 'Teststadt', 'DE', 0, 19, 0, 0
+    from generate_series(1, greatest(n_fehlt, 0)) i;
+    r := r || row(73, 'Kunde', '101. Bestellung in der Stunde (alle zusammen)', 'Fehler: Bestellgrenze erreicht',
+      pg_temp.als('authenticated', kunde, pg_temp.bestell('[{"id": "governance", "menge": 1}]', k)))::rls_ergebnis;
+
     -- Admin (dasselbe Testkonto mit rolle = admin)
+    select count(*) into n_best from public.bestellung;
     update public.profiles set rolle = 'admin' where id = kunde;
     r := r || row(30, 'Admin', 'Alle Produkte lesen (auch inaktive)', n_prod::text,
       pg_temp.als('authenticated', kunde, 'select count(*) from public.produkt'))::rls_ergebnis;

@@ -4,7 +4,9 @@
 -- Ausführen im Supabase SQL Editor. Das Skript darf mehrfach laufen:
 -- Tabellen nur wenn nicht vorhanden, Prüfregeln, Funktionen, Trigger,
 -- Policies und Rechte werden jedes Mal neu gesetzt. Daten in den
--- Tabellen werden nicht gelöscht oder verändert.
+-- Tabellen werden nicht gelöscht oder verändert (Ausnahme: fehlende
+-- Kontaktangaben alter Bestellungen werden aus dem Profil ergänzt).
+-- Abschnitt 10 (Löschfrist mit pg_cron) läuft nach dem commit für sich.
 -- =====================================================================
 
 begin;
@@ -54,9 +56,12 @@ create table if not exists public.bundle_inhalt (
 
 create table if not exists public.bestellung (
   bestellung_id        integer generated always as identity (start with 1001) primary key,
-  profile_id           uuid        not null references public.profiles (id) on delete restrict,
+  profile_id           uuid        references public.profiles (id) on delete restrict,  -- leer bei Gästen
   bestellt_am          timestamptz not null default now(),
   status               text        not null default 'eingegangen',
+  kontakt_vorname      text        not null,
+  kontakt_nachname     text        not null,
+  kontakt_email        text        not null,
   rechnung_firmenname  text        not null,
   rechnung_strasse     text        not null,
   rechnung_plz         text        not null,
@@ -79,11 +84,33 @@ create table if not exists public.bestellposition (
   primary key (bestellung_id, position_nr)
 );
 
+-- Bestehende Tabelle bestellung an die Gast-Bestellung anpassen
+-- (bei neuen Datenbanken legt create table oben schon alles richtig an)
+alter table public.bestellung alter column profile_id drop not null;
+alter table public.bestellung add column if not exists kontakt_vorname  text;
+alter table public.bestellung add column if not exists kontakt_nachname text;
+alter table public.bestellung add column if not exists kontakt_email    text;
+-- alte Bestellungen ohne Kontakt: Angaben aus dem Profil übernehmen
+update public.bestellung b
+set kontakt_vorname  = coalesce(b.kontakt_vorname,  nullif(btrim(p.vorname), ''),  'unbekannt'),
+    kontakt_nachname = coalesce(b.kontakt_nachname, nullif(btrim(p.nachname), ''), 'unbekannt'),
+    kontakt_email    = coalesce(b.kontakt_email,    lower(p.email),                'unbekannt@klarwerk.example')
+from public.profiles p
+where p.id = b.profile_id
+  and (b.kontakt_vorname is null or b.kontakt_nachname is null or b.kontakt_email is null);
+alter table public.bestellung alter column kontakt_vorname  set not null;
+alter table public.bestellung alter column kontakt_nachname set not null;
+alter table public.bestellung alter column kontakt_email    set not null;
+
 -- Indizes auf Fremdschlüsseln (schnellere Verknüpfungen und Policies)
 create index if not exists profiles_firma_id_idx        on public.profiles (firma_id);
 create index if not exists bundle_inhalt_paket_id_idx   on public.bundle_inhalt (paket_id);
 create index if not exists bestellung_profile_id_idx    on public.bestellung (profile_id);
 create index if not exists bestellposition_produkt_idx  on public.bestellposition (produkt_id);
+-- für die Bestellgrenzen und die Löschfrist
+create index if not exists bestellung_email_zeit_idx    on public.bestellung (kontakt_email, bestellt_am);
+create index if not exists bestellung_gast_zeit_idx     on public.bestellung (bestellt_am) where profile_id is null;
+create index if not exists bestellung_zeit_idx          on public.bestellung (bestellt_am);
 
 -- ---------------------------------------------------------------------
 -- 2. Prüfregeln (werden bei jedem Lauf neu angelegt, damit Änderungen
@@ -135,6 +162,18 @@ alter table public.bestellung add  constraint bestellung_betraege check (
   and mwst_satz between 0 and 100
   and mwst_cent >= 0
   and gesamt_cent = zwischensumme_cent + mwst_cent
+);
+-- Kontakt und Rechnungsadresse: nicht leer, Längengrenzen, E-Mail-Format
+alter table public.bestellung drop constraint if exists bestellung_angaben;
+alter table public.bestellung add  constraint bestellung_angaben check (
+  char_length(kontakt_vorname)     between 1 and 200
+  and char_length(kontakt_nachname)    between 1 and 200
+  and char_length(kontakt_email)       between 3 and 254
+  and kontakt_email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+  and char_length(rechnung_firmenname) between 1 and 200
+  and char_length(rechnung_strasse)    between 1 and 200
+  and char_length(rechnung_plz)        between 1 and 20
+  and char_length(rechnung_ort)        between 1 and 200
 );
 
 alter table public.bestellposition drop constraint if exists bestellposition_produkt_einmal;
@@ -295,6 +334,8 @@ grant update (vorname, nachname, strasse, plz, ort, land) on public.profiles to 
 
 -- Angemeldete: eigene Firma und Bestellungen lesen, Admin alles
 grant select on public.firma, public.bestellung, public.bestellposition to authenticated;
+-- Niemand schreibt direkt in bestellung oder bestellposition: angelegt wird
+-- nur über die Funktion bestellung_anlegen (Abschnitt 9).
 
 -- ---------------------------------------------------------------------
 -- 8. Policies
@@ -404,10 +445,228 @@ create policy bestellposition_lesen on public.bestellposition
     or (select public.ist_admin())
   );
 
+-- ---------------------------------------------------------------------
+-- 9. Bestellen (auch als Gast): bestellung_anlegen(artikel, kontakt)
+--    Einziger Weg, eine Bestellung anzulegen. Aufruf aus der Website:
+--      db.rpc('bestellung_anlegen', {
+--        artikel: [{ id: 'strategie', menge: 1 }, { id: 'head-of-ai', menge: 3 }],
+--        kontakt: { vorname, nachname, email, firma, strasse, plz, ort, land } })
+--    security definer: schreibt an RLS vorbei, deshalb prüft die Funktion
+--    selbst alles. Preise, Namen, Laufzeiten, MwSt. und Summen kommen nur
+--    aus der Datenbank; mitgeschickte Preise werden nie gelesen.
+--    Angemeldete: profile_id = eigene Kennung, Name und E-Mail aus dem
+--    Profil. Gäste: profile_id bleibt leer.
+--    Grenzen: 1 bis 8 Artikel, je E-Mail 3 Bestellungen pro Stunde,
+--    Gäste zusammen 30 Bestellungen pro Stunde, alle zusammen 100 pro
+--    Stunde (gegen viele neu angelegte Konten).
+--    Rückgabe: nur die neue Bestellnummer.
+--    Fehler: kurze Meldungen ohne Daten anderer Bestellungen.
+-- ---------------------------------------------------------------------
+
+create or replace function public.bestellung_anlegen(artikel jsonb, kontakt jsonb)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  c_mwst_satz  constant integer := 19;
+  v_uid        uuid := (select auth.uid());
+  v_anzahl     integer;
+  v_vorname    text;
+  v_nachname   text;
+  v_email      text;
+  v_firma      text;
+  v_strasse    text;
+  v_plz        text;
+  v_ort        text;
+  v_land       text;
+  v_summe      bigint;
+  v_mwst       bigint;
+  v_id         integer;
+begin
+  -- 1. Warenkorb: Liste mit 1 bis 8 Artikeln, je Kennung (Text) und Menge (1 bis 99)
+  if artikel is null or jsonb_typeof(artikel) <> 'array' then
+    raise exception 'Warenkorb ungültig';
+  end if;
+  v_anzahl := jsonb_array_length(artikel);
+  if v_anzahl < 1 or v_anzahl > 8 then
+    raise exception 'Warenkorb ungültig';
+  end if;
+  if exists (
+    select 1 from jsonb_array_elements(artikel) e
+    where jsonb_typeof(e) <> 'object'
+       or jsonb_typeof(e -> 'id') is distinct from 'string'
+       or jsonb_typeof(e -> 'menge') is distinct from 'number'
+       or (e ->> 'menge') !~ '^[0-9]{1,2}$'
+  ) then
+    raise exception 'Warenkorb ungültig';
+  end if;
+
+  -- 2. jede Kennung höchstens einmal
+  if (select count(distinct e ->> 'id') from jsonb_array_elements(artikel) e) <> v_anzahl then
+    raise exception 'Leistung doppelt';
+  end if;
+
+  -- 3. nur vorhandene, aktive Produkte (RLS greift hier nicht, deshalb selbst prüfen)
+  if exists (
+    select 1
+    from jsonb_array_elements(artikel) e
+    left join public.produkt p on p.produkt_id = e ->> 'id'
+    where p.produkt_id is null or not p.aktiv
+  ) then
+    raise exception 'Produkt nicht buchbar';
+  end if;
+
+  -- 4. Menge: Head of AI min_menge bis 99 Monate, Pakete und Bundles genau 1
+  if exists (
+    select 1
+    from jsonb_array_elements(artikel) e
+    join public.produkt p on p.produkt_id = e ->> 'id'
+    where (p.art = 'monatspaket' and (e ->> 'menge')::integer not between p.min_menge and 99)
+       or (p.art <> 'monatspaket' and (e ->> 'menge')::integer <> 1)
+  ) then
+    raise exception 'Menge ungültig';
+  end if;
+
+  -- 5. keine Leistung doppelt: Bundles in ihre Pakete auflösen, jedes Paket höchstens einmal
+  if exists (
+    select 1
+    from (
+      select coalesce(bi.paket_id, p.produkt_id) as leistung
+      from jsonb_array_elements(artikel) e
+      join public.produkt p on p.produkt_id = e ->> 'id'
+      left join public.bundle_inhalt bi on bi.bundle_id = p.produkt_id
+    ) x
+    group by x.leistung
+    having count(*) > 1
+  ) then
+    raise exception 'Leistung doppelt';
+  end if;
+
+  -- 6. Kontakt und Rechnungsadresse
+  if kontakt is null or jsonb_typeof(kontakt) <> 'object' then
+    raise exception 'Angaben unvollständig';
+  end if;
+  v_vorname  := nullif(btrim(kontakt ->> 'vorname'), '');
+  v_nachname := nullif(btrim(kontakt ->> 'nachname'), '');
+  v_email    := nullif(lower(btrim(kontakt ->> 'email')), '');
+  v_firma    := nullif(btrim(kontakt ->> 'firma'), '');
+  v_strasse  := nullif(btrim(kontakt ->> 'strasse'), '');
+  v_plz      := nullif(btrim(kontakt ->> 'plz'), '');
+  v_ort      := nullif(btrim(kontakt ->> 'ort'), '');
+  v_land     := upper(btrim(kontakt ->> 'land'));
+
+  -- Angemeldet: Name und E-Mail aus dem eigenen Profil (Eingaben nur, wo das Profil leer ist)
+  if v_uid is not null then
+    select coalesce(nullif(btrim(p.vorname), ''), v_vorname),
+           coalesce(nullif(btrim(p.nachname), ''), v_nachname),
+           coalesce(nullif(lower(btrim(p.email)), ''), v_email)
+      into v_vorname, v_nachname, v_email
+    from public.profiles p
+    where p.id = v_uid;
+    if not found then
+      raise exception 'Profil fehlt';
+    end if;
+  end if;
+
+  if v_vorname is null or v_nachname is null or v_email is null or v_firma is null
+     or v_strasse is null or v_plz is null or v_ort is null or v_land is null then
+    raise exception 'Angaben unvollständig';
+  end if;
+  if char_length(v_vorname) > 200 or char_length(v_nachname) > 200 or char_length(v_firma) > 200
+     or char_length(v_strasse) > 200 or char_length(v_plz) > 20 or char_length(v_ort) > 200 then
+    raise exception 'Angaben zu lang';
+  end if;
+  if char_length(v_email) > 254 or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    raise exception 'E-Mail ungültig';
+  end if;
+  if v_land !~ '^[A-Z]{2}$' then
+    raise exception 'Land ungültig';
+  end if;
+
+  -- 7. Bestellgrenzen. Die Sperre reiht gleichzeitige Aufrufe hintereinander,
+  --    damit niemand die Grenze durch viele parallele Aufrufe überspringt.
+  perform pg_advisory_xact_lock(hashtext('klarwerk.bestellung_anlegen'));
+  if (select count(*) from public.bestellung b
+      where b.kontakt_email = v_email and b.bestellt_am > now() - interval '1 hour') >= 3 then
+    raise exception 'Bestellgrenze erreicht';
+  end if;
+  if v_uid is null and (select count(*) from public.bestellung b
+      where b.profile_id is null and b.bestellt_am > now() - interval '1 hour') >= 30 then
+    raise exception 'Bestellgrenze erreicht';
+  end if;
+  if (select count(*) from public.bestellung b
+      where b.bestellt_am > now() - interval '1 hour') >= 100 then
+    raise exception 'Bestellgrenze erreicht';
+  end if;
+
+  -- 8. Beträge nur aus der Datenbank; MwSt. in Cent kaufmännisch gerundet
+  select sum(p.preis_cent::bigint * (e ->> 'menge')::integer)
+    into v_summe
+  from jsonb_array_elements(artikel) e
+  join public.produkt p on p.produkt_id = e ->> 'id';
+  v_mwst := round(v_summe * c_mwst_satz / 100.0);
+  if v_summe + v_mwst > 2147483647 then
+    raise exception 'Betrag zu hoch';
+  end if;
+
+  -- 9. Bestellung und Positionen anlegen
+  insert into public.bestellung (
+    profile_id, kontakt_vorname, kontakt_nachname, kontakt_email,
+    rechnung_firmenname, rechnung_strasse, rechnung_plz, rechnung_ort, rechnung_land,
+    zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent
+  ) values (
+    v_uid, v_vorname, v_nachname, v_email,
+    v_firma, v_strasse, v_plz, v_ort, v_land,
+    v_summe, c_mwst_satz, v_mwst, v_summe + v_mwst
+  )
+  returning bestellung_id into v_id;
+
+  insert into public.bestellposition (
+    bestellung_id, position_nr, produkt_id, produktname, menge, einzelpreis_cent, laufzeit_wochen
+  )
+  select v_id, e.nr::integer, p.produkt_id, p.name, (e.x ->> 'menge')::integer, p.preis_cent, p.laufzeit_wochen
+  from jsonb_array_elements(artikel) with ordinality as e (x, nr)
+  join public.produkt p on p.produkt_id = e.x ->> 'id';
+
+  return v_id;
+end;
+$$;
+
+-- Supabase gibt neuen Funktionen sonst automatisch Rechte: erst alles entziehen
+revoke all on function public.bestellung_anlegen(jsonb, jsonb) from public, anon, authenticated;
+grant execute on function public.bestellung_anlegen(jsonb, jsonb) to anon, authenticated;
+
 commit;
+
+-- Data API (PostgREST) neu einlesen lassen, damit neue Funktionen und
+-- Spalten sofort über die Website erreichbar sind
+notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------
+-- 10. Gast-Bestellungen nach 30 Tagen löschen (pg_cron, täglich 03:17 UTC)
+--     Läuft nach dem commit für sich: Klappt die Erweiterung nicht, bleibt
+--     der Rest gespeichert. Dann im Dashboard unter Integrations → Cron
+--     die Erweiterung einschalten und nur diesen Abschnitt erneut ausführen.
+--     cron.schedule mit demselben Namen ersetzt den Auftrag (mehrfach ausführbar).
+--     Die Positionen werden mitgelöscht (on delete cascade).
+-- ---------------------------------------------------------------------
+
+create extension if not exists pg_cron with schema pg_catalog;
+
+select cron.schedule(
+  'klarwerk-gast-bestellungen-loeschen',
+  '17 3 * * *',
+  $job$delete from public.bestellung where profile_id is null and bestellt_am < now() - interval '30 days'$job$
+);
 
 -- ---------------------------------------------------------------------
 -- Nur im SQL Editor, nicht Teil des Skripts (Beispiel, Kennung anpassen):
 --   update public.profiles set rolle = 'admin'
 --   where email = 'admin@klarwerk.example';
+-- Geplante Aufträge und letzte Läufe ansehen:
+--   select jobname, schedule, active from cron.job;
+--   select status, start_time from cron.job_run_details order by start_time desc limit 5;
 -- ---------------------------------------------------------------------
