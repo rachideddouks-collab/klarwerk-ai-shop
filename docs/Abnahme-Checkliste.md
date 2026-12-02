@@ -20,5 +20,5 @@
 | Schriftgrößen | sechs Stufen: 14, 16, 20, 28, 40, 56 px (Mindestschrift 14 px) |
 | Responsive (320 bis 1440 px) | geprüft in headless Chrome am 26.11.2026: alle 15 Seiten bei 320, 390, 768, 900, 1024, 1366 und 1440 px ohne seitliches Überlaufen. 30.11.2026 nach dem Prüfbericht: 15 Seiten bei 320, 390, 768 und 1366 px sowie 45 neue Screenshots, die Seiten scrollen nicht seitlich; auf der Angebotsseite lassen sich die Tabellen bei schmalen Handys innerhalb ihres Kastens schieben (offen) |
 | Tastaturbedienung | Sprunglink, sichtbarer Fokus; manuelle Prüfung auf echtem Gerät offen |
-| Test auf echten Geräten | Handy: 30.11.2026 von Hand an der Online-Seite geprüft, in Ordnung (Bilder auf Start- und Produktseiten, Seite Bildnachweis, Menü, Warenkorb, kein seitliches Schieben). Weitere Geräte nicht geprüft |
+| Test auf echten Geräten | Handy: 30.11.2026 von Hand an der Online-Seite geprüft, in Ordnung (Bilder auf Start- und Produktseiten, Seite Bildnachweis, Menü, Warenkorb, kein seitliches Schieben). Erneut am 30.11.2026 an der Fassung mit neuem Titelbild (Commit ee4a2bf): in Ordnung. Weitere Geräte nicht geprüft |
 | Impressum/Datenschutz mit echten Texten | bewusst offen (Platzhalter) |
