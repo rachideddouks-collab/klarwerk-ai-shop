@@ -3,7 +3,9 @@
 -- Quelle: Produktseiten (website/produkte/*.html), Bundles aus
 -- website/js/app.js, festgehalten in docs/datenmodell.md.
 -- Erst schema.sql ausführen, dann diese Datei. Darf mehrfach laufen:
--- vorhandene Produkte werden auf diese Werte gesetzt.
+-- Es werden nur fehlende Zeilen eingefügt. Vorhandene Produkte und
+-- Bundle-Inhalte bleiben unverändert, damit Änderungen des Admins
+-- (Preis, aktiv = false) nicht überschrieben werden.
 -- Keine Personen, Firmen oder Bestellungen: Profile entstehen nur über
 -- die Registrierung.
 -- =====================================================================
@@ -22,25 +24,9 @@ values
   ('startpaket',      'bundle',      'Startpaket',      'Startpaket: Strategie + Governance',                                    1060000,  8, 1, true),
   ('umsetzungspaket', 'bundle',      'Umsetzungspaket', 'Umsetzungspaket: Automatisierung + Agenten & BI',                       1980000, 11, 1, true),
   ('komplettpaket',   'bundle',      'Komplettpaket',   'Komplettpaket: Strategie, Governance, Automatisierung, Agenten & BI',  3000000, 19, 1, true)
-on conflict (produkt_id) do update set
-  art             = excluded.art,
-  kurzname        = excluded.kurzname,
-  name            = excluded.name,
-  preis_cent      = excluded.preis_cent,
-  laufzeit_wochen = excluded.laufzeit_wochen,
-  min_menge       = excluded.min_menge,
-  aktiv           = excluded.aktiv;
+on conflict (produkt_id) do nothing;
 
--- Bundle-Inhalte: genau diese Zuordnung, veraltete Zeilen der drei Bundles werden entfernt
-delete from public.bundle_inhalt
-where bundle_id in ('startpaket', 'umsetzungspaket', 'komplettpaket')
-  and (bundle_id, paket_id) not in (
-    ('startpaket', 'strategie'), ('startpaket', 'governance'),
-    ('umsetzungspaket', 'automatisierung'), ('umsetzungspaket', 'agenten-bi'),
-    ('komplettpaket', 'strategie'), ('komplettpaket', 'governance'),
-    ('komplettpaket', 'automatisierung'), ('komplettpaket', 'agenten-bi')
-  );
-
+-- Bundle-Inhalte: welche Pakete jedes Bundle enthält
 insert into public.bundle_inhalt (bundle_id, paket_id)
 values
   ('startpaket',      'strategie'),

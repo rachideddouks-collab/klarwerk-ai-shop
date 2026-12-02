@@ -3,7 +3,8 @@
 -- Quelle: docs/datenmodell.md (Stand 02.12.2026). Alles ist erfunden.
 -- Ausführen im Supabase SQL Editor. Das Skript darf mehrfach laufen:
 -- Tabellen nur wenn nicht vorhanden, Prüfregeln, Funktionen, Trigger,
--- Policies und Rechte werden jedes Mal neu gesetzt.
+-- Policies und Rechte werden jedes Mal neu gesetzt. Daten in den
+-- Tabellen werden nicht gelöscht oder verändert.
 -- =====================================================================
 
 begin;
@@ -96,6 +97,15 @@ alter table public.profiles drop constraint if exists profiles_land_iso;
 alter table public.profiles add  constraint profiles_land_iso check (land ~ '^[A-Z]{2}$');
 alter table public.profiles drop constraint if exists profiles_rolle_werte;
 alter table public.profiles add  constraint profiles_rolle_werte check (rolle in ('kunde', 'admin'));
+-- Längengrenzen für Felder, die Kunden selbst füllen (NULL ist erlaubt)
+alter table public.profiles drop constraint if exists profiles_laengen;
+alter table public.profiles add  constraint profiles_laengen check (
+  char_length(vorname)  <= 200
+  and char_length(nachname) <= 200
+  and char_length(strasse)  <= 200
+  and char_length(plz)      <= 20
+  and char_length(ort)      <= 200
+);
 
 alter table public.produkt drop constraint if exists produkt_art_werte;
 alter table public.produkt add  constraint produkt_art_werte check (art in ('paket', 'bundle', 'monatspaket'));
@@ -216,7 +226,8 @@ grant execute on function public.ist_admin() to authenticated;
 -- ---------------------------------------------------------------------
 -- 5. Profil beim Registrieren anlegen
 --    Vor- und Nachname aus den Registrierungsangaben; fehlt einer oder
---    ist er leer, bleibt das Feld leer (NULL). Die Rolle wird hier nie
+--    ist er leer, bleibt das Feld leer (NULL); längere Angaben werden auf
+--    200 Zeichen gekürzt (Längenregel). Die Rolle wird hier nie
 --    gelesen, sie ist immer 'kunde'. Der Trigger darf die Registrierung
 --    nicht verhindern: Fehler werden nur als Warnung protokolliert.
 -- ---------------------------------------------------------------------
@@ -233,8 +244,8 @@ begin
     values (
       new.id,
       new.email,
-      nullif(btrim(new.raw_user_meta_data ->> 'vorname'), ''),
-      nullif(btrim(new.raw_user_meta_data ->> 'nachname'), '')
+      left(nullif(btrim(new.raw_user_meta_data ->> 'vorname'), ''), 200),
+      left(nullif(btrim(new.raw_user_meta_data ->> 'nachname'), ''), 200)
     )
     on conflict (id) do nothing;
   exception when others then
@@ -286,18 +297,30 @@ grant update (vorname, nachname, strasse, plz, ort, land) on public.profiles to 
 grant select on public.firma, public.bestellung, public.bestellposition to authenticated;
 
 -- ---------------------------------------------------------------------
--- 8. Policies (vorher löschen, damit das Skript mehrfach laufen darf)
+-- 8. Policies
+--    Zuerst ALLE Policies der sechs Tabellen löschen, auch solche, die
+--    jemand im Dashboard angelegt hat. Policies wirken zusammen (eine
+--    erlaubende genügt), deshalb gilt danach nur, was hier steht.
 --    (select …) um auth.uid() und ist_admin(): wird je Abfrage nur
 --    einmal berechnet statt je Zeile.
 -- ---------------------------------------------------------------------
 
--- produkt
-drop policy if exists produkt_lesen_besucher   on public.produkt;
-drop policy if exists produkt_lesen_angemeldet on public.produkt;
-drop policy if exists produkt_anlegen_admin    on public.produkt;
-drop policy if exists produkt_aendern_admin    on public.produkt;
-drop policy if exists produkt_loeschen_admin   on public.produkt;
+do $$
+declare
+  r record;
+begin
+  for r in
+    select policyname, tablename
+    from pg_policies
+    where schemaname = 'public'
+      and tablename in ('firma', 'profiles', 'produkt', 'bundle_inhalt', 'bestellung', 'bestellposition')
+  loop
+    execute format('drop policy %I on public.%I', r.policyname, r.tablename);
+  end loop;
+end;
+$$;
 
+-- produkt
 create policy produkt_lesen_besucher on public.produkt
   for select to anon
   using (aktiv);
@@ -316,11 +339,6 @@ create policy produkt_loeschen_admin on public.produkt
   using ((select public.ist_admin()));
 
 -- bundle_inhalt: Inhalt aktiver Bundles für alle, alles für den Admin
-drop policy if exists bundle_inhalt_lesen_besucher   on public.bundle_inhalt;
-drop policy if exists bundle_inhalt_lesen_angemeldet on public.bundle_inhalt;
-drop policy if exists bundle_inhalt_anlegen_admin    on public.bundle_inhalt;
-drop policy if exists bundle_inhalt_aendern_admin    on public.bundle_inhalt;
-drop policy if exists bundle_inhalt_loeschen_admin   on public.bundle_inhalt;
 
 create policy bundle_inhalt_lesen_besucher on public.bundle_inhalt
   for select to anon
@@ -349,8 +367,6 @@ create policy bundle_inhalt_loeschen_admin on public.bundle_inhalt
   using ((select public.ist_admin()));
 
 -- profiles: eigenes lesen und ändern, Admin liest alle
-drop policy if exists profiles_lesen         on public.profiles;
-drop policy if exists profiles_aendern_selbst on public.profiles;
 
 create policy profiles_lesen on public.profiles
   for select to authenticated
@@ -361,7 +377,6 @@ create policy profiles_aendern_selbst on public.profiles
   with check (id = (select auth.uid()));
 
 -- firma: eigene Firma lesen, Admin liest alle
-drop policy if exists firma_lesen on public.firma;
 
 create policy firma_lesen on public.firma
   for select to authenticated
@@ -371,14 +386,12 @@ create policy firma_lesen on public.firma
   );
 
 -- bestellung: eigene lesen, Admin liest alle
-drop policy if exists bestellung_lesen on public.bestellung;
 
 create policy bestellung_lesen on public.bestellung
   for select to authenticated
   using (profile_id = (select auth.uid()) or (select public.ist_admin()));
 
 -- bestellposition: Positionen eigener Bestellungen lesen, Admin liest alle
-drop policy if exists bestellposition_lesen on public.bestellposition;
 
 create policy bestellposition_lesen on public.bestellposition
   for select to authenticated

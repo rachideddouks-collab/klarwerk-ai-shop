@@ -53,13 +53,13 @@ Firmen legt nur der Admin im SQL Editor an.
 |---|---|---|---|
 | id | UUID | PK, FK → auth.users, ON DELETE CASCADE | 3f2b…-…-9c1e |
 | firma_id | INTEGER | optional, FK → firma, ON DELETE RESTRICT; ordnet der Admin im SQL Editor zu | 1 |
-| vorname | TEXT | optional (aus der Registrierung, sonst leer) | Jana |
-| nachname | TEXT | optional (aus der Registrierung, sonst leer) | Kröger |
+| vorname | TEXT | optional (aus der Registrierung, sonst leer), höchstens 200 Zeichen | Jana |
+| nachname | TEXT | optional (aus der Registrierung, sonst leer), höchstens 200 Zeichen | Kröger |
 | email | TEXT | Kopie aus `auth.users` bei der Registrierung, nicht änderbar; leer nur bei Anmeldung ohne E-Mail | j.kroeger@muster-metallbau.example |
 | funktion | TEXT | optional, Aufgabe in der Firma | Leitung IT |
-| strasse | TEXT | optional | Werkstraße 12 |
-| plz | TEXT | optional | 09111 |
-| ort | TEXT | optional | Chemnitz |
+| strasse | TEXT | optional, höchstens 200 Zeichen | Werkstraße 12 |
+| plz | TEXT | optional, höchstens 20 Zeichen | 09111 |
+| ort | TEXT | optional, höchstens 200 Zeichen | Chemnitz |
 | land | TEXT | NOT NULL, 2 Großbuchstaben (ISO), Standard „DE“ | DE |
 | rolle | TEXT | NOT NULL, nur `kunde` oder `admin`, Standard `kunde`; nur im SQL Editor änderbar | kunde |
 | angelegt_am | TIMESTAMPTZ | NOT NULL, Standard jetzt | 2026-12-01 10:16:00+01 |
@@ -84,7 +84,8 @@ steht die Adresse zweimal da (bewusste Entscheidung für einen kleinen Demo-Shop
 | min_menge | INTEGER | NOT NULL, >= 1; Head of AI: 3 (Monate) | 1 |
 | aktiv | BOOLEAN | NOT NULL, Standard true | true |
 
-Startdaten (aus den Produktseiten und `website/js/app.js`, in `supabase/seed.sql`):
+Startdaten (aus den Produktseiten und `website/js/app.js`, in `supabase/seed.sql`; die Datei fügt nur
+fehlende Zeilen ein und überschreibt keine Änderungen des Admins):
 
 | produkt_id | art | preis_cent | laufzeit_wochen | min_menge |
 |---|---|---|---|---|
@@ -154,7 +155,8 @@ Diese Regeln prüft die Datenbank selbst mit Triggern (automatisch ausgeführten
 Beim Registrieren legt ein Trigger auf `auth.users` automatisch die Zeile in `profiles` an:
 - `id` und `email` aus `auth.users`, `rolle = kunde`, `land = DE`.
 - `vorname` und `nachname` aus den Registrierungsangaben (`raw_user_meta_data`, Schlüssel `vorname` und
-  `nachname`). Fehlt ein Wert oder ist er leer, bleibt das Feld leer (NULL).
+  `nachname`). Fehlt ein Wert oder ist er leer, bleibt das Feld leer (NULL). Längere Angaben werden auf
+  200 Zeichen gekürzt.
 - Der Trigger darf die Registrierung nie verhindern: keine Pflichtangaben, und gibt es das Profil schon,
   passiert nichts.
 
