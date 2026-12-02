@@ -16,7 +16,7 @@ Klarwerk-AI/
 │   ├── datenmodell.md (Tabellen, Schlüssel, ER-Diagramm als Mermaid, offene Fragen; seit 01.12.2026)
 │   └── Ordnerstruktur.md
 ├── datenmodell/ (index.html: Datenmodell als Seite fürs Onboarding und externe Entwickler; nicht Teil der Website; seit 01.12.2026)
-├── supabase/ (schema.sql: Tabellen, Prüfregeln, Trigger, RLS und Rechte; seed.sql: Produkte und Bundle-Inhalte; im SQL Editor in dieser Reihenfolge ausführen, beide mehrfach ausführbar; seit 02.12.2026)
+├── supabase/ (schema.sql: Tabellen, Prüfregeln, Trigger, RLS und Rechte; seed.sql: Produkte und Bundle-Inhalte; im SQL Editor in dieser Reihenfolge ausführen, beide mehrfach ausführbar; rls-test.sql: prüft die Rechte als Besucher, Kunde und Admin und nimmt alle Testdaten wieder zurück; seit 02.12.2026)
 ├── website/
 │   ├── index.html
 │   ├── warenkorb.html (Warenkorb-Seite, Inhalt baut js/app.js auf; seit 26.11.2026)
