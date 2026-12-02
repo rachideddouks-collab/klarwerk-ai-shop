@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://uiodjsxgwkrfcgyexazx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Verwaltung – Klarwerk AI (Demo-Shop)</title>
+  <meta name="description" content="Verwaltung des Demo-Shops, nur für Admins.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-02-6">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <script src="js/vendor/supabase-2.120.0.js" defer></script>
+  <script src="js/supabase-config.js?v=2026-12-02-6" defer></script>
+  <script src="js/app.js?v=2026-12-02-6" defer></script>
+  <script src="js/admin.js?v=2026-12-02-6" defer></script>
+</head>
+<body class="seite-admin">
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <div class="demo" role="note"><span class="demo-lang">Demo-Shop: keine echten Bestellungen · Angebot ausschließlich für Unternehmen (B2B), alle Preise netto zzgl. MwSt.</span><span class="demo-kurz">Demo-Shop: keine echten Bestellungen · nur B2B</span></div>
+  <header class="kopf">
+    <div class="wrap">
+      <a class="logo" href="index.html" aria-label="Klarwerk AI, zur Startseite">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false">
+          <rect x="1.5" y="1.5" width="31" height="31" rx="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <path d="M9 24V10m0 7l7-7m-7 7l7 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="17" r="3" fill="#fff"/>
+        </svg>
+        Klarwerk <span>AI</span>
+      </a>
+      <button class="menue-btn" type="button" aria-expanded="false" aria-controls="hauptnav" hidden>Menü</button>
+      <nav id="hauptnav" aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="index.html#orientierung">Selbsttest</a></li>
+          <li><a href="index.html#produkte">Leistungen</a></li>
+          <li><a href="index.html#service">Service</a></li>
+          <li><a href="index.html#ueber-uns">Über uns</a></li>
+          <li class="nav-konto"><a href="konto.html" data-konto-text>Anmelden</a></li>
+          <li class="nav-cta"><a href="index.html#kontakt">Erstgespräch</a></li>
+        </ul>
+      </nav>
+      <div class="kopf-aktionen">
+        <a class="konto-link" href="konto.html" id="konto-link"><svg class="konto-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-konto-text>Anmelden</span></a>
+        <a class="warenkorb" href="warenkorb.html" id="warenkorb-link"><svg class="korb-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.5l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="korb-text">Warenkorb</span> <span class="korb-zahl" id="anzahl">0</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="inhalt">
+    <section class="seitenband" aria-labelledby="seitentitel">
+      <div class="wrap">
+        <p class="brot"><a href="index.html">Start</a> · <a href="admin.html" aria-current="page">Verwaltung</a></p>
+        <h1 id="seitentitel">Verwaltung</h1>
+        <p class="lead">Nur für Admins. Änderungen wirken sofort im Shop.</p>
+      </div>
+    </section>
+    <section class="admin-bereich">
+      <div class="wrap">
+        <!-- Inhalt schaltet js/admin.js um; ohne JavaScript bleibt dieser Hinweis stehen -->
+        <p id="admin-hinweis">Die Verwaltung braucht JavaScript. Bitte aktivieren Sie JavaScript in Ihrem Browser.</p>
+
+        <div class="konto-box admin-gesperrt" id="kein-zugriff" hidden>
+          <h2>Kein Zugriff</h2>
+          <p id="kein-zugriff-text">Diese Seite ist nur für Admins.</p>
+          <p><a class="btn btn-zweit" href="konto.html">Zum Konto</a></p>
+        </div>
+
+        <div id="verwaltung" hidden>
+          <section class="admin-teil" aria-labelledby="produkte-titel">
+            <h2 id="produkte-titel">Produkte</h2>
+            <p>Preis netto in Euro. Ohne Haken bei „Im Shop“ verschwindet das Produkt aus dem Shop. Gespeichert wird je Zeile.</p>
+            <p class="form-meldung" id="produkte-meldung" role="status"></p>
+            <table class="tabelle karten-tabelle admin-tabelle">
+              <caption>Alle Produkte, auch die nicht im Shop</caption>
+              <thead><tr><th scope="col">Produkt</th><th scope="col">Preis netto (€)</th><th scope="col">Im Shop</th><th scope="col"><span class="sr-nur">Aktion</span></th></tr></thead>
+              <tbody id="produkte-liste"></tbody>
+            </table>
+          </section>
+
+          <section class="admin-teil" aria-labelledby="konten-titel">
+            <h2 id="konten-titel">Kundenkonten</h2>
+            <p class="form-meldung" id="konten-meldung" role="status"></p>
+            <table class="tabelle karten-tabelle admin-tabelle">
+              <caption>Alle registrierten Konten (nur lesen)</caption>
+              <thead><tr><th scope="col">Name</th><th scope="col">Ort</th><th scope="col">Rolle</th></tr></thead>
+              <tbody id="konten-liste"></tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <h2>Klarwerk AI · Demo-Shop</h2>
+      <nav aria-label="Rechtliches">
+        <ul>
+          <li><a href="impressum.html">Impressum</a></li>
+          <li><a href="datenschutz.html">Datenschutzerklärung</a></li>
+          <li><a href="bildnachweis.html">Bildnachweis</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+      <p class="klein">Alle Firmen, Produkte, Preise und Daten sind erfunden. Übungsprojekt, keine Rechtsberatung. Fotos von Pexels, alle übrigen Grafiken selbst erstellt.</p>
+    </div>
+  </footer>
+</body>
+</html>

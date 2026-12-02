@@ -21,4 +21,4 @@ Shop-Texte: kurz, sachlich und freundlich, Kunden mit Sie ansprechen (B2B).
 ## Titelbild Startseite
 - Datei: website/images/roboterhand-netz.webp (Foto von Tara Winstead auf Pexels, 4:3, 1200 × 900 px, seit 30.11.2026). Davor ein Pexels-Foto einer Fertigungshalle (30.11.2026, archiv/startbild-fertigungshalle/), eigene Grafik start.svg (25. bis 30.11.2026) und ein Pixabay-Foto; dieses liegt außerhalb des Projekts in `C:\projekte\klarwerk_ai_privat\` und wird nicht veröffentlicht.
 - Details: docs/Bildliste.md, website/images/BILDNACHWEIS.txt.
-- Die Seite „Bildnachweis“ ist im Fußbereich aller 16 Seiten verlinkt.
+- Die Seite „Bildnachweis“ ist im Fußbereich aller 18 Seiten verlinkt.

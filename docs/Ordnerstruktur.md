@@ -20,11 +20,13 @@ Klarwerk-AI/
 ├── website/
 │   ├── index.html
 │   ├── warenkorb.html (Warenkorb-Seite, Inhalt baut js/app.js auf; seit 26.11.2026)
+│   ├── konto.html (Anmelden, Registrieren, Mein Konto; js/konto.js; seit 02.12.2026)
+│   ├── admin.html (Verwaltung für die Rolle admin, nicht im Menü; js/admin.js; seit 02.12.2026)
 │   ├── impressum.html, datenschutz.html (Platzhalter; seit 26.11.2026)
 │   ├── bildnachweis.html (Herkunft und Lizenz aller Bilder; seit 30.11.2026)
 │   ├── 404.html („Seite nicht gefunden“)
 │   ├── css/klarwerk.css
-│   ├── js/ (app.js: Handy-Menü, Produktliste mit Preisen, Warenkorb und Warenkorb-Seite, alle Seiten; lädt Preise aus Supabase · reifegrad-test.js · potenzial-check.js · supabase-config.js: Project URL und Publishable Key · vendor/: supabase-2.120.0.js und LICENSE-supabase.txt; seit 02.12.2026)
+│   ├── js/ (app.js: Handy-Menü, Produktliste mit Preisen, Warenkorb und Warenkorb-Seite, alle Seiten; lädt Preise aus Supabase · reifegrad-test.js · potenzial-check.js · konto.js · admin.js · supabase-config.js: Project URL und Publishable Key · vendor/: supabase-2.120.0.js und LICENSE-supabase.txt; seit 02.12.2026)
 │   ├── fonts/ (SourceSans3.ttf, OFL.txt)
 │   ├── images/ (sechs Pexels-Fotos als .webp, team-1..4.svg, favicon.svg, BILDNACHWEIS.txt; start.svg und produkt-1..5.svg nicht mehr eingebunden)
 │   ├── orientierung/ (reifegrad-test.html, potenzial-check.html)

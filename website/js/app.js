@@ -3,6 +3,7 @@
    2. Warenkorb (alle Seiten): Produktliste mit Preisen, Speicher, Zähler im Kopf, „In den Warenkorb“.
    3. Warenkorb-Seite (warenkorb.html): Liste, Mengen, Summen, Demo-Bestellung. Es wird nichts bestellt.
    4. Produkte aus der Datenbank (Startseite, Produktseiten, Warenkorb): Preise, Laufzeiten, nur aktive Produkte.
+   Außerdem: Kopf-Link „Anmelden“ / „Mein Konto“ (alle Seiten).
    Jeder Teil läuft nur, wenn seine Elemente auf der Seite vorhanden sind. */
 (function () {
   "use strict";
@@ -191,6 +192,13 @@
       melde(meldung, true);
     });
   });
+
+  /* Kopf: „Anmelden“ oder „Mein Konto“. Hier ohne supabase-js: nur nachsehen, ob eine Anmeldung im Browser
+     gespeichert ist (supabase-js legt sie als „sb-…-auth-token“ ab). Ob sie noch gilt, prüft konto.html. */
+  try {
+    var hatAnmeldung = Object.keys(window.localStorage).some(function (k) { return /^sb-.+-auth-token$/.test(k); });
+    if (hatAnmeldung) document.querySelectorAll("[data-konto-text]").forEach(function (e) { e.textContent = "Mein Konto"; });
+  } catch (e) { /* Speicher gesperrt: „Anmelden“ bleibt stehen */ }
 
   /* Link auf #konditionen (FAQ): die Abschnitte zu Zahlung, Rücktritt und Kündigung öffnen */
   var oeffneKonditionen = function () {
@@ -447,9 +455,10 @@
     sperreKauf(true);
     melde("Die aktuellen Preise konnten nicht geladen werden. Buchen ist gerade nicht möglich, bitte laden Sie die Seite später neu.");
   };
-  if (zugang) sperreKauf(true);
-  if (zugang && !(window.supabase && zugang.url && zugang.key)) nichtErreichbar();
-  if (zugang && window.supabase && zugang.url && zugang.key) {
+  var brauchtPreise = !!(zugang && (bereich || document.querySelector("button[data-id]"))); // nicht auf konto.html und admin.html
+  if (brauchtPreise) sperreKauf(true);
+  if (brauchtPreise && !(window.supabase && zugang.url && zugang.key)) nichtErreichbar();
+  if (brauchtPreise && window.supabase && zugang.url && zugang.key) {
     var db = window.supabase.createClient(zugang.url, zugang.key);
 
     // Ganze Euro ohne Nachkommastellen, wie in den Texten „Sie sparen 500 €“ und „statt 11.100 €“
@@ -501,6 +510,7 @@
     var frist = window.setTimeout(function () { abbruch.abort(); }, 8000);
     db.from("produkt")
       .select("produkt_id, name, preis_cent, laufzeit_wochen, min_menge")
+      .eq("aktiv", true) // ausdrücklich: ein angemeldeter Admin darf auch inaktive Produkte lesen, der Shop zeigt sie nicht
       .abortSignal(abbruch.signal)
       .then(function (antwort) {
         window.clearTimeout(frist);

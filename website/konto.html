@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://uiodjsxgwkrfcgyexazx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Ihr Konto – Klarwerk AI (Demo-Shop)</title>
+  <meta name="description" content="Anmelden, registrieren und Adresse verwalten im Demo-Shop. Alle Inhalte sind erfunden.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-02-6">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <script src="js/vendor/supabase-2.120.0.js" defer></script>
+  <script src="js/supabase-config.js?v=2026-12-02-6" defer></script>
+  <script src="js/app.js?v=2026-12-02-6" defer></script>
+  <script src="js/konto.js?v=2026-12-02-6" defer></script>
+</head>
+<body class="seite-konto">
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <div class="demo" role="note"><span class="demo-lang">Demo-Shop: keine echten Bestellungen · Angebot ausschließlich für Unternehmen (B2B), alle Preise netto zzgl. MwSt.</span><span class="demo-kurz">Demo-Shop: keine echten Bestellungen · nur B2B</span></div>
+  <header class="kopf">
+    <div class="wrap">
+      <a class="logo" href="index.html" aria-label="Klarwerk AI, zur Startseite">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false">
+          <rect x="1.5" y="1.5" width="31" height="31" rx="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <path d="M9 24V10m0 7l7-7m-7 7l7 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="17" r="3" fill="#fff"/>
+        </svg>
+        Klarwerk <span>AI</span>
+      </a>
+      <button class="menue-btn" type="button" aria-expanded="false" aria-controls="hauptnav" hidden>Menü</button>
+      <nav id="hauptnav" aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="index.html#orientierung">Selbsttest</a></li>
+          <li><a href="index.html#produkte">Leistungen</a></li>
+          <li><a href="index.html#service">Service</a></li>
+          <li><a href="index.html#ueber-uns">Über uns</a></li>
+          <li class="nav-konto"><a href="konto.html" data-konto-text aria-current="page">Anmelden</a></li>
+          <li class="nav-cta"><a href="index.html#kontakt">Erstgespräch</a></li>
+        </ul>
+      </nav>
+      <div class="kopf-aktionen">
+        <a class="konto-link" href="konto.html" id="konto-link" aria-current="page"><svg class="konto-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-konto-text>Anmelden</span></a>
+        <a class="warenkorb" href="warenkorb.html" id="warenkorb-link"><svg class="korb-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.5l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="korb-text">Warenkorb</span> <span class="korb-zahl" id="anzahl">0</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="inhalt">
+    <section class="seitenband" aria-labelledby="seitentitel">
+      <div class="wrap">
+        <p class="brot"><a href="index.html">Start</a> · <a href="konto.html" aria-current="page">Konto</a></p>
+        <h1 id="seitentitel">Ihr Konto</h1>
+        <p class="lead">Demo: Bitte nur Testkonten verwenden. Es wird nichts bestellt.</p>
+      </div>
+    </section>
+    <section class="konto-bereich">
+      <div class="wrap">
+        <!-- Inhalt schaltet js/konto.js um; ohne JavaScript bleibt dieser Hinweis stehen -->
+        <p id="konto-hinweis">Das Konto braucht JavaScript. Bitte aktivieren Sie JavaScript in Ihrem Browser.</p>
+
+        <div class="konto-raster" id="abgemeldet" hidden>
+          <section class="konto-box" aria-labelledby="anmelden-titel">
+            <h2 id="anmelden-titel">Anmelden</h2>
+            <form id="form-anmelden" novalidate>
+              <div class="feld"><label for="anm-mail">E-Mail</label><input type="email" id="anm-mail" name="email" required autocomplete="username"></div>
+              <div class="feld"><label for="anm-pass">Passwort</label><input type="password" id="anm-pass" name="passwort" required autocomplete="current-password"></div>
+              <button class="btn" type="submit">Anmelden</button>
+              <p class="form-meldung" id="anm-meldung" role="status"></p>
+            </form>
+          </section>
+
+          <section class="konto-box" aria-labelledby="reg-titel">
+            <h2 id="reg-titel">Neu registrieren</h2>
+            <p>Für Geschäftskunden. Ihr Profil wird beim Registrieren automatisch angelegt.</p>
+            <form id="form-registrieren" novalidate>
+              <div class="zeile">
+                <div class="feld"><label for="reg-vorname">Vorname</label><input type="text" id="reg-vorname" name="vorname" required maxlength="200" autocomplete="given-name"></div>
+                <div class="feld"><label for="reg-nachname">Nachname</label><input type="text" id="reg-nachname" name="nachname" required maxlength="200" autocomplete="family-name"></div>
+              </div>
+              <div class="feld"><label for="reg-mail">E-Mail</label><input type="email" id="reg-mail" name="email" required autocomplete="email"></div>
+              <div class="feld"><label for="reg-pass">Passwort</label><input type="password" id="reg-pass" name="passwort" required minlength="8" autocomplete="new-password" aria-describedby="reg-pass-hilfe"><p class="feld-hilfe" id="reg-pass-hilfe">Mindestens 8 Zeichen.</p></div>
+              <button class="btn btn-zweit" type="submit">Registrieren</button>
+              <p class="form-meldung" id="reg-meldung" role="status"></p>
+            </form>
+          </section>
+        </div>
+
+        <div class="konto-raster" id="angemeldet" hidden>
+          <section class="konto-box" aria-labelledby="daten-titel">
+            <h2 id="daten-titel">Mein Konto</h2>
+            <dl class="konto-daten">
+              <div><dt>Name</dt><dd id="k-name"></dd></div>
+              <div><dt>E-Mail</dt><dd id="k-mail"></dd></div>
+              <div><dt>Rolle</dt><dd id="k-rolle"></dd></div>
+            </dl>
+            <p id="k-admin" hidden><a href="admin.html">Zur Verwaltung</a></p>
+            <button class="btn btn-zweit" type="button" id="abmelden">Abmelden</button>
+          </section>
+
+          <section class="konto-box" aria-labelledby="adresse-titel">
+            <h2 id="adresse-titel">Adresse</h2>
+            <form id="form-adresse" novalidate>
+              <div class="feld"><label for="ad-strasse">Straße und Hausnummer</label><input type="text" id="ad-strasse" name="strasse" maxlength="200" autocomplete="street-address"></div>
+              <div class="zeile zeile-plz">
+                <div class="feld"><label for="ad-plz">PLZ</label><input type="text" id="ad-plz" name="plz" maxlength="20" autocomplete="postal-code" inputmode="numeric"></div>
+                <div class="feld"><label for="ad-ort">Ort</label><input type="text" id="ad-ort" name="ort" maxlength="200" autocomplete="address-level2"></div>
+              </div>
+              <div class="feld"><label for="ad-land">Land</label>
+                <select id="ad-land" name="land" autocomplete="country">
+                  <option value="DE">Deutschland</option>
+                  <option value="AT">Österreich</option>
+                  <option value="CH">Schweiz</option>
+                  <option value="LI">Liechtenstein</option>
+                  <option value="LU">Luxemburg</option>
+                </select>
+              </div>
+              <button class="btn" type="submit">Adresse speichern</button>
+              <p class="form-meldung" id="ad-meldung" role="status"></p>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <h2>Klarwerk AI · Demo-Shop</h2>
+      <nav aria-label="Rechtliches">
+        <ul>
+          <li><a href="impressum.html">Impressum</a></li>
+          <li><a href="datenschutz.html">Datenschutzerklärung</a></li>
+          <li><a href="bildnachweis.html">Bildnachweis</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+      <p class="klein">Alle Firmen, Produkte, Preise und Daten sind erfunden. Übungsprojekt, keine Rechtsberatung. Fotos von Pexels, alle übrigen Grafiken selbst erstellt.</p>
+    </div>
+  </footer>
+</body>
+</html>

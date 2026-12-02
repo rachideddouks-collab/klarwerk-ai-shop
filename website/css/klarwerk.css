@@ -226,7 +226,7 @@
     }
     @media (min-width: 561px) and (max-width: 860px) {
       .kopf .wrap .logo { order: 1; }
-      .kopf .wrap .warenkorb { order: 2; margin-left: auto; }
+      .kopf .wrap .kopf-aktionen { order: 2; margin-left: auto; }
       .kopf .wrap nav { order: 3; flex-basis: 100%; }
     }
     @media (min-width: 861px) and (max-width: 1000px) {
@@ -349,9 +349,9 @@
     }
     @media (max-width: 860px) {
       .kopf.menue-js .wrap .logo { order: 1; }
-      .kopf.menue-js .wrap .warenkorb { order: 2; margin-left: auto; }
+      .kopf.menue-js .wrap .kopf-aktionen { order: 2; margin-left: auto; }
       .kopf.menue-js .wrap .menue-btn { order: 3; margin-left: auto; }
-      .kopf.menue-js .wrap:has(.warenkorb) .menue-btn { margin-left: 0; }
+      .kopf.menue-js .wrap:has(.kopf-aktionen) .menue-btn { margin-left: 0; }
       .kopf.menue-js .wrap nav { order: 4; flex-basis: 100%; display: none; }
       .kopf.menue-js.offen .wrap nav { display: block; }
       .kopf.menue-js nav ul { flex-direction: column; gap: 0; padding: 4px 0 6px; }
@@ -916,4 +916,77 @@
       .kontaktbox .btn { width: 100%; }
       footer { padding: 28px 0; }
       .kauf-knoepfe .btn { width: 100%; }
+    }
+
+    /* ===== 20 · Konto: Link im Kopf (alle Seiten) und Seite konto.html (body.seite-konto) (02.12.2026) ===== */
+    /* Kopf: Konto-Link und Warenkorb stehen zusammen rechts; der Konto-Link ist schlichter als der Warenkorb */
+    .kopf-aktionen { display: flex; align-items: center; gap: 12px; }
+    .konto-link {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 2px;
+      color: var(--weiss); font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent;
+    }
+    .konto-link:hover, .konto-link[aria-current="page"] { border-bottom-color: var(--weiss); }
+    .konto-link:focus-visible { outline-color: var(--weiss); }
+    .konto-icon { flex: none; }
+    .nav-konto { display: none; }
+    @media (min-width: 861px) and (max-width: 1000px) {
+      .konto-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    }
+    /* bis 560 px: Kopf in einer Zeile, deshalb steht das Konto im Menü */
+    @media (max-width: 560px) {
+      .kopf-aktionen .konto-link { display: none; }
+      .nav-konto { display: list-item; }
+    }
+
+    /* Seite konto.html: abgemeldet zwei Kästen (Anmelden, Registrieren), angemeldet Mein Konto und Adresse */
+    .seite-konto .konto-bereich { background: var(--weiss); border-bottom: 1px solid var(--linie); }
+    .konto-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .konto-box { background: var(--weiss); border: 1px solid var(--linie); border-top: 4px solid var(--marke); border-radius: var(--radius); padding: 24px; }
+    .konto-box h2 { font-size: 28px; }
+    .konto-box h2::before { content: ""; display: block; width: 56px; height: 4px; background: var(--marke); margin-bottom: 14px; }
+    .konto-box h2:focus { outline: none; }
+    .seite-konto .feld { margin-bottom: 14px; }
+    .seite-konto label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .seite-konto input, .seite-konto select {
+      width: 100%; min-height: 44px; font: inherit; color: var(--text); background: var(--weiss);
+      border: 1px solid #6B7685; border-radius: 4px; padding: 9px 12px;
+    }
+    .seite-konto input:focus-visible, .seite-konto select:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
+    .seite-konto .zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .seite-konto .zeile-plz { grid-template-columns: 1fr 2fr; }
+    .feld-hilfe { font-size: 14px; color: var(--text-leise); margin: 4px 0 0; }
+    .konto-box .btn-zweit { margin-left: 0; }
+    .form-meldung { margin: 12px 0 0; }
+    .form-meldung:empty { display: none; }
+    .form-meldung.fehler { color: #9B1C1C; font-weight: 600; }
+    .konto-daten { margin: 0 0 16px; }
+    .konto-daten div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
+    .konto-daten dt { font-weight: 600; color: var(--text-leise); }
+    .konto-daten dd { margin: 0; overflow-wrap: anywhere; }
+    @media (max-width: 860px) { .konto-raster { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) {
+      .seite-konto .zeile, .seite-konto .zeile-plz { grid-template-columns: 1fr; gap: 0; }
+      .konto-box { padding: 16px; }
+    }
+
+    /* ===== 21 · Verwaltung admin.html (body.seite-admin) (02.12.2026) ===== */
+    .seite-admin .admin-bereich { background: var(--weiss); border-bottom: 1px solid var(--linie); }
+    .admin-teil + .admin-teil { margin-top: 48px; }
+    .admin-teil h2 { font-size: 28px; }
+    .admin-teil h2::before { content: ""; display: block; width: 56px; height: 4px; background: var(--marke); margin-bottom: 14px; }
+    .admin-gesperrt { max-width: 560px; }
+    .admin-tabelle td, .admin-tabelle th { vertical-align: middle; }
+    .admin-name { display: block; }
+    .admin-art { display: block; font-size: 14px; font-weight: 400; color: var(--text-leise); }
+    .admin-preis {
+      width: 9em; min-height: 44px; font: inherit; color: var(--text); background: var(--weiss);
+      border: 1px solid #6B7685; border-radius: 4px; padding: 8px 10px; text-align: right;
+    }
+    .admin-preis:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
+    .admin-schalter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+    .admin-schalter input { width: 20px; height: 20px; accent-color: var(--aktion); }
+    .admin-tabelle .btn-zweit { margin-left: 0; padding: 8px 18px; }
+    @media (max-width: 700px) {
+      .admin-tabelle td { align-items: center; }
+      .admin-tabelle td[data-label=""] { display: block; padding-top: 8px; }
     }
