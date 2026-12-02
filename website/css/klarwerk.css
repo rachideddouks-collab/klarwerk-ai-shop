@@ -105,6 +105,7 @@
     .orient-liste p { margin: 0 0 16px; flex-grow: 1; }
     .orient-liste .schritt-tag { flex-grow: 0; font-size: 14px; font-weight: 600; color: var(--text-leise); margin-bottom: 6px; }
     .kontakt { padding: 0 0 64px; }
+    [hidden] { display: none !important; } /* von JavaScript ausgeblendet, z. B. Produkt in der Datenbank nicht aktiv */
     .sr-nur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     /* 3 · Produktbereich */
@@ -182,6 +183,8 @@
     .kontaktbox .btn:focus-visible { outline-color: var(--weiss); }
     .btn-zweit { background: var(--weiss); color: var(--aktion); border: 2px solid var(--aktion); padding: 10px 22px; margin-left: 10px; }
     .btn-zweit:hover { background: #E4F1F2; }
+    /* Gesperrter Knopf (z. B. Datenbank nicht erreichbar): grau wie die gesperrten Mengen-Knöpfe im Warenkorb */
+    .btn:disabled, .btn:disabled:hover { background: var(--flaeche); color: var(--text-leise); border: 2px solid var(--linie); padding: 10px 22px; cursor: not-allowed; }
 
     /* Über uns */
     .ueber .wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: start; }

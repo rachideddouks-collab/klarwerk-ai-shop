@@ -2,6 +2,7 @@
    1. Handy-Menü: Schaltfläche „Menü“ klappt die Hauptnavigation auf und zu (bis 860 px Breite).
    2. Warenkorb (alle Seiten): Produktliste mit Preisen, Speicher, Zähler im Kopf, „In den Warenkorb“.
    3. Warenkorb-Seite (warenkorb.html): Liste, Mengen, Summen, Demo-Bestellung. Es wird nichts bestellt.
+   4. Produkte aus der Datenbank (Startseite, Produktseiten, Warenkorb): Preise, Laufzeiten, nur aktive Produkte.
    Jeder Teil läuft nur, wenn seine Elemente auf der Seite vorhanden sind. */
 (function () {
   "use strict";
@@ -60,7 +61,8 @@
   var MWST_PROZENT = 19;
   var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
   var formatiere = function (cent) { return euro.format(cent / 100); };
-  var istProdukt = function (id) { return Object.prototype.hasOwnProperty.call(PRODUKTE, id); };
+  // Ein Produkt, das in der Datenbank nicht aktiv ist (inaktiv: true, siehe Abschnitt 4), gilt als unbekannt
+  var istProdukt = function (id) { return Object.prototype.hasOwnProperty.call(PRODUKTE, id) && !PRODUKTE[id].inaktiv; };
 
   /* Keine Leistung doppelt: Ein Bundle enthält seine Pakete und jedes kleinere Bundle daraus.
      (Die Bundles überschneiden sich nie nur teilweise: sie sind getrennt oder eines steckt ganz im anderen.) */
@@ -144,6 +146,20 @@
     if (e.target.closest("button[data-demo]")) melde("Demo: Ihre Anfrage wurde nicht versendet.");
   });
 
+  /* Kaufsperre: Solange die Preise nicht aus der Datenbank kommen, sind „In den Warenkorb“ und
+     „Demo-Bestellung absenden“ gesperrt (siehe Abschnitt 4). Nicht aktive Produkte bleiben immer gesperrt. */
+  var kaufGesperrt = false;
+  var sperreKauf = function (an) {
+    kaufGesperrt = an;
+    document.querySelectorAll("button[data-id]").forEach(function (b) {
+      if (b.closest("#korb")) return; // Knöpfe im Warenkorb selbst (Bundle übernehmen) bleiben bedienbar
+      var id = b.getAttribute("data-id");
+      b.disabled = an || (Object.prototype.hasOwnProperty.call(PRODUKTE, id) && !!PRODUKTE[id].inaktiv);
+    });
+    var bestellen = document.querySelector('#korb [data-aktion="bestellen"]');
+    if (bestellen) bestellen.disabled = an;
+  };
+
   // „In den Warenkorb“: Paket einmal hinzufügen (Head of AI mit 3 Monaten), Button bestätigt kurz.
   // Ein Bundle ersetzt enthaltene Artikel; was schon enthalten ist, wird nicht zusätzlich aufgenommen.
   document.querySelectorAll("button[data-id]").forEach(function (b) {
@@ -152,6 +168,7 @@
     var beschriftung = b.textContent;
     var zurueck;
     b.addEventListener("click", function () {
+      if (!istProdukt(id)) return; // inzwischen in der Datenbank deaktiviert
       var p = PRODUKTE[id];
       var korb = liesKorb();
       var deckung = korb.filter(function (a) { return enthaelt(a.id, id); })[0]; // gleicher Artikel oder Bundle, das ihn enthält
@@ -343,7 +360,9 @@
       var konditionen = el("p", { "class": "korb-konditionen" });
       konditionen.appendChild(el("a", { href: "service/faq.html#konditionen" }, "Zahlung, Rücktritt und Kündigung"));
       abschluss.appendChild(konditionen);
-      abschluss.appendChild(el("button", { type: "button", "class": "btn", "data-aktion": "bestellen" }, "Demo-Bestellung absenden"));
+      var bestellen = el("button", { type: "button", "class": "btn", "data-aktion": "bestellen" }, "Demo-Bestellung absenden");
+      bestellen.disabled = kaufGesperrt;
+      abschluss.appendChild(bestellen);
       layout.appendChild(abschluss);
       bereich.appendChild(layout);
 
@@ -361,6 +380,7 @@
       var aktion = b.getAttribute("data-aktion");
 
       if (aktion === "bestellen") {
+        if (kaufGesperrt) return;
         speichereKorb([]);
         zeigeZahl([]);
         bereich.textContent = "";
@@ -412,5 +432,96 @@
     });
 
     zeigeKorb();
+  }
+
+  /* 4 · Produkte aus der Datenbank (Supabase)
+     Läuft nur, wenn supabase-js und js/supabase-config.js eingebunden und Project URL und Publishable Key eingetragen sind.
+     Die Werte im HTML und in PRODUKTE sind der Rückfall; die Datenbank überschreibt Preis, Laufzeit und Name (Warenkorb).
+     Besucher sehen nur aktive Produkte (Regel in supabase/schema.sql): Was fehlt, ist nicht buchbar und verschwindet.
+     Die Namen auf den Seiten bleiben aus dem HTML, weil sie dort teils kürzer formuliert sind.
+     Gilt nur auf Seiten, die js/supabase-config.js einbinden. Dort ist Kaufen gesperrt, bis die Datenbank antwortet;
+     antwortet sie nicht (Fehler, kein Zugang eingetragen oder länger als 8 Sekunden), bleibt die Sperre und
+     eine Einblendung erklärt es. Die Preise aus dem HTML bleiben dann zur Orientierung stehen. */
+  var zugang = window.KLARWERK_SUPABASE;
+  var nichtErreichbar = function () {
+    sperreKauf(true);
+    melde("Die aktuellen Preise konnten nicht geladen werden. Buchen ist gerade nicht möglich, bitte laden Sie die Seite später neu.");
+  };
+  if (zugang) sperreKauf(true);
+  if (zugang && !(window.supabase && zugang.url && zugang.key)) nichtErreichbar();
+  if (zugang && window.supabase && zugang.url && zugang.key) {
+    var db = window.supabase.createClient(zugang.url, zugang.key);
+
+    // Ganze Euro ohne Nachkommastellen, wie in den Texten „Sie sparen 500 €“ und „statt 11.100 €“
+    var euroGanz = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+    var formatiereKurz = function (cent) { return cent % 100 === 0 ? euroGanz.format(cent / 100) : formatiere(cent); };
+
+    // Zahlen in einem Element ersetzen, ohne die Auszeichnung (strong, span) anzutasten
+    var ersetzeText = function (element, muster, neu) {
+      if (!element) return;
+      var gang = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      while (gang.nextNode()) gang.currentNode.nodeValue = gang.currentNode.nodeValue.replace(muster, neu);
+    };
+
+    var zeigeWerte = function () {
+      document.querySelectorAll("button[data-id]").forEach(function (b) {
+        var id = b.getAttribute("data-id");
+        if (!Object.prototype.hasOwnProperty.call(PRODUKTE, id)) return;
+        var box = b.closest(".karte, .kaufbox");
+        if (!box) return;
+        var p = PRODUKTE[id];
+
+        if (p.inaktiv) {
+          if (box.classList.contains("karte")) box.hidden = true; // Karte auf der Startseite ausblenden
+          else { b.disabled = true; b.textContent = "Zurzeit nicht buchbar"; } // Produktseite
+          return;
+        }
+
+        var preis = box.querySelector(".preis");
+        if (preis && preis.firstChild && preis.firstChild.nodeType === 3) preis.firstChild.nodeValue = formatiere(p.preis);
+        [".dauer", ".laufzeit", ".kat"].forEach(function (s) {
+          var e = box.querySelector(s);
+          if (p.dauer) ersetzeText(e, /\d+ Wochen/, p.dauer + " Wochen");
+          if (p.monate) ersetzeText(e, /\d+ Monate/, p.min + " Monate");
+        });
+
+        if (p.pakete) {
+          var einzeln = p.pakete.reduce(function (s, x) { return s + PRODUKTE[x].preis; }, 0);
+          var ersparnis = box.querySelector(".ersparnis");
+          if (ersparnis) {
+            ersparnis.hidden = einzeln <= p.preis;
+            ersparnis.textContent = "Sie sparen " + formatiereKurz(einzeln - p.preis);
+          }
+          ersetzeText(box.querySelector(".preis-hinweis"), /statt .*$/, "statt " + formatiereKurz(einzeln));
+        }
+      });
+    };
+
+    var abbruch = new AbortController();
+    var frist = window.setTimeout(function () { abbruch.abort(); }, 8000);
+    db.from("produkt")
+      .select("produkt_id, name, preis_cent, laufzeit_wochen, min_menge")
+      .abortSignal(abbruch.signal)
+      .then(function (antwort) {
+        window.clearTimeout(frist);
+        if (antwort.error || !Array.isArray(antwort.data)) { nichtErreichbar(); return; }
+        var aktiv = {};
+        antwort.data.forEach(function (z) {
+          var p = PRODUKTE[z.produkt_id];
+          if (!p) return;
+          aktiv[z.produkt_id] = true;
+          if (typeof z.name === "string" && z.name) p.name = z.name;
+          if (Number.isInteger(z.preis_cent) && z.preis_cent > 0) p.preis = z.preis_cent;
+          if (Number.isInteger(z.laufzeit_wochen) && z.laufzeit_wochen > 0 && p.dauer) p.dauer = z.laufzeit_wochen;
+          if (Number.isInteger(z.min_menge) && z.min_menge > 0 && p.monate) p.min = z.min_menge;
+        });
+        Object.keys(PRODUKTE).forEach(function (id) { PRODUKTE[id].inaktiv = !aktiv[id]; });
+        zeigeWerte();
+        var korb = liesKorb(); // nicht mehr buchbare Artikel fallen still heraus
+        speichereKorb(korb);
+        zeigeZahl(korb);
+        sperreKauf(false);
+        if (bereich) zeigeKorb();
+      }, function () { window.clearTimeout(frist); nichtErreichbar(); });
   }
 })();
