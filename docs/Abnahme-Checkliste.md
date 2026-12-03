@@ -7,7 +7,7 @@
 | Schrift lokal (Source Sans 3) | erfüllt |
 | Demo-Hinweis oben auf jeder Seite | erfüllt (30.11.2026: 16 von 16 Seiten) |
 | Impressum und Datenschutz als Platzhalter | erfüllt (eigene Seiten `impressum.html` und `datenschutz.html`, im Fußbereich jeder Seite verlinkt) |
-| Keine Bezahlfunktion | erfüllt (Warenkorb-Seite mit „Demo-Bestellung absenden“: leert nur den Warenkorb, nichts wird bestellt oder bezahlt) |
+| Keine Bezahlfunktion | erfüllt (Warenkorb-Seite mit „Demo-Bestellung absenden“: speichert seit 02.12.2026 eine Demo-Bestellung mit Rechnungsangaben und leert den Warenkorb, nichts wird geliefert oder bezahlt) |
 | Warenkorb (26.11.2026, nach Design-Überarbeitung) | geprüft in headless Chrome: Zähler, doppelter Klick erhöht die Menge nicht, Monate für Head of AI ändern, Entfernen, Demo-Bestellung leert den Warenkorb, früher gespeicherte höhere Mengen werden auf 1 begrenzt; Summen nachgerechnet (Strategie + 3 Monate Head of AI: 25.900,00 € netto, 4.921,00 € MwSt., 30.821,00 € gesamt). 30.11.2026: keine doppelten Leistungen und Bundle-Hinweis, alle Kombinationen automatisiert im Browser geprüft |
 | Fünf feste Produkte, Preise netto, „zzgl. MwSt.“ | erfüllt |
 | Alle Bilder lizenzfrei, Bildnachweis | erfüllt (30.11.2026: sechs Fotos unter Pexels-Lizenz, Angaben in `docs/Bildliste.md`, Seite `bildnachweis.html` im Fußbereich aller 16 Seiten verlinkt; übrige Grafiken selbst erstellt) |

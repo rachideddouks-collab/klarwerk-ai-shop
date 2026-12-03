@@ -15,7 +15,7 @@ Umsetzung in `supabase/schema.sql` (Tabellen, Regeln, Rechte) und `supabase/seed
 | `profiles` | Angemeldete Person (Ansprechpartner oder Admin), eine Zeile je Anmeldung in `auth.users` |
 | `produkt` | Pakete, Bundles und das Monatspaket Head of AI |
 | `bundle_inhalt` | Welche Pakete ein Bundle enthält (löst Produkt n : m Produkt auf) |
-| `bestellung` | Kopf einer Bestellung mit Beträgen und Rechnungsadresse zum Kaufzeitpunkt |
+| `bestellung` | Kopf einer Bestellung mit Beträgen, Kontakt und Rechnungsadresse zum Kaufzeitpunkt (auch von Gästen ohne Konto) |
 | `bestellposition` | Einzelne Artikel einer Bestellung (löst Bestellung n : m Produkt auf) |
 
 `auth.users` ist die Anmeldetabelle von Supabase (E-Mail, Passwort-Hash). Sie gehört nicht zu unserem
@@ -115,14 +115,17 @@ Ein Bundle enthält nur Pakete, keine anderen Bundles.
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
 | bestellung_id | INTEGER | PK, automatisch, beginnt bei 1001 | 1001 |
-| profile_id | UUID | FK → profiles, NOT NULL, ON DELETE RESTRICT; die Firma ergibt sich über das Profil | 3f2b…-…-9c1e |
+| profile_id | UUID | optional, FK → profiles, ON DELETE RESTRICT; leer bei Gast-Bestellungen; die Firma ergibt sich über das Profil | 3f2b…-…-9c1e |
 | bestellt_am | TIMESTAMPTZ | NOT NULL, Standard jetzt | 2026-12-01 14:02:00+01 |
 | status | TEXT | NOT NULL, nur `eingegangen`, `bestaetigt`, `in_arbeit`, `abgeschlossen`, `storniert` | eingegangen |
+| kontakt_vorname | TEXT | NOT NULL, Kopie beim Kauf, höchstens 200 Zeichen | Jana |
+| kontakt_nachname | TEXT | NOT NULL, Kopie beim Kauf, höchstens 200 Zeichen | Kröger |
+| kontakt_email | TEXT | NOT NULL, Kopie beim Kauf, höchstens 254 Zeichen, E-Mail-Format | j.kroeger@muster-metallbau.example |
 | rechnung_firmenname | TEXT | NOT NULL, Kopie beim Kauf | Muster Metallbau GmbH |
 | rechnung_strasse | TEXT | NOT NULL, Kopie beim Kauf | Werkstraße 12 |
 | rechnung_plz | TEXT | NOT NULL, Kopie beim Kauf | 09111 |
 | rechnung_ort | TEXT | NOT NULL, Kopie beim Kauf | Chemnitz |
-| rechnung_land | TEXT | NOT NULL, Kopie beim Kauf | DE |
+| rechnung_land | TEXT | NOT NULL, Kopie beim Kauf, 2 Großbuchstaben (ISO) | DE |
 | zwischensumme_cent | INTEGER | NOT NULL, >= 0, Summe der Positionen netto | 3130000 |
 | mwst_satz | INTEGER | NOT NULL, 0 bis 100, Prozent zum Kaufzeitpunkt | 19 |
 | mwst_cent | INTEGER | NOT NULL, >= 0, kaufmännisch gerundet | 594700 |
@@ -140,6 +143,10 @@ Ein Bundle enthält nur Pakete, keine anderen Bundles.
 | einzelpreis_cent | INTEGER | NOT NULL, >= 0, Kopie beim Kauf | 690000 |
 | laufzeit_wochen | INTEGER | Kopie beim Kauf; leer bei Head of AI | – |
 
+Rechnungs- und Kontaktangaben: höchstens 200 Zeichen, PLZ höchstens 20 Zeichen.
+Bei angemeldeten Kunden stammen Name und E-Mail aus dem Profil; Firma und Rechnungsadresse gibt der Kunde beim Bestellen an
+(vorausgefüllt aus „Mein Konto“). Gäste geben alles selbst ein.
+
 Beispiel Bestellung 1001: Position 1 Startpaket (1 × 1.060.000 Cent), Position 2 Head of AI
 (3 × 690.000 Cent) → Zwischensumme 3.130.000 Cent, MwSt. 594.700 Cent, gesamt 3.724.700 Cent.
 
@@ -149,6 +156,25 @@ Diese Regeln prüft die Datenbank selbst mit Triggern (automatisch ausgeführten
 - In `bundle_inhalt` muss `bundle_id` ein Produkt mit `art = bundle` und `paket_id` eines mit `art = paket` sein.
 - In `bestellposition` muss `menge` mindestens die `min_menge` des Produkts sein (Head of AI: 3 Monate);
   Pakete und Bundles haben genau die Menge 1.
+
+## Bestellen (auch als Gast)
+
+Bestellungen entstehen nur über die Datenbankfunktion `bestellung_anlegen(artikel, kontakt)`. Besucher und
+angemeldete Kunden dürfen sie aufrufen, aber nicht direkt in `bestellung` oder `bestellposition` schreiben.
+Die Funktion
+- nimmt je Artikel nur Kennung und Menge entgegen (höchstens 8 Artikel); Preise, Namen, Laufzeiten, MwSt.-Satz
+  (19 %) und Summen rechnet sie selbst aus `produkt`. Mitgeschickte Preise werden ignoriert.
+- akzeptiert nur aktive Produkte, jedes höchstens einmal und keine Leistung doppelt (kein Bundle zusammen mit
+  einem enthaltenen Paket oder einem Bundle, das ganz darin steckt). Head of AI: 3 bis 99 Monate, sonst Menge 1.
+- prüft Pflichtangaben, Längen, E-Mail-Format und Ländercode.
+- setzt bei Angemeldeten `profile_id` auf die eigene Kennung und übernimmt Name und E-Mail aus dem Profil;
+  bei Gästen bleibt `profile_id` leer.
+- begrenzt Missbrauch: höchstens 3 Bestellungen je E-Mail-Adresse und Stunde, höchstens 30 Gast-Bestellungen
+  je Stunde und höchstens 100 Bestellungen je Stunde insgesamt (auch mit Konto, gegen viele neu angelegte Konten).
+- gibt nur die neue Bestellnummer zurück und verrät nichts über andere Bestellungen.
+
+Gast-Bestellungen werden nach 30 Tagen automatisch gelöscht (Demo-Shop; geplanter Auftrag mit `pg_cron`).
+Bestellungen von Kunden mit Konto bleiben.
 
 ## Registrierung
 
@@ -171,19 +197,19 @@ vergeben; ohne `grant` hilft auch eine Policy nicht.
 | `bundle_inhalt` | Inhalt aktiver Bundles lesen | Inhalt aktiver Bundles lesen | alle lesen, anlegen, ändern, löschen |
 | `profiles` | – | eigenes lesen; nur Name und Adresse ändern | alle lesen |
 | `firma` | – | eigene lesen | alle lesen |
-| `bestellung` | – | eigene lesen | alle lesen |
+| `bestellung` | – (anlegen nur über `bestellung_anlegen`) | eigene lesen; anlegen nur über `bestellung_anlegen` | alle lesen |
 | `bestellposition` | – | Positionen eigener Bestellungen lesen | alle lesen |
 
 Nur im SQL Editor (nicht über die Website oder die API):
 - `rolle` vergeben (z. B. ersten Admin festlegen), Firmen anlegen und `firma_id` zuordnen.
-- Bestellungen anlegen. Die Demo-Bestellung bleibt vorerst im Browser (siehe offene Fragen).
+- Bestellungen ändern oder löschen (z. B. `status`). Angelegt werden sie nur über `bestellung_anlegen` (siehe oben).
 
 Die Prüfung „ist Admin“ übernimmt eine Funktion, die nur `profiles.rolle` der angemeldeten Person liest.
 Die Rolle steht nur in `profiles`, nicht in den Registrierungsangaben, weil Nutzer diese selbst ändern können.
 
 ## Was beim Kauf festgehalten wird
 
-Preis, Produktname, Laufzeit, MwSt.-Satz, Firmenname und Rechnungsadresse werden in die Bestellung kopiert.
+Preis, Produktname, Laufzeit, MwSt.-Satz, Kontakt (Name, E-Mail), Firmenname und Rechnungsadresse werden in die Bestellung kopiert.
 Ändert sich später ein Preis oder zieht der Kunde um, bleibt die alte Bestellung richtig.
 Das ist eine bewusste Ausnahme von „jede Information nur einmal“.
 
@@ -194,6 +220,7 @@ Das ist eine bewusste Ausnahme von „jede Information nur einmal“.
 | Produkt | Nicht löschen, sondern `aktiv = false` setzen. Mit Bestellpositionen ist Löschen gesperrt (RESTRICT). |
 | Bundle | Seine Zeilen in `bundle_inhalt` werden mitgelöscht (CASCADE), sofern es nie bestellt wurde. |
 | Firma | Mit zugeordneten Profilen gesperrt (RESTRICT). |
+| Gast-Bestellung | Wird 30 Tage nach `bestellt_am` automatisch gelöscht, mit ihren Positionen. |
 | Anmeldung (`auth.users`) | Das Profil wird mitgelöscht (CASCADE), außer es hat Bestellungen: dann ist Löschen gesperrt (RESTRICT). Personendaten bei Bedarf anonymisieren, Bestellungen bleiben für die Aufbewahrungspflicht. |
 | Bestellung | Ihre Positionen werden mitgelöscht (CASCADE). Im Betrieb eher `status = storniert` setzen. |
 
@@ -202,7 +229,7 @@ Das ist eine bewusste Ausnahme von „jede Information nur einmal“.
 ```mermaid
 erDiagram
     FIRMA |o--o{ PROFILES : "beschäftigt"
-    PROFILES ||--o{ BESTELLUNG : "gibt auf"
+    PROFILES |o--o{ BESTELLUNG : "gibt auf"
     BESTELLUNG ||--|{ BESTELLPOSITION : "enthält"
     PRODUKT ||--o{ BESTELLPOSITION : "kommt vor in"
     PRODUKT ||--o{ BUNDLE_INHALT : "ist Bundle von"
@@ -247,6 +274,7 @@ erDiagram
         uuid profile_id FK
         timestamptz bestellt_am
         text status
+        text kontakt_email
         text rechnung_firmenname
         text rechnung_plz
         int zwischensumme_cent
@@ -272,7 +300,7 @@ erDiagram
 | Linie | Links → rechts | Rechts → links |
 |---|---|---|
 | FIRMA `\|o--o{` PROFILES | Eine Firma hat null bis viele Profile. | Ein Profil gehört zu keiner oder genau einer Firma (leer bis zur Zuordnung). |
-| PROFILES `\|\|--o{` BESTELLUNG | Ein Profil gibt null bis viele Bestellungen auf. | Eine Bestellung hat genau ein Profil. |
+| PROFILES `\|o--o{` BESTELLUNG | Ein Profil gibt null bis viele Bestellungen auf. | Eine Bestellung hat kein Profil (Gast) oder genau eines. |
 | BESTELLUNG `\|\|--\|{` BESTELLPOSITION | Eine Bestellung hat eine bis viele Positionen. | Eine Position gehört zu genau einer Bestellung. |
 | PRODUKT `\|\|--o{` BESTELLPOSITION | Ein Produkt kommt in null bis vielen Positionen vor. | Eine Position verweist auf genau ein Produkt. |
 | PRODUKT `\|\|--o{` BUNDLE_INHALT („ist Bundle von“) | Ein Bundle hat null bis viele Inhaltszeilen (eine je Paket). | Eine Inhaltszeile gehört zu genau einem Bundle. |
@@ -306,13 +334,15 @@ werden aber wie ein Beleg festgehalten.
 
 - 02.12.2026: `ansprechpartner` wird zu `profiles` (Supabase Auth); die Adresse wandert von `firma` ins Profil;
   das frühere Feld `rolle` (Aufgabe in der Firma) heißt jetzt `funktion`, `rolle` steht für `kunde` oder `admin`.
+- 02.12.2026 (Bonus Tag 48): „Demo-Bestellung absenden“ speichert die Bestellung, auch ohne Konto. `profile_id` wird
+  optional, Kontakt (Name, E-Mail) wird kopiert. Angelegt wird nur über die Funktion `bestellung_anlegen`, die
+  Preise selbst rechnet und Missbrauch begrenzt; Gast-Bestellungen werden nach 30 Tagen gelöscht.
 - 02.12.2026: Ein Bundle enthält nur Pakete. Regeln über mehrere Tabellen (Produktart in `bundle_inhalt`,
   Mindestmenge) prüft die Datenbank per Trigger.
 
 ## Offene Fragen
 
-- Wird „Demo-Bestellung absenden“ später wirklich gespeichert, oder bleibt der Warenkorb nur im Browser?
-  Bis dahin dürfen Bestellungen nur im SQL Editor angelegt werden.
+- Soll die Verwaltungsseite die Bestellungen anzeigen und den Status ändern können? (später)
 - Sollen Ergebnisse des Reifegrad-Tests und Anfragen zum Erstgespräch gespeichert werden? Dann kämen eigene Tabellen dazu (Entscheidung beim Thema Tracking).
 - Kann eine Firma mehrere Standorte oder eine gemeinsame Rechnungsadresse haben (eigene Tabelle `adresse`)?
 - Sind die Status-Werte vollständig (eingegangen, bestaetigt, in_arbeit, abgeschlossen, storniert)?

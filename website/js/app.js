@@ -239,7 +239,9 @@
 
   /* 3 · Warenkorb-Seite (warenkorb.html)
      Baut die Liste aus dem Speicher; − und + ändern die Menge, „Entfernen“ löscht den Artikel.
-     MwSt. in Cent gerechnet und kaufmännisch gerundet. „Demo-Bestellung absenden“ leert nur den Warenkorb. */
+     MwSt. in Cent gerechnet und kaufmännisch gerundet. Unter der Liste das Formular „Rechnungsangaben“.
+     „Demo-Bestellung absenden“ speichert die Bestellung über die Datenbankfunktion bestellung_anlegen
+     (auch als Gast; Preise rechnet die Datenbank selbst), zeigt die Bestellnummer und leert den Warenkorb. */
   var bereich = document.getElementById("korb");
 
   if (bereich) {
@@ -250,6 +252,86 @@
       return e;
     };
     var mengeText = function (p, menge) { return p.monate ? menge + " Monate" : String(menge); };
+
+    /* Rechnungsangaben: Eingaben bleiben beim Neuaufbau der Liste (−, +, Entfernen) erhalten.
+       Angemeldet: Name und E-Mail aus dem Konto (nur lesen), Firma und Adresse vorausgefüllt (Abschnitt 4). */
+    var eingaben = {};
+    var profil = null;
+    var sendet = false;
+    var FELDER = [
+      { name: "firma", label: "Firma", typ: "text", max: 200, auto: "organization" },
+      { name: "vorname", label: "Vorname", typ: "text", max: 200, auto: "given-name", reihe: "name" },
+      { name: "nachname", label: "Nachname", typ: "text", max: 200, auto: "family-name", reihe: "name" },
+      { name: "email", label: "E-Mail", typ: "email", max: 254, auto: "email" },
+      { name: "strasse", label: "Straße und Hausnummer", typ: "text", max: 200, auto: "street-address" },
+      { name: "plz", label: "PLZ", typ: "text", max: 20, auto: "postal-code", reihe: "ort" },
+      { name: "ort", label: "Ort", typ: "text", max: 200, auto: "address-level2", reihe: "ort" }
+    ];
+    var LAENDER = [["DE", "Deutschland"], ["AT", "Österreich"], ["CH", "Schweiz"], ["LI", "Liechtenstein"], ["LU", "Luxemburg"]];
+
+    var baueFormular = function () {
+      var box = el("section", { "class": "konto-box korb-rechnung", "aria-labelledby": "rechnung-titel" });
+      box.appendChild(el("h2", { id: "rechnung-titel" }, "Rechnungsangaben"));
+      box.appendChild(el("p", { "class": "korb-demo-hinweis" }, "Bitte nur erfundene Angaben. Es wird nichts geliefert oder berechnet."));
+      box.appendChild(el("p", { "class": "feld-hilfe", id: "rechnung-konto" }));
+      var form = el("form", { id: "rechnung-form", novalidate: "" });
+      var reihen = {};
+      FELDER.forEach(function (f) {
+        var feld = el("div", { "class": "feld" });
+        feld.appendChild(el("label", { "for": "re-" + f.name }, f.label));
+        var eingabe = el("input", { type: f.typ, id: "re-" + f.name, name: f.name, required: "", maxlength: String(f.max), autocomplete: f.auto });
+        if (f.name === "plz") eingabe.setAttribute("inputmode", "numeric");
+        eingabe.value = eingaben[f.name] || "";
+        feld.appendChild(eingabe);
+        if (!f.reihe) { form.appendChild(feld); return; }
+        if (!reihen[f.reihe]) {
+          reihen[f.reihe] = el("div", { "class": f.reihe === "ort" ? "zeile zeile-plz" : "zeile" });
+          form.appendChild(reihen[f.reihe]);
+        }
+        reihen[f.reihe].appendChild(feld);
+      });
+      var landFeld = el("div", { "class": "feld" });
+      landFeld.appendChild(el("label", { "for": "re-land" }, "Land"));
+      var land = el("select", { id: "re-land", name: "land", autocomplete: "country" });
+      LAENDER.forEach(function (l) { land.appendChild(el("option", { value: l[0] }, l[1])); });
+      if (eingaben.land) land.value = eingaben.land;
+      landFeld.appendChild(land);
+      form.appendChild(landFeld);
+      // Honigtopf: für Menschen unsichtbar und nicht per Tab erreichbar; füllt ein Programm es aus, wird nichts gespeichert
+      var honig = el("div", { "class": "honig", "aria-hidden": "true" });
+      honig.appendChild(el("label", { "for": "re-webseite" }, "Bitte leer lassen"));
+      honig.appendChild(el("input", { type: "text", id: "re-webseite", name: "webseite", tabindex: "-1", autocomplete: "off" }));
+      form.appendChild(honig);
+      box.appendChild(form);
+      return box;
+    };
+
+    var fuelleFormular = function () {
+      var form = document.getElementById("rechnung-form");
+      var info = document.getElementById("rechnung-konto");
+      if (!form || !info) return;
+      info.textContent = "";
+      if (!profil) {
+        info.appendChild(document.createTextNode("Sie bestellen als Gast; die Angaben werden nach 30 Tagen gelöscht. Mit Konto: "));
+        info.appendChild(el("a", { href: "konto.html" }, "Anmelden"));
+        return;
+      }
+      info.textContent = "Sie bestellen mit Ihrem Konto. Name und E-Mail stammen aus „Mein Konto“.";
+      ["vorname", "nachname", "email"].forEach(function (n) {
+        if (profil[n]) { form.elements[n].value = profil[n]; form.elements[n].readOnly = true; }
+      });
+      ["firma", "strasse", "plz", "ort"].forEach(function (n) {
+        if (!form.elements[n].value && profil[n]) form.elements[n].value = profil[n];
+      });
+      if (!eingaben.land && LAENDER.some(function (l) { return l[0] === profil.land; })) form.elements.land.value = profil.land;
+    };
+    var setzeProfil = function (p) { profil = p; fuelleFormular(); };
+
+    var merke = function (e) {
+      if (e.target.closest && e.target.closest("#rechnung-form") && e.target.name) eingaben[e.target.name] = e.target.value;
+    };
+    bereich.addEventListener("input", merke);
+    bereich.addEventListener("change", merke);
 
     var zeigeUeberschrift = function (text) {
       var h = el("h2", { id: "korb-titel", tabindex: "-1" }, text);
@@ -339,6 +421,7 @@
         liste.appendChild(li);
       });
       haupt.appendChild(liste);
+      haupt.appendChild(baueFormular());
       var weiter = el("p");
       weiter.appendChild(el("a", { "class": "korb-weiter", href: "index.html#produkte" }, "← Weiter ansehen"));
       haupt.appendChild(weiter);
@@ -368,11 +451,14 @@
       var konditionen = el("p", { "class": "korb-konditionen" });
       konditionen.appendChild(el("a", { href: "service/faq.html#konditionen" }, "Zahlung, Rücktritt und Kündigung"));
       abschluss.appendChild(konditionen);
-      var bestellen = el("button", { type: "button", "class": "btn", "data-aktion": "bestellen" }, "Demo-Bestellung absenden");
-      bestellen.disabled = kaufGesperrt;
+      // Absende-Knopf gehört über form="…" zum Formular „Rechnungsangaben“ links
+      var bestellen = el("button", { type: "submit", form: "rechnung-form", "class": "btn", "data-aktion": "bestellen" }, "Demo-Bestellung absenden");
+      bestellen.disabled = kaufGesperrt || sendet;
       abschluss.appendChild(bestellen);
+      abschluss.appendChild(el("p", { "class": "form-meldung", id: "bestell-meldung", role: "status" }));
       layout.appendChild(abschluss);
       bereich.appendChild(layout);
+      fuelleFormular();
 
       // Fokus nach dem Neuaufbau wiederherstellen (gesperrte Schaltfläche: die andere der Gruppe)
       if (fokus) {
@@ -387,18 +473,7 @@
       if (!b) return;
       var aktion = b.getAttribute("data-aktion");
 
-      if (aktion === "bestellen") {
-        if (kaufGesperrt) return;
-        speichereKorb([]);
-        zeigeZahl([]);
-        bereich.textContent = "";
-        var h = zeigeUeberschrift("Demo-Bestellung abgeschickt");
-        bereich.appendChild(el("p", {}, "Es wurde nichts bestellt und nichts bezahlt. Ihr Warenkorb ist jetzt leer."));
-        zeigeLinkZuPaketen();
-        h.focus();
-        melde("Demo-Bestellung abgeschickt. Es wurde nichts bestellt und nichts bezahlt.");
-        return;
-      }
+      if (aktion === "bestellen") return; // Absenden läuft über das submit-Ereignis des Formulars
 
       var id = b.getAttribute("data-id");
       if (!istProdukt(id)) return;
@@ -437,6 +512,79 @@
       zeigeZahl(korb);
       zeigeKorb({ aktion: aktion, id: id });
       melde("Monate für " + p.kurz + ": " + artikel.menge + ".");
+    });
+
+    /* Demo-Bestellung absenden: Angaben prüfen, dann bestellung_anlegen aufrufen.
+       Geschickt werden nur Kennung und Menge je Artikel; Preise und Summen rechnet die Datenbank. */
+    var fehlerText = function (fehler) {
+      var t = (fehler && fehler.message) || "";
+      if (t.indexOf("Bestellgrenze") === 0) return "Gerade gehen zu viele Bestellungen ein. Bitte versuchen Sie es später noch einmal.";
+      if (/^(Produkt nicht buchbar|Leistung doppelt|Menge ungültig|Warenkorb ungültig)/.test(t)) return "Der Warenkorb passt nicht mehr zum aktuellen Angebot. Bitte laden Sie die Seite neu.";
+      if (t.indexOf("E-Mail") === 0) return "Bitte geben Sie eine gültige E-Mail-Adresse ein.";
+      if (/^(Angaben|Land)/.test(t)) return "Bitte prüfen Sie die Rechnungsangaben.";
+      return "Die Demo-Bestellung konnte nicht gespeichert werden. Bitte versuchen Sie es später noch einmal.";
+    };
+    var zeigeFehler = function (text, feld) {
+      var m = document.getElementById("bestell-meldung");
+      if (m) { m.textContent = text; m.classList.add("fehler"); }
+      if (feld) { feld.setAttribute("aria-invalid", "true"); feld.focus(); }
+    };
+    var zeigeBestaetigung = function (nr) {
+      speichereKorb([]);
+      zeigeZahl([]);
+      eingaben = {};
+      bereich.textContent = "";
+      var h = zeigeUeberschrift("Demo-Bestellung gespeichert");
+      if (nr) {
+        var p = el("p", {}, "Ihre Bestellnummer: ");
+        p.appendChild(el("strong", {}, String(nr)));
+        bereich.appendChild(p);
+      }
+      bereich.appendChild(el("p", {}, "Es wird nichts geliefert und nichts berechnet. Ihr Warenkorb ist jetzt leer." +
+        (profil ? "" : " Gast-Bestellungen werden nach 30 Tagen gelöscht.")));
+      zeigeLinkZuPaketen();
+      h.focus();
+      melde("Demo-Bestellung gespeichert" + (nr ? ", Nummer " + nr : "") + ". Es wird nichts geliefert und nichts berechnet.");
+    };
+
+    bereich.addEventListener("submit", function (e) {
+      if (e.target.id !== "rechnung-form") return;
+      e.preventDefault();
+      if (kaufGesperrt || sendet || !db) return;
+      var form = e.target;
+      var meldung = document.getElementById("bestell-meldung");
+      meldung.textContent = "";
+      meldung.classList.remove("fehler");
+      form.querySelectorAll("[aria-invalid]").forEach(function (f) { f.removeAttribute("aria-invalid"); });
+
+      var kontakt = { land: form.elements.land.value };
+      var leer = null;
+      FELDER.forEach(function (f) {
+        kontakt[f.name] = form.elements[f.name].value.trim();
+        if (!kontakt[f.name] && !leer) leer = form.elements[f.name];
+      });
+      if (leer) { zeigeFehler("Bitte füllen Sie alle Rechnungsangaben aus.", leer); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(kontakt.email)) { zeigeFehler("Bitte geben Sie eine gültige E-Mail-Adresse ein.", form.elements.email); return; }
+
+      var korb = liesKorb();
+      if (!korb.length) { zeigeKorb(); return; }
+      if (form.elements.webseite.value) { zeigeBestaetigung(null); return; } // Honigtopf gefüllt: nichts speichern
+
+      sendet = true;
+      var knopf = bereich.querySelector('[data-aktion="bestellen"]');
+      if (knopf) knopf.disabled = true;
+      meldung.textContent = "Demo-Bestellung wird gespeichert …";
+      var fertig = function (text) {
+        sendet = false;
+        var k = bereich.querySelector('[data-aktion="bestellen"]');
+        if (k) k.disabled = kaufGesperrt;
+        zeigeFehler(text);
+      };
+      db.rpc("bestellung_anlegen", { artikel: korb, kontakt: kontakt }).then(function (antwort) {
+        if (antwort.error || !Number.isInteger(antwort.data)) { fertig(fehlerText(antwort.error)); return; }
+        sendet = false;
+        zeigeBestaetigung(antwort.data);
+      }, function () { fertig("Keine Verbindung zur Datenbank. Bitte versuchen Sie es später noch einmal."); });
     });
 
     zeigeKorb();
@@ -531,7 +679,20 @@
         speichereKorb(korb);
         zeigeZahl(korb);
         sperreKauf(false);
-        if (bereich) zeigeKorb();
+        if (bereich) {
+          zeigeKorb();
+          // Angemeldet? Dann Name, E-Mail, Firma und Adresse aus dem eigenen Profil ins Formular
+          db.auth.getSession().then(function (s) {
+            var sitzung = s.data && s.data.session;
+            if (!sitzung) return;
+            return db.from("profiles").select("vorname, nachname, email, strasse, plz, ort, land, firma(name)")
+              .eq("id", sitzung.user.id).maybeSingle().then(function (a) {
+                var d = (!a.error && a.data) || {};
+                setzeProfil({ vorname: d.vorname, nachname: d.nachname, email: d.email, strasse: d.strasse, plz: d.plz,
+                  ort: d.ort, land: d.land, firma: d.firma && d.firma.name });
+              });
+          }).catch(function () { /* ohne Profil: Formular bleibt leer */ });
+        }
       }, function () { window.clearTimeout(frist); nichtErreichbar(); });
   }
 })();
