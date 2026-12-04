@@ -1,7 +1,8 @@
 # Datenmodell – Klarwerk AI (Demo-Shop)
 
-Stand: 02.12.2026. Alles ist erfunden: keine echten Firmen-, Personen- oder Kundendaten.
-Datenbank: Supabase (PostgreSQL). Die Anmeldung übernimmt Supabase Auth, Tracking folgt später.
+Stand: 04.12.2026. Alles ist erfunden: keine echten Firmen-, Personen- oder Kundendaten.
+Datenbank: Supabase (PostgreSQL). Die Anmeldung übernimmt Supabase Auth. Gezählt wird die Nutzung nur nach
+Einwilligung (siehe „Statistik (Webanalyse)“).
 Umsetzung in `supabase/schema.sql` (Tabellen, Regeln, Rechte) und `supabase/seed.sql` (Produkte).
 
 Änderungen am Datenmodell werden immer zuerst hier eingetragen, dann im Code umgesetzt
@@ -17,6 +18,7 @@ Umsetzung in `supabase/schema.sql` (Tabellen, Regeln, Rechte) und `supabase/seed
 | `bundle_inhalt` | Welche Pakete ein Bundle enthält (löst Produkt n : m Produkt auf) |
 | `bestellung` | Kopf einer Bestellung mit Beträgen, Kontakt und Rechnungsadresse zum Kaufzeitpunkt (auch von Gästen ohne Konto) |
 | `bestellposition` | Einzelne Artikel einer Bestellung (löst Bestellung n : m Produkt auf) |
+| `ereignis` | Ein gezähltes Ereignis der Statistik (z. B. Seite aufgerufen), nur nach Einwilligung, ohne Personenbezug |
 
 `auth.users` ist die Anmeldetabelle von Supabase (E-Mail, Passwort-Hash). Sie gehört nicht zu unserem
 Modell, `profiles` verweist nur darauf.
@@ -150,6 +152,19 @@ Bei angemeldeten Kunden stammen Name und E-Mail aus dem Profil; Firma und Rechnu
 Beispiel Bestellung 1001: Position 1 Startpaket (1 × 1.060.000 Cent), Position 2 Head of AI
 (3 × 690.000 Cent) → Zwischensumme 3.130.000 Cent, MwSt. 594.700 Cent, gesamt 3.724.700 Cent.
 
+### ereignis
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| ereignis_id | BIGINT | PK, fortlaufend (identity) | 52 |
+| name | TEXT | NOT NULL, nur `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase` | add_to_cart |
+| pfad | TEXT | NOT NULL, beginnt mit `/`, höchstens 200 Zeichen; nur der Pfad, ohne Domain, `?…` und `#…` | /klarwerk-ai-shop/produkte/strategie.html |
+| produkt_id | TEXT | optional, FK → produkt, ON DELETE SET NULL; Pflicht bei `view_item`, `add_to_cart`, `remove_from_cart`, sonst leer | strategie |
+| besuch_id | UUID | NOT NULL, Zufallswert je Besuch (Browser-Tab), keine Verbindung zu Konto oder Person | 7c1e…-…-a4d2 |
+| erfasst_am | TIMESTAMPTZ | NOT NULL, setzt die Datenbank (Zeitpunkt des Eintrags) | 2026-12-04 10:15 |
+
+Es gibt bewusst keine Spalten für Namen, E-Mail, IP-Adresse, Konto-ID, Eingaben oder Bestellnummer.
+
 ## Regeln, die ein Fremdschlüssel allein nicht prüft
 
 Diese Regeln prüft die Datenbank selbst mit Triggern (automatisch ausgeführten Funktionen):
@@ -176,6 +191,67 @@ Die Funktion
 Gast-Bestellungen werden nach 30 Tagen automatisch gelöscht (Demo-Shop; geplanter Auftrag mit `pg_cron`).
 Bestellungen von Kunden mit Konto bleiben.
 
+## Statistik (Webanalyse)
+
+Fragen, die die Statistik beantwortet:
+- Wie viele Besuche hat der Shop, und wie viele davon legen etwas in den Warenkorb oder bestellen?
+- An welcher Stelle zwischen Besuch und Bestellung springen die meisten ab?
+- Welche Pakete werden oft angesehen, aber selten in den Warenkorb gelegt oder wieder entfernt?
+
+Einwilligung:
+- Ein Banner fragt mit „Ablehnen“ und „Annehmen“ (gleich groß). Die Wahl steht im Browser (localStorage,
+  Schlüssel `klarwerk-einwilligung`, Wert `ja` oder `nein`). Vor dem Ja wird nichts gesendet.
+- Nach dem Ja erzeugt der Browser je Besuch eine Zufallskennung `besuch_id` im sessionStorage (wird beim
+  Schließen des Tabs gelöscht). Sie ist mit keinem Konto und keiner Bestellung verbunden.
+- „Datenschutz-Einstellungen“ im Fußbereich öffnet das Banner erneut. Nach „Ablehnen“ wird nichts mehr gesendet
+  und die `besuch_id` gelöscht. Warenkorb und Bestellen funktionieren in beiden Fällen gleich.
+
+Ereignisse und wann sie entstehen:
+
+| Ereignis | Wann | produkt_id |
+|---|---|---|
+| `page_view` | jede Seite beim Aufruf | – |
+| `view_item` | Produktseite beim Aufruf (zusätzlich zu `page_view`) | ja |
+| `add_to_cart` | „In den Warenkorb“, nur wenn der Artikel wirklich aufgenommen wird (nicht bei „✓ Enthalten“); auch „Als … übernehmen“ im Warenkorb (für das Bundle) | ja |
+| `remove_from_cart` | Artikel auf der Warenkorb-Seite entfernt; nicht beim Bundle-Tausch, nicht beim Leeren nach der Bestellung | ja |
+| `view_cart` | Warenkorb-Seite beim Aufruf | – |
+| `purchase` | Demo-Bestellung erfolgreich gespeichert (ohne Bestellnummer und Betrag) | – |
+
+Monate bei Head of AI (−/+) ändern nur die Menge und werden nicht gezählt.
+
+Eintragen nur über die Datenbankfunktion `ereignis_erfassen(name, pfad, produkt_id, besuch_id)`. Besucher und
+angemeldete Kunden dürfen sie aufrufen, aber nicht direkt in `ereignis` schreiben. Die Funktion
+- prüft Name, Pfad, Produktkennung (muss es geben) und `besuch_id`; ungültige Ereignisse werden verworfen.
+- setzt `erfasst_am` selbst.
+- speichert nichts, wenn ein Admin angemeldet ist (Admin wird nicht gezählt).
+- begrenzt Missbrauch: höchstens 200 Ereignisse je `besuch_id` und Stunde, höchstens 10.000 Ereignisse je Stunde
+  insgesamt; darüber wird still verworfen.
+- gibt nichts zurück und verrät nichts über andere Ereignisse.
+
+Ereignisse werden nach 30 Tagen automatisch gelöscht (geplanter Auftrag mit `pg_cron`).
+
+Kennzahlen (rechnet die Datenbank in der Funktion `statistik(tage)`, nur für Admins; Zeitraum 7 oder 30 Tage).
+Gezählt wird je Besuch, also je `besuch_id`:
+
+| Kennzahl | Berechnung |
+|---|---|
+| Besuche | Besuche mit mindestens einem Ereignis |
+| Warenkorb-Quote | Besuche mit `add_to_cart` ÷ Besuche |
+| Bestellquote | Besuche mit `purchase` ÷ Besuche |
+| Abbruch im Warenkorb | Besuche mit `view_cart`, aber ohne `purchase` ÷ Besuche mit `view_cart` |
+
+Trichter: Besuch → Produkt angesehen (`view_item`) → In den Warenkorb (`add_to_cart`) → Warenkorb angesehen
+(`view_cart`) → Bestellung (`purchase`), jeweils als Anzahl Besuche.
+
+Je Produkt: Aufrufe (`view_item`), in den Warenkorb gelegt (`add_to_cart`), entfernt (`remove_from_cart`), jeweils als
+Anzahl Ereignisse; alle Produkte, sortiert nach Aufrufen.
+
+`statistik(tage)`: nur für Admins (sonst Fehler „Kein Zugriff“), `tage` von 1 bis 30 (sonst „Zeitraum ungültig“).
+Eine Trichterstufe zählt die Besuche, in denen das Ereignis mindestens einmal vorkam, unabhängig von der Reihenfolge.
+Rückgabe als JSON: `besuche`, `produkt`, `warenkorb`, `warenkorb_angesehen`, `warenkorb_ohne_bestellung`, `bestellung`
+und `produkte` (je Produkt `produkt_id`, `kurzname`, `art`, `aufrufe`, `hinzugefuegt`, `entfernt`). Die Website rechnet
+daraus nur noch die Prozentwerte.
+
 ## Registrierung
 
 Beim Registrieren legt ein Trigger auf `auth.users` automatisch die Zeile in `profiles` an:
@@ -188,7 +264,7 @@ Beim Registrieren legt ein Trigger auf `auth.users` automatisch die Zeile in `pr
 
 ## Rechte (Rollen-Matrix)
 
-RLS ist auf allen sechs Tabellen eingeschaltet. Zusätzlich werden die Rechte mit `grant` ausdrücklich
+RLS ist auf allen sieben Tabellen eingeschaltet. Zusätzlich werden die Rechte mit `grant` ausdrücklich
 vergeben; ohne `grant` hilft auch eine Policy nicht.
 
 | Tabelle | Besucher (`anon`) | Angemeldet (`kunde`) | Admin |
@@ -199,6 +275,7 @@ vergeben; ohne `grant` hilft auch eine Policy nicht.
 | `firma` | – | eigene lesen | alle lesen |
 | `bestellung` | – (anlegen nur über `bestellung_anlegen`) | eigene lesen; anlegen nur über `bestellung_anlegen` | alle lesen |
 | `bestellposition` | – | Positionen eigener Bestellungen lesen | alle lesen |
+| `ereignis` | – (eintragen nur über `ereignis_erfassen`) | – (eintragen nur über `ereignis_erfassen`) | alle lesen und löschen; eigene Ereignisse werden nicht gespeichert |
 
 Nur im SQL Editor (nicht über die Website oder die API):
 - `rolle` vergeben (z. B. ersten Admin festlegen), Firmen anlegen und `firma_id` zuordnen.
@@ -221,6 +298,7 @@ Das ist eine bewusste Ausnahme von „jede Information nur einmal“.
 | Bundle | Seine Zeilen in `bundle_inhalt` werden mitgelöscht (CASCADE), sofern es nie bestellt wurde. |
 | Firma | Mit zugeordneten Profilen gesperrt (RESTRICT). |
 | Gast-Bestellung | Wird 30 Tage nach `bestellt_am` automatisch gelöscht, mit ihren Positionen. |
+| Ereignis | Wird 30 Tage nach `erfasst_am` automatisch gelöscht. Wird ein Produkt gelöscht, bleibt das Ereignis ohne `produkt_id` (SET NULL). |
 | Anmeldung (`auth.users`) | Das Profil wird mitgelöscht (CASCADE), außer es hat Bestellungen: dann ist Löschen gesperrt (RESTRICT). Personendaten bei Bedarf anonymisieren, Bestellungen bleiben für die Aufbewahrungspflicht. |
 | Bestellung | Ihre Positionen werden mitgelöscht (CASCADE). Im Betrieb eher `status = storniert` setzen. |
 
@@ -234,6 +312,7 @@ erDiagram
     PRODUKT ||--o{ BESTELLPOSITION : "kommt vor in"
     PRODUKT ||--o{ BUNDLE_INHALT : "ist Bundle von"
     PRODUKT ||--o{ BUNDLE_INHALT : "ist enthalten in"
+    PRODUKT |o--o{ EREIGNIS : "betrifft"
 
     FIRMA {
         int firma_id PK
@@ -291,6 +370,14 @@ erDiagram
         int einzelpreis_cent
         int laufzeit_wochen
     }
+    EREIGNIS {
+        bigint ereignis_id PK
+        text name
+        text pfad
+        text produkt_id FK
+        uuid besuch_id
+        timestamptz erfasst_am
+    }
 ```
 
 `profiles.id` verweist zusätzlich auf `auth.users` (Supabase Auth); diese Tabelle ist im Diagramm nicht gezeichnet.
@@ -305,6 +392,7 @@ erDiagram
 | PRODUKT `\|\|--o{` BESTELLPOSITION | Ein Produkt kommt in null bis vielen Positionen vor. | Eine Position verweist auf genau ein Produkt. |
 | PRODUKT `\|\|--o{` BUNDLE_INHALT („ist Bundle von“) | Ein Bundle hat null bis viele Inhaltszeilen (eine je Paket). | Eine Inhaltszeile gehört zu genau einem Bundle. |
 | PRODUKT `\|\|--o{` BUNDLE_INHALT („ist enthalten in“) | Ein Paket steckt in null bis vielen Bundles. | Eine Inhaltszeile nennt genau ein Paket. |
+| PRODUKT `\|o--o{` EREIGNIS | Ein Produkt hat null bis viele Ereignisse. | Ein Ereignis betrifft kein oder genau ein Produkt. |
 
 ### Legende der Linienenden
 
@@ -332,6 +420,10 @@ werden aber wie ein Beleg festgehalten.
 
 ## Entscheidungen
 
+- 04.12.2026 (Tag 50): Neue Tabelle `ereignis` für die Statistik, nur nach Einwilligung und ohne Personenbezug.
+  Gezählt wird je Besuch über eine Zufallskennung im sessionStorage. Eintragen nur über `ereignis_erfassen`
+  (prüft, begrenzt, zählt Admins nicht); lesen und löschen nur Admins; Löschen nach 30 Tagen. Beim Bundle-Tausch
+  entsteht kein `remove_from_cart`.
 - 02.12.2026: `ansprechpartner` wird zu `profiles` (Supabase Auth); die Adresse wandert von `firma` ins Profil;
   das frühere Feld `rolle` (Aufgabe in der Firma) heißt jetzt `funktion`, `rolle` steht für `kunde` oder `admin`.
 - 02.12.2026 (Bonus Tag 48): „Demo-Bestellung absenden“ speichert die Bestellung, auch ohne Konto. `profile_id` wird
@@ -344,6 +436,8 @@ werden aber wie ein Beleg festgehalten.
 
 - Soll die Verwaltungsseite die Bestellungen anzeigen und den Status ändern können? (später)
 - Sollen Ergebnisse des Reifegrad-Tests und Anfragen zum Erstgespräch gespeichert werden? Dann kämen eigene Tabellen dazu (Entscheidung beim Thema Tracking).
+- Bonus Tag 50: Welche Ereignisse kommen zusätzlich dazu (z. B. Reifegrad-Test begonnen und abgeschlossen,
+  „Erstgespräch“ geklickt)? Erst hier eintragen, dann in Tabelle und Code.
 - Kann eine Firma mehrere Standorte oder eine gemeinsame Rechnungsadresse haben (eigene Tabelle `adresse`)?
 - Sind die Status-Werte vollständig (eingegangen, bestaetigt, in_arbeit, abgeschlossen, storniert)?
 - Ändert jemand seine E-Mail in Supabase Auth, bleibt die Kopie in `profiles` alt. Später per Trigger nachziehen?

@@ -3,6 +3,7 @@
    2. Warenkorb (alle Seiten): Produktliste mit Preisen, Speicher, Zähler im Kopf, „In den Warenkorb“.
    3. Warenkorb-Seite (warenkorb.html): Liste, Mengen, Summen, Demo-Bestellung. Es wird nichts bestellt.
    4. Produkte aus der Datenbank (Startseite, Produktseiten, Warenkorb): Preise, Laufzeiten, nur aktive Produkte.
+   5. Statistik (alle Seiten): Banner zur Einwilligung, „Datenschutz-Einstellungen“ im Fuß, Ereignisse nur nach „Annehmen“.
    Außerdem: Kopf-Link „Anmelden“ / „Mein Konto“ (alle Seiten).
    Jeder Teil läuft nur, wenn seine Elemente auf der Seite vorhanden sind. */
 (function () {
@@ -181,6 +182,7 @@
         var ersetzt = korb.filter(function (a) { return enthaelt(id, a.id); });
         korb = korb.filter(function (a) { return !enthaelt(id, a.id); });
         korb.push({ id: id, menge: p.min });
+        zaehle("add_to_cart", id); // nur wenn wirklich aufgenommen (nicht bei „✓ Enthalten“)
         knopfText = "✓ Hinzugefügt";
         meldung = p.kurz + " hinzugefügt" + (p.monate ? " (" + p.min + " Monate)" : "") + (ersetzt.length ? ", es ersetzt " + kurzNamen(ersetzt) : "") + ". Demo, keine Bestellung.";
       }
@@ -485,6 +487,7 @@
         if (!a || a.id !== id) { zeigeKorb(); return; } // Warenkorb hat sich inzwischen geändert (z. B. zweiter Tab)
         korb = korb.filter(function (x) { return !enthaelt(id, x.id); });
         korb.push({ id: id, menge: p.min });
+        zaehle("add_to_cart", id); // das Bundle kommt dazu; die ersetzten Artikel zählen nicht als entfernt
         speichereKorb(korb);
         zeigeZahl(korb);
         zeigeKorb();
@@ -498,6 +501,7 @@
 
       if (aktion === "entfernen") {
         korb = korb.filter(function (a) { return a.id !== id; });
+        zaehle("remove_from_cart", id);
         speichereKorb(korb);
         zeigeZahl(korb);
         zeigeKorb();
@@ -583,6 +587,7 @@
       db.rpc("bestellung_anlegen", { artikel: korb, kontakt: kontakt }).then(function (antwort) {
         if (antwort.error || !Number.isInteger(antwort.data)) { fertig(fehlerText(antwort.error)); return; }
         sendet = false;
+        zaehle("purchase"); // ohne Bestellnummer und Betrag
         zeigeBestaetigung(antwort.data);
       }, function () { fertig("Keine Verbindung zur Datenbank. Bitte versuchen Sie es später noch einmal."); });
     });
@@ -599,16 +604,17 @@
      antwortet sie nicht (Fehler, kein Zugang eingetragen oder länger als 8 Sekunden), bleibt die Sperre und
      eine Einblendung erklärt es. Die Preise aus dem HTML bleiben dann zur Orientierung stehen. */
   var zugang = window.KLARWERK_SUPABASE;
+  // Ein Zugang für alle Teile der Seite; konto.js und admin.js übernehmen ihn (window.KLARWERK_DB)
+  var db = (zugang && window.supabase && zugang.url && zugang.key) ? window.supabase.createClient(zugang.url, zugang.key) : null;
+  if (db) window.KLARWERK_DB = db;
   var nichtErreichbar = function () {
     sperreKauf(true);
     melde("Die aktuellen Preise konnten nicht geladen werden. Buchen ist gerade nicht möglich, bitte laden Sie die Seite später neu.");
   };
   var brauchtPreise = !!(zugang && (bereich || document.querySelector("button[data-id]"))); // nicht auf konto.html und admin.html
   if (brauchtPreise) sperreKauf(true);
-  if (brauchtPreise && !(window.supabase && zugang.url && zugang.key)) nichtErreichbar();
-  if (brauchtPreise && window.supabase && zugang.url && zugang.key) {
-    var db = window.supabase.createClient(zugang.url, zugang.key);
-
+  if (brauchtPreise && !db) nichtErreichbar();
+  if (brauchtPreise && db) {
     // Ganze Euro ohne Nachkommastellen, wie in den Texten „Sie sparen 500 €“ und „statt 11.100 €“
     var euroGanz = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
     var formatiereKurz = function (cent) { return cent % 100 === 0 ? euroGanz.format(cent / 100) : formatiere(cent); };
@@ -695,4 +701,141 @@
         }
       }, function () { window.clearTimeout(frist); nichtErreichbar(); });
   }
+
+  /* 5 · Statistik (alle Seiten, nur nach Einwilligung)
+     Banner „Statistik erlauben?“ mit „Ablehnen“ und „Annehmen“, beide gleich groß und mit Rahmen (keine Lenkung).
+     Die Wahl steht im localStorage („klarwerk-einwilligung“: ja oder nein). Vor dem Ja wird nichts gesendet.
+     Nach dem Ja: je Besuch eine Zufallskennung im sessionStorage („klarwerk-besuch“, weg beim Schließen des Tabs),
+     und die Ereignisse gehen über die Datenbankfunktion ereignis_erfassen an Supabase: nur Ereignisname, Pfad
+     der Seite (ohne ?… und #…), Produktkennung und Besuchskennung. Keine Namen, E-Mail, Konto-ID oder Eingaben.
+     „Datenschutz-Einstellungen“ im Fuß öffnet das Banner erneut; nach „Ablehnen“ wird die Kennung gelöscht.
+     Admins zählt die Datenbank selbst nicht mit. Gesperrter Speicher: Die Wahl gilt nur für die aktuelle Seite. */
+  var EINWILLIGUNG = "klarwerk-einwilligung";
+  var BESUCH = "klarwerk-besuch";
+  var wahl = null;
+  try { wahl = window.localStorage.getItem(EINWILLIGUNG); } catch (e) { /* Speicher gesperrt */ }
+  if (wahl !== "ja" && wahl !== "nein") wahl = null;
+  var besuchImSpeicher = null; // Rückfall, wenn sessionStorage gesperrt ist
+
+  var neueKennung = function () {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    var b = new Uint8Array(16);
+    window.crypto.getRandomValues(b);
+    b[6] = (b[6] & 15) | 64; // Version 4
+    b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  };
+  var besuchKennung = function () {
+    var k = null;
+    try { k = window.sessionStorage.getItem(BESUCH); } catch (e) { k = besuchImSpeicher; }
+    if (!k || !/^[0-9a-f-]{36}$/.test(k)) {
+      k = neueKennung();
+      try { window.sessionStorage.setItem(BESUCH, k); } catch (e) { besuchImSpeicher = k; }
+    }
+    return k;
+  };
+
+  // Ein Ereignis senden; ohne Einwilligung oder ohne Datenbank passiert nichts. Fehler bleiben still.
+  function zaehle(name, produktId) {
+    if (wahl !== "ja" || !db) return;
+    db.rpc("ereignis_erfassen", {
+      name: name,
+      pfad: window.location.pathname,
+      produkt_id: produktId || null,
+      besuch_id: besuchKennung()
+    }).then(function () {}, function () {});
+  }
+
+  // Ereignisse beim Aufruf der Seite
+  var produktSeite = document.body.classList.contains("seite-produkt") ? document.querySelector(".kaufbox button[data-id]") : null;
+  var zaehleAufruf = function () {
+    zaehle("page_view");
+    if (produktSeite) zaehle("view_item", produktSeite.getAttribute("data-id"));
+    if (bereich) zaehle("view_cart");
+  };
+
+  var speichereWahl = function (neu) {
+    wahl = neu;
+    try { window.localStorage.setItem(EINWILLIGUNG, neu); } catch (e) { /* Speicher gesperrt: gilt nur für diese Seite */ }
+    if (neu === "nein") {
+      besuchImSpeicher = null;
+      try { window.sessionStorage.removeItem(BESUCH); } catch (e) { /* nichts zu löschen */ }
+    }
+  };
+
+  var datenschutzLink = document.querySelector('footer a[href$="datenschutz.html"]');
+  var banner = null;
+  var ausloeser = null; // Knopf im Fuß, der das Banner geöffnet hat (Fokus kehrt dorthin zurück)
+
+  var schliesseBanner = function () {
+    if (banner) { banner.remove(); banner = null; }
+    if (ausloeser) { ausloeser.focus(); ausloeser = null; }
+  };
+  var zeigeBanner = function (fokussieren) {
+    if (banner) { if (fokussieren) banner.querySelector("button").focus(); return; }
+    banner = document.createElement("section");
+    banner.className = "einwilligung";
+    banner.setAttribute("aria-labelledby", "einwilligung-titel");
+    var innen = document.createElement("div");
+    innen.className = "wrap";
+    var titel = document.createElement("h2");
+    titel.id = "einwilligung-titel";
+    titel.textContent = "Statistik erlauben?";
+    innen.appendChild(titel);
+    var text = document.createElement("p");
+    text.textContent = "Wir möchten zählen, welche Seiten und Pakete aufgerufen und in den Warenkorb gelegt werden. " +
+      "Ohne Namen, E-Mail- oder IP-Adresse; gelöscht wird nach 30 Tagen. Ablehnen hat keine Nachteile. ";
+    if (datenschutzLink) {
+      var mehr = document.createElement("a");
+      mehr.href = datenschutzLink.getAttribute("href") + "#statistik";
+      mehr.textContent = "Mehr in der Datenschutzerklärung";
+      text.appendChild(mehr);
+    }
+    innen.appendChild(text);
+    if (wahl) {
+      var stand = document.createElement("p");
+      stand.className = "einwilligung-stand";
+      stand.textContent = "Ihre aktuelle Wahl: " + (wahl === "ja" ? "angenommen" : "abgelehnt") + ".";
+      innen.appendChild(stand);
+    }
+    var knoepfe = document.createElement("div");
+    knoepfe.className = "einwilligung-knoepfe";
+    [["nein", "Ablehnen"], ["ja", "Annehmen"]].forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-zweit";
+      b.setAttribute("data-wahl", k[0]);
+      b.textContent = k[1];
+      knoepfe.appendChild(b);
+    });
+    innen.appendChild(knoepfe);
+    banner.appendChild(innen);
+    banner.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-wahl]");
+      if (!b) return;
+      var vorher = wahl;
+      speichereWahl(b.getAttribute("data-wahl"));
+      schliesseBanner();
+      if (wahl === "ja" && vorher !== "ja") zaehleAufruf(); // erst jetzt zählt der aktuelle Aufruf
+      melde(wahl === "ja" ? "Danke. Die Statistik ist eingeschaltet." : "Die Statistik bleibt ausgeschaltet.");
+    });
+    document.body.appendChild(banner);
+    if (fokussieren) banner.querySelector("button").focus();
+  };
+
+  // „Datenschutz-Einstellungen“ im Fuß, direkt nach dem Link zur Datenschutzerklärung
+  if (datenschutzLink && datenschutzLink.parentNode.tagName === "LI") {
+    var li = document.createElement("li");
+    var einstellungen = document.createElement("button");
+    einstellungen.type = "button";
+    einstellungen.className = "link-knopf";
+    einstellungen.textContent = "Datenschutz-Einstellungen";
+    einstellungen.addEventListener("click", function () { ausloeser = einstellungen; zeigeBanner(true); });
+    li.appendChild(einstellungen);
+    datenschutzLink.parentNode.after(li);
+  }
+
+  if (wahl === "ja") zaehleAufruf();
+  else if (wahl === null) zeigeBanner(false);
 })();
