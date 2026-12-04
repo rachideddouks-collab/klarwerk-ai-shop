@@ -145,7 +145,7 @@
 
   // Anfragen sind nur simuliert (Erstgespräch, Frage zum Paket): kurze Einblendung, nichts wird versendet
   document.addEventListener("click", function (e) {
-    if (e.target.closest("button[data-demo]")) melde("Demo: Ihre Anfrage wurde nicht versendet.");
+    if (e.target.closest("button[data-demo]")) melde("Demo: Anfragen werden nicht versendet. Bestellen können Sie über den Warenkorb.");
   });
 
   /* Kaufsperre: Solange die Preise nicht aus der Datenbank kommen, sind „In den Warenkorb“ und
@@ -184,7 +184,7 @@
         korb.push({ id: id, menge: p.min });
         zaehle("add_to_cart", id); // nur wenn wirklich aufgenommen (nicht bei „✓ Enthalten“)
         knopfText = "✓ Hinzugefügt";
-        meldung = p.kurz + " hinzugefügt" + (p.monate ? " (" + p.min + " Monate)" : "") + (ersetzt.length ? ", es ersetzt " + kurzNamen(ersetzt) : "") + ". Demo, keine Bestellung.";
+        meldung = p.kurz + " hinzugefügt" + (p.monate ? " (" + p.min + " Monate)" : "") + (ersetzt.length ? ", es ersetzt " + kurzNamen(ersetzt) : "") + ".";
       }
       speichereKorb(korb);
       zeigeZahl(korb);
