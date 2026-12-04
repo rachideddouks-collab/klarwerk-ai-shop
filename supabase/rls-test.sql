@@ -3,7 +3,9 @@
 -- Prüft als Besucher, Kunde und Admin, was erlaubt ist und was nicht,
 -- dazu den Registrierungs-Trigger mit Namen und mit zu langem Namen
 -- und das Bestellen über bestellung_anlegen (Gast und Kunde: Preise,
--- Prüfungen, Bestellgrenzen; Nr. 50 bis 73).
+-- Prüfungen, Bestellgrenzen; Nr. 50 bis 73) und die Statistik über
+-- ereignis_erfassen (Prüfungen, Rechte, Admin, Grenzen; Nr. 80 bis 98)
+-- und die Auswertung statistik(tage) (Nr. 78, 79, 43 bis 46).
 -- Voraussetzung: schema.sql und seed.sql sind gelaufen, das Testkonto
 -- test@klarwerk.example existiert.
 -- Alle Testdaten und Änderungen werden am Ende zurückgenommen. Übrig
@@ -56,6 +58,31 @@ returns text
 language sql
 as $f$
   select format('select (public.bestellung_anlegen(%L::jsonb, %L::jsonb) is not null)::int', p_artikel, p_kontakt);
+$f$;
+
+-- Baut den Aufruf von ereignis_erfassen für pg_temp.als: 1 = Aufruf lief
+-- (ob gespeichert wurde, zählt der Test danach in der Tabelle)
+create or replace function pg_temp.erfasse(p_name text, p_pfad text, p_produkt text, p_besuch uuid)
+returns text
+language sql
+as $f$
+  select format('select count(*) from (select public.ereignis_erfassen(%L, %L, %L, %L::uuid)) x',
+                p_name, p_pfad, p_produkt, p_besuch);
+$f$;
+
+-- Ruft ereignis_erfassen in einer Rolle auf und meldet „Aufruf / gespeichert“:
+-- 1 / 1 = angenommen, 1 / 0 = still verworfen
+create or replace function pg_temp.ereignis(p_rolle text, p_uid uuid, p_name text, p_pfad text, p_produkt text)
+returns text
+language plpgsql
+as $f$
+declare
+  b uuid := gen_random_uuid();
+  t text;
+begin
+  t := pg_temp.als(p_rolle, p_uid, pg_temp.erfasse(p_name, p_pfad, p_produkt, b));
+  return t || ' / ' || (select count(*) from public.ereignis where besuch_id = b);
+end;
 $f$;
 
 do $$
@@ -166,7 +193,7 @@ begin
     r := r || row(22, 'Kunde', 'Fremde Bestellpositionen lesen', '0',
       pg_temp.als('authenticated', kunde, format('select count(*) from public.bestellposition where bestellung_id = %s', b_fremd)))::rls_ergebnis;
     r := r || row(23, 'Kunde', 'Bestellung anlegen', 'verweigert',
-      pg_temp.als('authenticated', kunde, format('with x as (insert into public.bestellung (profile_id, kontakt_vorname, kontakt_nachname, kontakt_email, rechnung_firmenname, rechnung_strasse, rechnung_plz, rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent) values (%L, %L, %L, %L, %L, %L, 0, 19, 0, 0) returning 1) select count(*) from x', kunde, 'A', 'B', '01234', 'C', 'DE')))::rls_ergebnis;
+      pg_temp.als('authenticated', kunde, format('with x as (insert into public.bestellung (profile_id, kontakt_vorname, kontakt_nachname, kontakt_email, rechnung_firmenname, rechnung_strasse, rechnung_plz, rechnung_ort, rechnung_land, zwischensumme_cent, mwst_satz, mwst_cent, gesamt_cent) values (%L, %L, %L, %L, %L, %L, %L, %L, %L, 0, 19, 0, 0) returning 1) select count(*) from x', kunde, 'A', 'B', 'a@klarwerk.example', 'C', 'D', '01234', 'E', 'DE')))::rls_ergebnis;
     r := r || row(24, 'Kunde', 'Eigene Bestellung ändern', 'verweigert',
       pg_temp.als('authenticated', kunde, format('with x as (update public.bestellung set status = %L where bestellung_id = %s returning 1) select count(*) from x', 'storniert', b_kunde)))::rls_ergebnis;
     r := r || row(25, 'Kunde', 'Preis ändern', '0',
@@ -255,6 +282,57 @@ begin
     r := r || row(73, 'Kunde', '101. Bestellung in der Stunde (alle zusammen)', 'Fehler: Bestellgrenze erreicht',
       pg_temp.als('authenticated', kunde, pg_temp.bestell('[{"id": "governance", "menge": 1}]', k)))::rls_ergebnis;
 
+    -- Auswertung statistik(tage): nur für Admins
+    r := r || row(78, 'Besucher', 'Statistik abrufen', 'verweigert',
+      pg_temp.als('anon', null, 'select (public.statistik(7) is not null)::int'))::rls_ergebnis;
+    r := r || row(79, 'Kunde', 'Statistik abrufen', 'Fehler: Kein Zugriff',
+      pg_temp.als('authenticated', kunde, 'select (public.statistik(7) is not null)::int'))::rls_ergebnis;
+
+    -- Statistik über ereignis_erfassen (Besucher = anon)
+    r := r || row(80, 'Besucher', 'Seitenaufruf erfassen', '1 / 1',
+      pg_temp.ereignis('anon', null, 'page_view', '/klarwerk-ai-shop/index.html', null))::rls_ergebnis;
+    r := r || row(81, 'Besucher', 'Produktseite mit Produkt erfassen', '1 / 1',
+      pg_temp.ereignis('anon', null, 'view_item', '/klarwerk-ai-shop/produkte/strategie.html', 'strategie'))::rls_ergebnis;
+    r := r || row(82, 'Besucher', 'Unbekanntes Ereignis (login)', '1 / 0',
+      pg_temp.ereignis('anon', null, 'login', '/klarwerk-ai-shop/konto.html', null))::rls_ergebnis;
+    r := r || row(83, 'Besucher', 'Pfad mit ?email=… (Eingabe einschmuggeln)', '1 / 0',
+      pg_temp.ereignis('anon', null, 'page_view', '/klarwerk-ai-shop/index.html?email=a@klarwerk.example', null))::rls_ergebnis;
+    r := r || row(84, 'Besucher', 'Ganze Adresse statt Pfad', '1 / 0',
+      pg_temp.ereignis('anon', null, 'page_view', 'https://klarwerk.example/index.html', null))::rls_ergebnis;
+    r := r || row(85, 'Besucher', 'Pfad mit 300 Zeichen', '1 / 0',
+      pg_temp.ereignis('anon', null, 'page_view', '/' || repeat('x', 299), null))::rls_ergebnis;
+    r := r || row(86, 'Besucher', 'Produktseite ohne Produkt', '1 / 0',
+      pg_temp.ereignis('anon', null, 'view_item', '/klarwerk-ai-shop/produkte/strategie.html', null))::rls_ergebnis;
+    r := r || row(87, 'Besucher', 'Seitenaufruf mit Produkt (Text einschmuggeln)', '1 / 0',
+      pg_temp.ereignis('anon', null, 'page_view', '/klarwerk-ai-shop/index.html', 'strategie'))::rls_ergebnis;
+    r := r || row(88, 'Besucher', 'Erfundenes Produkt in den Warenkorb', '1 / 0',
+      pg_temp.ereignis('anon', null, 'add_to_cart', '/klarwerk-ai-shop/index.html', 'gratis'))::rls_ergebnis;
+    r := r || row(89, 'Besucher', 'Ohne Besuchskennung', '1 / 0',
+      pg_temp.als('anon', null, pg_temp.erfasse('page_view', '/klarwerk-ai-shop/index.html', null, null)) || ' / ' ||
+      (select count(*) from public.ereignis where besuch_id is null))::rls_ergebnis;
+    r := r || row(90, 'Besucher', 'Ereignisse lesen', 'verweigert',
+      pg_temp.als('anon', null, 'select count(*) from public.ereignis'))::rls_ergebnis;
+    r := r || row(91, 'Besucher', 'Direkt in ereignis schreiben', 'verweigert',
+      pg_temp.als('anon', null, format('with x as (insert into public.ereignis (name, pfad, besuch_id) values (%L, %L, %L) returning 1) select count(*) from x', 'purchase', '/', gen_random_uuid())))::rls_ergebnis;
+    r := r || row(92, 'Besucher', 'Ereignisse löschen', 'verweigert',
+      pg_temp.als('anon', null, 'with x as (delete from public.ereignis returning 1) select count(*) from x'))::rls_ergebnis;
+
+    -- Kunde (angemeldet, rolle = kunde): wird gezählt, sieht aber nichts
+    r := r || row(93, 'Kunde', 'Bestellung erfassen', '1 / 1',
+      pg_temp.ereignis('authenticated', kunde, 'purchase', '/klarwerk-ai-shop/warenkorb.html', null))::rls_ergebnis;
+    r := r || row(94, 'Kunde', 'Ereignisse lesen', '0',
+      pg_temp.als('authenticated', kunde, 'select count(*) from public.ereignis'))::rls_ergebnis;
+    r := r || row(95, 'Kunde', 'Ereignisse löschen', '0',
+      pg_temp.als('authenticated', kunde, 'with x as (delete from public.ereignis returning 1) select count(*) from x'))::rls_ergebnis;
+
+    -- Grenze je Besuch: 199 Ereignisse vorhanden, das 200. kommt an, das 201. nicht
+    insert into public.ereignis (name, pfad, besuch_id)
+    select 'page_view', '/klarwerk-ai-shop/index.html', fremd from generate_series(1, 199);
+    perform pg_temp.als('anon', null, pg_temp.erfasse('page_view', '/klarwerk-ai-shop/index.html', null, fremd));
+    perform pg_temp.als('anon', null, pg_temp.erfasse('page_view', '/klarwerk-ai-shop/index.html', null, fremd));
+    r := r || row(96, 'Besucher', '201 Ereignisse in einem Besuch (Grenze 200)', '200',
+      (select count(*)::text from public.ereignis where besuch_id = fremd))::rls_ergebnis;
+
     -- Admin (dasselbe Testkonto mit rolle = admin)
     select count(*) into n_best from public.bestellung;
     update public.profiles set rolle = 'admin' where id = kunde;
@@ -272,6 +350,40 @@ begin
       pg_temp.als('authenticated', kunde, format('with x as (update public.profiles set vorname = %L where id = %L returning 1) select count(*) from x', 'X', fremd)))::rls_ergebnis;
     r := r || row(36, 'Admin', 'Bundle mit Bundle füllen', 'Fehler: bundle_inhalt: startpaket ist kein Paket',
       pg_temp.als('authenticated', kunde, 'with x as (insert into public.bundle_inhalt values (''komplettpaket'', ''startpaket'') returning 1) select count(*) from x'))::rls_ergebnis;
+    r := r || row(37, 'Admin', 'Eigener Seitenaufruf wird nicht gezählt', '1 / 0',
+      pg_temp.ereignis('authenticated', kunde, 'page_view', '/klarwerk-ai-shop/admin.html', null))::rls_ergebnis;
+    r := r || row(38, 'Admin', 'Alle Ereignisse lesen', (select count(*)::text from public.ereignis),
+      pg_temp.als('authenticated', kunde, 'select count(*) from public.ereignis'))::rls_ergebnis;
+    r := r || row(39, 'Admin', 'Ereignisse eines Besuchs löschen', '200',
+      pg_temp.als('authenticated', kunde, format('with x as (delete from public.ereignis where besuch_id = %L returning 1) select count(*) from x', fremd)))::rls_ergebnis;
+
+    -- Auswertung als Admin: Zahlen müssen mit einer direkten Zählung übereinstimmen
+    -- (zwei Testbesuche: einer bricht im Warenkorb ab, einer bestellt)
+    insert into public.ereignis (name, pfad, besuch_id) values
+      ('view_cart', '/klarwerk-ai-shop/warenkorb.html', mit_name),
+      ('view_cart', '/klarwerk-ai-shop/warenkorb.html', lang_name),
+      ('purchase',  '/klarwerk-ai-shop/warenkorb.html', lang_name);
+    r := r || row(43, 'Admin', 'Statistik: Besuche in 7 Tagen',
+      (select count(distinct besuch_id)::text from public.ereignis where erfasst_am >= now() - interval '7 days'),
+      pg_temp.als('authenticated', kunde, 'select (public.statistik(7) ->> ''besuche'')::int'))::rls_ergebnis;
+    r := r || row(44, 'Admin', 'Statistik: Abbruch im Warenkorb (angesehen, nicht bestellt)',
+      (select count(*)::text from (select besuch_id from public.ereignis where erfasst_am >= now() - interval '7 days'
+        group by besuch_id having bool_or(name = 'view_cart') and not bool_or(name = 'purchase')) x),
+      pg_temp.als('authenticated', kunde, 'select (public.statistik(7) ->> ''warenkorb_ohne_bestellung'')::int'))::rls_ergebnis;
+    r := r || row(45, 'Admin', 'Statistik: eine Zeile je Produkt',
+      (select count(*)::text from public.produkt),
+      pg_temp.als('authenticated', kunde, 'select jsonb_array_length(public.statistik(30) -> ''produkte'')'))::rls_ergebnis;
+    r := r || row(46, 'Admin', 'Statistik: Zeitraum 31 Tage', 'Fehler: Zeitraum ungültig',
+      pg_temp.als('authenticated', kunde, 'select (public.statistik(31) is not null)::int'))::rls_ergebnis;
+
+    -- Gesamtgrenze: bis 10.000 Ereignisse in der letzten Stunde auffüllen
+    update public.profiles set rolle = 'kunde' where id = kunde;
+    select 10000 - count(*) into n_fehlt from public.ereignis
+    where erfasst_am > now() - interval '1 hour';
+    insert into public.ereignis (name, pfad, besuch_id)
+    select 'page_view', '/klarwerk-ai-shop/index.html', gen_random_uuid() from generate_series(1, greatest(n_fehlt, 0));
+    r := r || row(98, 'Besucher', '10.001. Ereignis in der Stunde (alle zusammen)', '1 / 0',
+      pg_temp.ereignis('anon', null, 'page_view', '/klarwerk-ai-shop/index.html', null))::rls_ergebnis;
 
     -- Registrierung (Trigger)
     insert into auth.users (id, email, aud, role, raw_user_meta_data)

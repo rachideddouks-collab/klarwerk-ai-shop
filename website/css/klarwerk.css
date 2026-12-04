@@ -1000,3 +1000,76 @@
     .honig { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
     .korb-abschluss .form-meldung { font-size: 16px; }
     .korb-rechnung .feld-hilfe { margin: 0 0 16px; }
+
+    /* ===== 23 · Statistik: Banner zur Einwilligung und „Datenschutz-Einstellungen“ im Fuß (alle Seiten) (04.12.2026) ===== */
+    /* Banner klebt unten am Bildschirm (sticky), steht aber am Seitenende hinter dem Fuß und verdeckt ihn deshalb nie.
+       Beide Knöpfe gleich groß und mit Rahmen: Ablehnen ist so leicht wie Annehmen (keine Lenkung). */
+    .einwilligung {
+      position: sticky; bottom: 0; z-index: 40; padding: 20px 0;
+      background: var(--weiss); border-top: 4px solid var(--marke);
+      box-shadow: 0 -8px 24px rgba(18, 40, 76, .15);
+    }
+    .einwilligung h2 { font-size: 20px; margin-bottom: 6px; }
+    .einwilligung p { margin-bottom: 12px; max-width: 80ch; }
+    .einwilligung .einwilligung-stand { font-weight: 600; }
+    .einwilligung-knoepfe { display: flex; flex-wrap: wrap; gap: 12px; }
+    .einwilligung .btn-zweit { margin: 0; min-width: 160px; }
+    @media (max-width: 560px) {
+      .einwilligung { padding: 16px 0; }
+      .einwilligung .wrap { padding-left: 16px; padding-right: 16px; }
+      .einwilligung-knoepfe .btn-zweit { flex: 1 1 0; min-width: 0; }
+    }
+    /* Knopf im Fuß, sieht aus wie die Links daneben */
+    .link-knopf {
+      display: inline-flex; align-items: center; min-height: 32px; padding: 6px 2px;
+      background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+      color: var(--weiss); font: inherit; cursor: pointer;
+    }
+    .link-knopf:hover { border-bottom-color: var(--weiss); }
+    .link-knopf:focus-visible { outline-color: var(--weiss); }
+    /* Datenschutzseite: Abstand vor weiteren Zwischenüberschriften */
+    .seite-recht p + .recht-titel { margin-top: 32px; }
+
+    /* ===== 24 · Verwaltung: Tabs und Statistik (body.seite-admin) (04.12.2026) ===== */
+    /* Tabs: aktiver Tab nachtblau mit Balken unten, die anderen wie Links in Petrolgrün */
+    .admin-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--linie); margin-bottom: 32px; }
+    .admin-tabs [role="tab"] {
+      font: inherit; font-weight: 600; color: var(--aktion); background: none; cursor: pointer;
+      border: 0; border-bottom: 4px solid transparent; margin-bottom: -2px; padding: 10px 18px; min-height: 48px;
+    }
+    .admin-tabs [role="tab"]:hover { color: var(--marke); border-bottom-color: var(--linie); }
+    .admin-tabs [role="tab"][aria-selected="true"] { color: var(--marke); border-bottom-color: var(--marke); }
+    .admin-tabs ~ .admin-teil { margin-top: 0; }
+    /* Kopfzeile mit Zeitraum: gewählter Zeitraum gefüllt, der andere mit Rahmen */
+    .statistik-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 8px; }
+    .statistik-kopf p { margin: 0; color: var(--text-leise); }
+    .zeitraum { display: flex; gap: 8px; }
+    .zeitraum .btn-zweit { margin: 0; padding: 8px 18px; }
+    .zeitraum .btn-zweit[aria-pressed="true"] { background: var(--aktion); color: var(--weiss); }
+    /* Kennzahlen als Karten mit Balken oben */
+    .kennzahlen { list-style: none; margin: 16px 0 40px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .kennzahl {
+      display: flex; flex-direction: column; gap: 2px; background: var(--weiss);
+      border: 1px solid var(--linie); border-top: 4px solid var(--marke); border-radius: var(--radius); padding: 14px 16px;
+    }
+    .kennzahl-name { font-size: 14px; font-weight: 600; color: var(--text-leise); }
+    .kennzahl-wert { font-size: 28px; font-weight: 700; color: var(--marke); line-height: 1.15; }
+    .kennzahl-basis { font-size: 14px; color: var(--text-leise); }
+    /* Trichter: Balken aus CSS, Breite = Anteil an allen Besuchen (setzt admin.js) */
+    .trichter { list-style: none; margin: 12px 0 40px; padding: 0; display: grid; gap: 10px; }
+    .trichter-stufe { display: grid; grid-template-columns: 190px minmax(0, 1fr) 120px; gap: 12px; align-items: center; }
+    .trichter-spur { display: block; height: 20px; background: #E4ECF7; border-radius: var(--radius); overflow: hidden; }
+    .trichter-balken { display: block; height: 100%; background: var(--marke); }
+    .trichter-zahl { font-variant-numeric: tabular-nums; }
+    .statistik-tabelle td, .statistik-tabelle thead th + th { text-align: right; font-variant-numeric: tabular-nums; }
+    @media (max-width: 860px) {
+      .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      .statistik-tabelle td { text-align: left; }
+    }
+    @media (max-width: 560px) {
+      .trichter-stufe { grid-template-columns: minmax(0, 1fr) auto; }
+      .trichter-spur { grid-column: 1 / -1; grid-row: 2; }
+      .admin-tabs [role="tab"] { padding: 10px 12px; }
+    }

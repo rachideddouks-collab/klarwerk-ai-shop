@@ -7,12 +7,12 @@
   <title>Verwaltung – Klarwerk AI (Demo-Shop)</title>
   <meta name="description" content="Verwaltung des Demo-Shops, nur für Admins.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-02-7">
+  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-04-3">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <script src="js/vendor/supabase-2.120.0.js" defer></script>
-  <script src="js/supabase-config.js?v=2026-12-02-7" defer></script>
-  <script src="js/app.js?v=2026-12-02-7" defer></script>
-  <script src="js/admin.js?v=2026-12-02-7" defer></script>
+  <script src="js/supabase-config.js?v=2026-12-04-3" defer></script>
+  <script src="js/app.js?v=2026-12-04-3" defer></script>
+  <script src="js/admin.js?v=2026-12-04-3" defer></script>
 </head>
 <body class="seite-admin">
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -49,7 +49,7 @@
       <div class="wrap">
         <p class="brot"><a href="index.html">Start</a> · <a href="admin.html" aria-current="page">Verwaltung</a></p>
         <h1 id="seitentitel">Verwaltung</h1>
-        <p class="lead">Nur für Admins. Änderungen wirken sofort im Shop.</p>
+        <p class="lead">Nur für Admins. Änderungen wirken sofort im Shop; die Statistik zeigt, wie der Shop genutzt wird.</p>
       </div>
     </section>
     <section class="admin-bereich">
@@ -64,7 +64,14 @@
         </div>
 
         <div id="verwaltung" hidden>
-          <section class="admin-teil" aria-labelledby="produkte-titel">
+          <!-- Tabs: js/admin.js schaltet die Bereiche um (Pfeiltasten wechseln den Tab) -->
+          <div class="admin-tabs" role="tablist" aria-label="Bereiche der Verwaltung">
+            <button type="button" role="tab" id="tab-produkte" aria-controls="teil-produkte" aria-selected="true">Produkte</button>
+            <button type="button" role="tab" id="tab-konten" aria-controls="teil-konten" aria-selected="false" tabindex="-1">Kundenkonten</button>
+            <button type="button" role="tab" id="tab-statistik" aria-controls="teil-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+          </div>
+
+          <section class="admin-teil" id="teil-produkte" role="tabpanel" aria-labelledby="produkte-titel">
             <h2 id="produkte-titel">Produkte</h2>
             <p>Preis netto in Euro. Ohne Haken bei „Im Shop“ verschwindet das Produkt aus dem Shop. Gespeichert wird je Zeile.</p>
             <p class="form-meldung" id="produkte-meldung" role="status"></p>
@@ -75,13 +82,34 @@
             </table>
           </section>
 
-          <section class="admin-teil" aria-labelledby="konten-titel">
+          <section class="admin-teil" id="teil-konten" role="tabpanel" aria-labelledby="konten-titel" hidden>
             <h2 id="konten-titel">Kundenkonten</h2>
             <p class="form-meldung" id="konten-meldung" role="status"></p>
             <table class="tabelle karten-tabelle admin-tabelle">
               <caption>Alle registrierten Konten (nur lesen)</caption>
               <thead><tr><th scope="col">Name</th><th scope="col">Ort</th><th scope="col">Rolle</th></tr></thead>
               <tbody id="konten-liste"></tbody>
+            </table>
+          </section>
+
+          <section class="admin-teil" id="teil-statistik" role="tabpanel" aria-labelledby="statistik-titel" hidden>
+            <h2 id="statistik-titel">Statistik</h2>
+            <div class="statistik-kopf">
+              <p>Gezählt werden nur Besuche mit Einwilligung, ohne Admins. Ereignisse werden nach 30 Tagen gelöscht.</p>
+              <div class="zeitraum" role="group" aria-label="Zeitraum">
+                <button type="button" class="btn btn-zweit" data-tage="7" aria-pressed="true">7 Tage</button>
+                <button type="button" class="btn btn-zweit" data-tage="30" aria-pressed="false">30 Tage</button>
+              </div>
+            </div>
+            <p class="form-meldung" id="statistik-meldung" role="status"></p>
+            <ul class="kennzahlen" id="kennzahlen"></ul>
+            <h3>Vom Besuch zur Bestellung</h3>
+            <ol class="trichter" id="trichter"></ol>
+            <h3>Je Produkt</h3>
+            <table class="tabelle karten-tabelle admin-tabelle statistik-tabelle">
+              <caption>Ereignisse je Produkt im gewählten Zeitraum, sortiert nach Aufrufen</caption>
+              <thead><tr><th scope="col">Produkt</th><th scope="col">Aufrufe</th><th scope="col">In den Warenkorb</th><th scope="col">Entfernt</th></tr></thead>
+              <tbody id="statistik-produkte"></tbody>
             </table>
           </section>
         </div>

@@ -1,12 +1,12 @@
 -- =====================================================================
 -- Klarwerk AI – Datenbankschema für Supabase
--- Quelle: docs/datenmodell.md (Stand 02.12.2026). Alles ist erfunden.
+-- Quelle: docs/datenmodell.md (Stand 04.12.2026). Alles ist erfunden.
 -- Ausführen im Supabase SQL Editor. Das Skript darf mehrfach laufen:
 -- Tabellen nur wenn nicht vorhanden, Prüfregeln, Funktionen, Trigger,
 -- Policies und Rechte werden jedes Mal neu gesetzt. Daten in den
 -- Tabellen werden nicht gelöscht oder verändert (Ausnahme: fehlende
 -- Kontaktangaben alter Bestellungen werden aus dem Profil ergänzt).
--- Abschnitt 10 (Löschfrist mit pg_cron) läuft nach dem commit für sich.
+-- Abschnitt 10 (Löschfristen mit pg_cron) läuft nach dem commit für sich.
 -- =====================================================================
 
 begin;
@@ -84,6 +84,17 @@ create table if not exists public.bestellposition (
   primary key (bestellung_id, position_nr)
 );
 
+-- Statistik: ein Ereignis je Zeile, ohne Personenbezug (keine Namen,
+-- E-Mail, IP-Adresse, Konto-ID, Eingaben oder Bestellnummer)
+create table if not exists public.ereignis (
+  ereignis_id  bigint      generated always as identity primary key,
+  name         text        not null,
+  pfad         text        not null,
+  produkt_id   text        references public.produkt (produkt_id) on delete set null,
+  besuch_id    uuid        not null,
+  erfasst_am   timestamptz not null default now()
+);
+
 -- Bestehende Tabelle bestellung an die Gast-Bestellung anpassen
 -- (bei neuen Datenbanken legt create table oben schon alles richtig an)
 alter table public.bestellung alter column profile_id drop not null;
@@ -111,6 +122,10 @@ create index if not exists bestellposition_produkt_idx  on public.bestellpositio
 create index if not exists bestellung_email_zeit_idx    on public.bestellung (kontakt_email, bestellt_am);
 create index if not exists bestellung_gast_zeit_idx     on public.bestellung (bestellt_am) where profile_id is null;
 create index if not exists bestellung_zeit_idx          on public.bestellung (bestellt_am);
+-- für Statistik, Grenzen und Löschfrist der Ereignisse
+create index if not exists ereignis_produkt_idx         on public.ereignis (produkt_id);
+create index if not exists ereignis_zeit_idx            on public.ereignis (erfasst_am);
+create index if not exists ereignis_besuch_zeit_idx     on public.ereignis (besuch_id, erfasst_am);
 
 -- ---------------------------------------------------------------------
 -- 2. Prüfregeln (werden bei jedem Lauf neu angelegt, damit Änderungen
@@ -184,6 +199,17 @@ alter table public.bestellposition add  constraint bestellposition_werte check (
   and menge >= 1
   and einzelpreis_cent >= 0
   and (laufzeit_wochen is null or laufzeit_wochen > 0)
+);
+
+-- ereignis: nur die sechs Ereignisse; Pfad nur aus URL-Zeichen (kein ?, #,
+-- @ oder Leerzeichen), beginnt mit /, höchstens 200 Zeichen; Produkt nur
+-- bei Produkt-Ereignissen (dort kann es leer werden, wenn das Produkt
+-- gelöscht wird)
+alter table public.ereignis drop constraint if exists ereignis_werte;
+alter table public.ereignis add  constraint ereignis_werte check (
+  name in ('page_view', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'purchase')
+  and pfad ~ '^/[A-Za-z0-9._~/%-]{0,199}$'
+  and (produkt_id is null or name in ('view_item', 'add_to_cart', 'remove_from_cart'))
 );
 
 -- ---------------------------------------------------------------------
@@ -311,6 +337,7 @@ alter table public.produkt          enable row level security;
 alter table public.bundle_inhalt    enable row level security;
 alter table public.bestellung       enable row level security;
 alter table public.bestellposition  enable row level security;
+alter table public.ereignis         enable row level security;
 
 -- ---------------------------------------------------------------------
 -- 7. Rechte (grant): erst alles entziehen, dann gezielt vergeben.
@@ -319,7 +346,7 @@ alter table public.bestellposition  enable row level security;
 -- ---------------------------------------------------------------------
 
 revoke all on public.firma, public.profiles, public.produkt, public.bundle_inhalt,
-              public.bestellung, public.bestellposition
+              public.bestellung, public.bestellposition, public.ereignis
   from anon, authenticated;
 
 -- Besucher und Angemeldete: Produkte und Bundle-Inhalte lesen
@@ -337,9 +364,13 @@ grant select on public.firma, public.bestellung, public.bestellposition to authe
 -- Niemand schreibt direkt in bestellung oder bestellposition: angelegt wird
 -- nur über die Funktion bestellung_anlegen (Abschnitt 9).
 
+-- ereignis: Admin liest und löscht (die Policies lassen nur den Admin
+-- durch). Eingetragen wird nur über ereignis_erfassen (Abschnitt 11).
+grant select, delete on public.ereignis to authenticated;
+
 -- ---------------------------------------------------------------------
 -- 8. Policies
---    Zuerst ALLE Policies der sechs Tabellen löschen, auch solche, die
+--    Zuerst ALLE Policies der sieben Tabellen löschen, auch solche, die
 --    jemand im Dashboard angelegt hat. Policies wirken zusammen (eine
 --    erlaubende genügt), deshalb gilt danach nur, was hier steht.
 --    (select …) um auth.uid() und ist_admin(): wird je Abfrage nur
@@ -354,7 +385,7 @@ begin
     select policyname, tablename
     from pg_policies
     where schemaname = 'public'
-      and tablename in ('firma', 'profiles', 'produkt', 'bundle_inhalt', 'bestellung', 'bestellposition')
+      and tablename in ('firma', 'profiles', 'produkt', 'bundle_inhalt', 'bestellung', 'bestellposition', 'ereignis')
   loop
     execute format('drop policy %I on public.%I', r.policyname, r.tablename);
   end loop;
@@ -444,6 +475,15 @@ create policy bestellposition_lesen on public.bestellposition
     )
     or (select public.ist_admin())
   );
+
+-- ereignis: nur der Admin liest und löscht
+
+create policy ereignis_lesen_admin on public.ereignis
+  for select to authenticated
+  using ((select public.ist_admin()));
+create policy ereignis_loeschen_admin on public.ereignis
+  for delete to authenticated
+  using ((select public.ist_admin()));
 
 -- ---------------------------------------------------------------------
 -- 9. Bestellen (auch als Gast): bestellung_anlegen(artikel, kontakt)
@@ -639,6 +679,160 @@ $$;
 revoke all on function public.bestellung_anlegen(jsonb, jsonb) from public, anon, authenticated;
 grant execute on function public.bestellung_anlegen(jsonb, jsonb) to anon, authenticated;
 
+-- ---------------------------------------------------------------------
+-- 11. Statistik: ereignis_erfassen(name, pfad, produkt_id, besuch_id)
+--     Einziger Weg, ein Ereignis einzutragen. Die Website ruft sie nur nach
+--     „Annehmen“ im Banner auf:
+--       db.rpc('ereignis_erfassen', { name: 'view_item',
+--         pfad: location.pathname, produkt_id: 'strategie', besuch_id })
+--     security definer: schreibt an RLS vorbei, deshalb prüft die Funktion
+--     selbst alles. Ungültiges wird still verworfen (keine Fehlermeldung,
+--     die einem Angreifer etwas verrät).
+--     Admins werden nicht gezählt. Grenzen: 200 Ereignisse je Besuch und
+--     Stunde, 10.000 je Stunde insgesamt. Ohne Sperre wie bei den
+--     Bestellungen: Gleichzeitige Aufrufe können die Grenze um wenige
+--     Ereignisse überschreiten; das ist hier unkritisch und hält jeden
+--     Seitenaufruf schnell.
+--     Rückgabe: nichts.
+-- ---------------------------------------------------------------------
+
+create or replace function public.ereignis_erfassen(name text, pfad text, produkt_id text, besuch_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  -- 1. Werte prüfen (dieselben Regeln wie die Prüfregel ereignis_werte)
+  if ereignis_erfassen.name is null
+     or ereignis_erfassen.name not in ('page_view', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'purchase') then
+    return;
+  end if;
+  if ereignis_erfassen.pfad is null or ereignis_erfassen.pfad !~ '^/[A-Za-z0-9._~/%-]{0,199}$' then
+    return;
+  end if;
+  if ereignis_erfassen.besuch_id is null then
+    return;
+  end if;
+
+  -- 2. Produkt: Pflicht bei Produkt-Ereignissen und muss existieren, sonst leer
+  if ereignis_erfassen.name in ('view_item', 'add_to_cart', 'remove_from_cart') then
+    if ereignis_erfassen.produkt_id is null or not exists (
+      select 1 from public.produkt p where p.produkt_id = ereignis_erfassen.produkt_id
+    ) then
+      return;
+    end if;
+  elsif ereignis_erfassen.produkt_id is not null then
+    return;
+  end if;
+
+  -- 3. Admins werden nicht gezählt
+  if (select public.ist_admin()) then
+    return;
+  end if;
+
+  -- 4. Grenzen gegen Fluten der Tabelle
+  if (select count(*) from public.ereignis e
+      where e.besuch_id = ereignis_erfassen.besuch_id
+        and e.erfasst_am > now() - interval '1 hour') >= 200 then
+    return;
+  end if;
+  if (select count(*) from public.ereignis e
+      where e.erfasst_am > now() - interval '1 hour') >= 10000 then
+    return;
+  end if;
+
+  -- 5. Eintragen; die Zeit setzt die Datenbank
+  insert into public.ereignis (name, pfad, produkt_id, besuch_id)
+  values (ereignis_erfassen.name, ereignis_erfassen.pfad, ereignis_erfassen.produkt_id, ereignis_erfassen.besuch_id);
+end;
+$$;
+
+revoke all on function public.ereignis_erfassen(text, text, text, uuid) from public, anon, authenticated;
+grant execute on function public.ereignis_erfassen(text, text, text, uuid) to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 12. Statistik auswerten: statistik(tage), nur für Admins
+--     Aufruf aus admin.js: db.rpc('statistik', { tage: 7 })
+--     security definer: liest ereignis selbst, prüft deshalb zuerst die
+--     Admin-Rolle. Gezählt wird je Besuch (besuch_id): Eine Stufe zählt die
+--     Besuche, in denen das Ereignis mindestens einmal vorkam. Je Produkt:
+--     Anzahl Ereignisse. Rückgabe als JSON (siehe docs/datenmodell.md).
+-- ---------------------------------------------------------------------
+
+create or replace function public.statistik(tage integer)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_ab     timestamptz;
+  v_wert   jsonb;
+begin
+  if not (select public.ist_admin()) then
+    raise exception 'Kein Zugriff';
+  end if;
+  if tage is null or tage not between 1 and 30 then
+    raise exception 'Zeitraum ungültig';
+  end if;
+  v_ab := now() - make_interval(days => tage);
+
+  with e as (
+    select x.name, x.produkt_id, x.besuch_id
+    from public.ereignis x
+    where x.erfasst_am >= v_ab
+  ),
+  b as (
+    select e.besuch_id,
+           bool_or(e.name = 'view_item')   as produkt,
+           bool_or(e.name = 'add_to_cart') as korb,
+           bool_or(e.name = 'view_cart')   as korb_ansicht,
+           bool_or(e.name = 'purchase')    as kauf
+    from e
+    group by e.besuch_id
+  ),
+  je_produkt as (
+    select e.produkt_id,
+           count(*) filter (where e.name = 'view_item')        as aufrufe,
+           count(*) filter (where e.name = 'add_to_cart')      as hinzugefuegt,
+           count(*) filter (where e.name = 'remove_from_cart') as entfernt
+    from e
+    where e.produkt_id is not null
+    group by e.produkt_id
+  )
+  select jsonb_build_object(
+    'tage',                      tage,
+    'besuche',                   (select count(*) from b),
+    'produkt',                   (select count(*) from b where b.produkt),
+    'warenkorb',                 (select count(*) from b where b.korb),
+    'warenkorb_angesehen',       (select count(*) from b where b.korb_ansicht),
+    'warenkorb_ohne_bestellung', (select count(*) from b where b.korb_ansicht and not b.kauf),
+    'bestellung',                (select count(*) from b where b.kauf),
+    'produkte', (
+      select coalesce(jsonb_agg(jsonb_build_object(
+               'produkt_id',   p.produkt_id,
+               'kurzname',     p.kurzname,
+               'art',          p.art,
+               'aufrufe',      coalesce(j.aufrufe, 0),
+               'hinzugefuegt', coalesce(j.hinzugefuegt, 0),
+               'entfernt',     coalesce(j.entfernt, 0))
+             order by coalesce(j.aufrufe, 0) desc, coalesce(j.hinzugefuegt, 0) desc, p.produkt_id), '[]'::jsonb)
+      from public.produkt p
+      left join je_produkt j on j.produkt_id = p.produkt_id
+    )
+  )
+  into v_wert;
+
+  return v_wert;
+end;
+$$;
+
+revoke all on function public.statistik(integer) from public, anon, authenticated;
+grant execute on function public.statistik(integer) to authenticated;
+
 commit;
 
 -- Data API (PostgREST) neu einlesen lassen, damit neue Funktionen und
@@ -646,7 +840,8 @@ commit;
 notify pgrst, 'reload schema';
 
 -- ---------------------------------------------------------------------
--- 10. Gast-Bestellungen nach 30 Tagen löschen (pg_cron, täglich 03:17 UTC)
+-- 10. Löschfristen (pg_cron): Gast-Bestellungen täglich 03:17 UTC,
+--     Ereignisse der Statistik täglich 03:27 UTC, jeweils nach 30 Tagen
 --     Läuft nach dem commit für sich: Klappt die Erweiterung nicht, bleibt
 --     der Rest gespeichert. Dann im Dashboard unter Integrations → Cron
 --     die Erweiterung einschalten und nur diesen Abschnitt erneut ausführen.
@@ -660,6 +855,12 @@ select cron.schedule(
   'klarwerk-gast-bestellungen-loeschen',
   '17 3 * * *',
   $job$delete from public.bestellung where profile_id is null and bestellt_am < now() - interval '30 days'$job$
+);
+
+select cron.schedule(
+  'klarwerk-ereignisse-loeschen',
+  '27 3 * * *',
+  $job$delete from public.ereignis where erfasst_am < now() - interval '30 days'$job$
 );
 
 -- ---------------------------------------------------------------------

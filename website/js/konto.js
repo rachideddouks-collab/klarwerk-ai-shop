@@ -16,7 +16,7 @@
     hinweis.textContent = "Die Anmeldung ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.";
     return;
   }
-  var db = window.supabase.createClient(zugang.url, zugang.key);
+  var db = window.KLARWERK_DB || window.supabase.createClient(zugang.url, zugang.key); // gemeinsamer Zugang aus app.js
   var LAENDER = { DE: "Deutschland", AT: "Österreich", CH: "Schweiz", LI: "Liechtenstein", LU: "Luxemburg" };
 
   // Fehlermeldungen von Supabase auf Deutsch (Codes laut Supabase-Dokumentation, sonst allgemeiner Text)

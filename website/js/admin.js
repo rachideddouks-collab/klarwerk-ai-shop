@@ -1,4 +1,5 @@
-/* Klarwerk AI · Verwaltung (admin.html): Produkte (Preis, im Shop) ändern, Kundenkonten ansehen.
+/* Klarwerk AI · Verwaltung (admin.html): Produkte (Preis, im Shop) ändern, Kundenkonten ansehen, Statistik.
+   Drei Tabs; die Statistik lädt erst beim ersten Öffnen ihres Tabs.
    Die Seite zeigt nur, was die Datenbank erlaubt: Geschützt wird über RLS und Rechte in supabase/schema.sql
    (nur die Rolle admin darf Produkte ändern und alle Profile lesen). Wer kein Admin ist, sieht „Kein Zugriff“.
    Nach jedem Speichern wird geprüft, ob die Datenbank wirklich eine Zeile geändert hat.
@@ -19,7 +20,7 @@
     if (text) document.getElementById("kein-zugriff-text").textContent = text;
   };
   if (!window.supabase || !zugang || !zugang.url || !zugang.key) { sperren("Die Datenbank ist gerade nicht erreichbar."); return; }
-  var db = window.supabase.createClient(zugang.url, zugang.key);
+  var db = window.KLARWERK_DB || window.supabase.createClient(zugang.url, zugang.key); // gemeinsamer Zugang aus app.js
 
   var REIHENFOLGE = ["strategie", "governance", "automatisierung", "agenten-bi", "head-of-ai", "startpaket", "umsetzungspaket", "komplettpaket"];
   var ART = { paket: "Paket", monatspaket: "pro Monat", bundle: "Bundle" };
@@ -131,6 +132,102 @@
       });
     });
   };
+
+  /* Statistik: Zahlen rechnet die Datenbank (statistik(tage), nur für Admins); hier nur Prozente und Anzeige */
+  var statistikMeldung = document.getElementById("statistik-meldung");
+  var ganz = new Intl.NumberFormat("de-DE");
+  var prozent = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+  var anteil = function (teil, ganzes) { return ganzes ? prozent.format(teil / ganzes * 100) + " %" : "–"; };
+  var statistikTage = 7;
+  var statistikGeladen = false;
+
+  var zeigeStatistik = function (s) {
+    var kennzahlen = document.getElementById("kennzahlen");
+    kennzahlen.textContent = "";
+    [
+      ["Besuche", ganz.format(s.besuche), ""],
+      ["Warenkorb-Quote", anteil(s.warenkorb, s.besuche), s.warenkorb + " von " + s.besuche + " Besuchen"],
+      ["Bestellquote", anteil(s.bestellung, s.besuche), s.bestellung + " von " + s.besuche + " Besuchen"],
+      ["Abbruch im Warenkorb", anteil(s.warenkorb_ohne_bestellung, s.warenkorb_angesehen),
+        s.warenkorb_ohne_bestellung + " von " + s.warenkorb_angesehen + " ohne Bestellung"]
+    ].forEach(function (k) {
+      var li = el("li", { "class": "kennzahl" });
+      li.appendChild(el("span", { "class": "kennzahl-name" }, k[0]));
+      li.appendChild(el("span", { "class": "kennzahl-wert" }, k[1]));
+      if (k[2]) li.appendChild(el("span", { "class": "kennzahl-basis" }, k[2]));
+      kennzahlen.appendChild(li);
+    });
+
+    var trichter = document.getElementById("trichter");
+    trichter.textContent = "";
+    [["Besuch", s.besuche], ["Produkt angesehen", s.produkt], ["In den Warenkorb", s.warenkorb],
+     ["Warenkorb angesehen", s.warenkorb_angesehen], ["Bestellung", s.bestellung]].forEach(function (t) {
+      var li = el("li", { "class": "trichter-stufe" });
+      li.appendChild(el("span", { "class": "trichter-name" }, t[0]));
+      var spur = el("span", { "class": "trichter-spur", "aria-hidden": "true" });
+      var balken = el("span", { "class": "trichter-balken" });
+      balken.style.width = (s.besuche ? Math.round(t[1] / s.besuche * 1000) / 10 : 0) + "%";
+      spur.appendChild(balken);
+      li.appendChild(spur);
+      li.appendChild(el("span", { "class": "trichter-zahl" }, ganz.format(t[1]) + (t[0] === "Besuch" ? "" : " · " + anteil(t[1], s.besuche))));
+      trichter.appendChild(li);
+    });
+
+    var liste = document.getElementById("statistik-produkte");
+    liste.textContent = "";
+    (s.produkte || []).forEach(function (p) {
+      var tr = el("tr");
+      var th = el("th", { scope: "row" });
+      th.appendChild(el("span", { "class": "admin-name" }, p.kurzname));
+      th.appendChild(el("span", { "class": "admin-art" }, ART[p.art] || p.art));
+      tr.appendChild(th);
+      // Bundles haben keine eigene Produktseite, deshalb keine Aufrufe
+      tr.appendChild(el("td", { "data-label": "Aufrufe" }, p.art === "bundle" ? "–" : ganz.format(p.aufrufe)));
+      tr.appendChild(el("td", { "data-label": "In den Warenkorb" }, ganz.format(p.hinzugefuegt)));
+      tr.appendChild(el("td", { "data-label": "Entfernt" }, ganz.format(p.entfernt)));
+      liste.appendChild(tr);
+    });
+    melde(statistikMeldung, s.besuche ? "Zeitraum: letzte " + s.tage + " Tage." : "Im Zeitraum wurden noch keine Besuche gezählt.");
+  };
+
+  var ladeStatistik = function () {
+    statistikGeladen = true;
+    melde(statistikMeldung, "Statistik wird geladen …");
+    return db.rpc("statistik", { tage: statistikTage }).then(function (antwort) {
+      if (antwort.error || !antwort.data) { melde(statistikMeldung, "Die Statistik konnte nicht geladen werden.", true); return; }
+      zeigeStatistik(antwort.data);
+    }, function () { melde(statistikMeldung, "Keine Verbindung zur Datenbank.", true); });
+  };
+
+  document.querySelectorAll(".zeitraum button[data-tage]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      statistikTage = parseInt(b.getAttribute("data-tage"), 10);
+      document.querySelectorAll(".zeitraum button[data-tage]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      ladeStatistik();
+    });
+  });
+
+  /* Tabs: Klick oder Pfeiltasten (links, rechts, Pos1, Ende) wechseln den Bereich */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.admin-tabs [role="tab"]'));
+  var waehleTab = function (tab, fokus) {
+    tabs.forEach(function (t) {
+      var an = t === tab;
+      t.setAttribute("aria-selected", an ? "true" : "false");
+      t.tabIndex = an ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !an;
+    });
+    if (fokus) tab.focus();
+    if (tab.id === "tab-statistik" && !statistikGeladen) ladeStatistik();
+  };
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { waehleTab(t, false); });
+    t.addEventListener("keydown", function (e) {
+      var ziel = { ArrowRight: tabs[(i + 1) % tabs.length], ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs[tabs.length - 1] }[e.key];
+      if (!ziel) return;
+      e.preventDefault();
+      waehleTab(ziel, true);
+    });
+  });
 
   /* Start: angemeldet? Admin? Erst dann Daten laden */
   db.auth.getUser().then(function (u) {
