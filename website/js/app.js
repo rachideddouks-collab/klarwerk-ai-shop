@@ -149,8 +149,19 @@
   });
 
   /* Kaufsperre: Solange die Preise nicht aus der Datenbank kommen, sind „In den Warenkorb“ und
-     „Demo-Bestellung absenden“ gesperrt (siehe Abschnitt 4). Nicht aktive Produkte bleiben immer gesperrt. */
+     „Demo-Bestellung absenden“ gesperrt (siehe Abschnitt 4). Nicht aktive Produkte bleiben immer gesperrt.
+     Während des Ladens (kaufLaedt) sehen die Knöpfe normal aus (aria-disabled statt disabled); ein Klick zeigt
+     dann eine Einblendung statt nichts zu tun. Erst wenn die Datenbank nicht antwortet, werden sie grau. */
   var kaufGesperrt = false;
+  var kaufLaedt = false;
+  var LADE_TEXT = "Einen Moment, die aktuellen Preise werden geladen.";
+  var setzeLaden = function (an) {
+    kaufLaedt = an;
+    document.querySelectorAll('button[data-id], #korb [data-aktion="bestellen"]').forEach(function (b) {
+      if (b.closest("#korb") && b.hasAttribute("data-id")) return; // Knöpfe im Warenkorb selbst bleiben bedienbar
+      if (an) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+    });
+  };
   var sperreKauf = function (an) {
     kaufGesperrt = an;
     document.querySelectorAll("button[data-id]").forEach(function (b) {
@@ -170,6 +181,7 @@
     var beschriftung = b.textContent;
     var zurueck;
     b.addEventListener("click", function () {
+      if (kaufLaedt) { melde(LADE_TEXT); return; } // Preise noch nicht da: erklären statt still nichts tun
       if (!istProdukt(id)) return; // inzwischen in der Datenbank deaktiviert
       var p = PRODUKTE[id];
       var korb = liesKorb();
@@ -456,6 +468,7 @@
       // Absende-Knopf gehört über form="…" zum Formular „Rechnungsangaben“ links
       var bestellen = el("button", { type: "submit", form: "rechnung-form", "class": "btn", "data-aktion": "bestellen" }, "Demo-Bestellung absenden");
       bestellen.disabled = kaufGesperrt || sendet;
+      if (kaufLaedt) bestellen.setAttribute("aria-disabled", "true");
       abschluss.appendChild(bestellen);
       abschluss.appendChild(el("p", { "class": "form-meldung", id: "bestell-meldung", role: "status" }));
       layout.appendChild(abschluss);
@@ -554,6 +567,7 @@
     bereich.addEventListener("submit", function (e) {
       if (e.target.id !== "rechnung-form") return;
       e.preventDefault();
+      if (kaufLaedt) { melde(LADE_TEXT); return; }
       if (kaufGesperrt || sendet || !db) return;
       var form = e.target;
       var meldung = document.getElementById("bestell-meldung");
@@ -600,19 +614,20 @@
      Die Werte im HTML und in PRODUKTE sind der Rückfall; die Datenbank überschreibt Preis, Laufzeit und Name (Warenkorb).
      Besucher sehen nur aktive Produkte (Regel in supabase/schema.sql): Was fehlt, ist nicht buchbar und verschwindet.
      Die Namen auf den Seiten bleiben aus dem HTML, weil sie dort teils kürzer formuliert sind.
-     Gilt nur auf Seiten, die js/supabase-config.js einbinden. Dort ist Kaufen gesperrt, bis die Datenbank antwortet;
-     antwortet sie nicht (Fehler, kein Zugang eingetragen oder länger als 8 Sekunden), bleibt die Sperre und
+     Gilt nur auf Seiten, die js/supabase-config.js einbinden. Dort ist Kaufen gesperrt, bis die Datenbank antwortet
+     (währenddessen erklärt eine Einblendung den Klick); antwortet sie nicht (Fehler, kein Zugang eingetragen oder länger als 8 Sekunden), bleibt die Sperre und
      eine Einblendung erklärt es. Die Preise aus dem HTML bleiben dann zur Orientierung stehen. */
   var zugang = window.KLARWERK_SUPABASE;
   // Ein Zugang für alle Teile der Seite; konto.js und admin.js übernehmen ihn (window.KLARWERK_DB)
   var db = (zugang && window.supabase && zugang.url && zugang.key) ? window.supabase.createClient(zugang.url, zugang.key) : null;
   if (db) window.KLARWERK_DB = db;
   var nichtErreichbar = function () {
+    setzeLaden(false);
     sperreKauf(true);
     melde("Die aktuellen Preise konnten nicht geladen werden. Buchen ist gerade nicht möglich, bitte laden Sie die Seite später neu.");
   };
   var brauchtPreise = !!(zugang && (bereich || document.querySelector("button[data-id]"))); // nicht auf konto.html und admin.html
-  if (brauchtPreise) sperreKauf(true);
+  if (brauchtPreise && db) setzeLaden(true);
   if (brauchtPreise && !db) nichtErreichbar();
   if (brauchtPreise && db) {
     // Ganze Euro ohne Nachkommastellen, wie in den Texten „Sie sparen 500 €“ und „statt 11.100 €“
@@ -684,6 +699,7 @@
         var korb = liesKorb(); // nicht mehr buchbare Artikel fallen still heraus
         speichereKorb(korb);
         zeigeZahl(korb);
+        setzeLaden(false);
         sperreKauf(false);
         if (bereich) {
           zeigeKorb();
@@ -709,13 +725,20 @@
      und die Ereignisse gehen über die Datenbankfunktion ereignis_erfassen an Supabase: nur Ereignisname, Pfad
      der Seite (ohne ?… und #…), Produktkennung und Besuchskennung. Keine Namen, E-Mail, Konto-ID oder Eingaben.
      „Datenschutz-Einstellungen“ im Fuß öffnet das Banner erneut; nach „Ablehnen“ wird die Kennung gelöscht.
-     Admins zählt die Datenbank selbst nicht mit. Gesperrter Speicher: Die Wahl gilt nur für die aktuelle Seite. */
+     Admins zählt die Datenbank selbst nicht mit. Gesperrter Speicher: Die Wahl gilt nur für die aktuelle Seite.
+     A/B-Test (docs/datenmodell.md): Erst nach dem Ja würfelt der Browser einmal 50 : 50 und merkt sich A oder B im
+     localStorage („klarwerk-variante“); jedes Ereignis wird mit der Variante gesendet, bei B trägt body die Klasse
+     „ab-b“ (die Änderung selbst steht in css/klarwerk.css). Ohne Ja, nach „Ablehnen“ oder bei AB_TEST_AKTIV = false
+     gilt A und es wird keine Variante gesendet. */
   var EINWILLIGUNG = "klarwerk-einwilligung";
   var BESUCH = "klarwerk-besuch";
+  var VARIANTE = "klarwerk-variante";
+  var AB_TEST_AKTIV = true; // Test beenden: auf false setzen
   var wahl = null;
   try { wahl = window.localStorage.getItem(EINWILLIGUNG); } catch (e) { /* Speicher gesperrt */ }
   if (wahl !== "ja" && wahl !== "nein") wahl = null;
   var besuchImSpeicher = null; // Rückfall, wenn sessionStorage gesperrt ist
+  var varianteImSpeicher = null; // Rückfall, wenn localStorage gesperrt ist
 
   var neueKennung = function () {
     if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
@@ -736,6 +759,20 @@
     return k;
   };
 
+  // Testvariante: nur mit Einwilligung und laufendem Test, sonst null (= A, nichts gesendet)
+  var variante = function () {
+    if (!AB_TEST_AKTIV || wahl !== "ja") return null;
+    var v = varianteImSpeicher;
+    try { v = window.localStorage.getItem(VARIANTE); } catch (e) { /* Speicher gesperrt: Rückfall */ }
+    if (v !== "A" && v !== "B") {
+      v = window.crypto.getRandomValues(new Uint8Array(1))[0] < 128 ? "A" : "B";
+      varianteImSpeicher = v;
+      try { window.localStorage.setItem(VARIANTE, v); } catch (e) { /* gilt nur für diese Seite */ }
+    }
+    return v;
+  };
+  var zeigeVariante = function () { document.body.classList.toggle("ab-b", variante() === "B"); };
+
   // Ein Ereignis senden; ohne Einwilligung oder ohne Datenbank passiert nichts. Fehler bleiben still.
   function zaehle(name, produktId) {
     if (wahl !== "ja" || !db) return;
@@ -743,7 +780,8 @@
       name: name,
       pfad: window.location.pathname,
       produkt_id: produktId || null,
-      besuch_id: besuchKennung()
+      besuch_id: besuchKennung(),
+      variante: variante()
     }).then(function () {}, function () {});
   }
 
@@ -760,7 +798,9 @@
     try { window.localStorage.setItem(EINWILLIGUNG, neu); } catch (e) { /* Speicher gesperrt: gilt nur für diese Seite */ }
     if (neu === "nein") {
       besuchImSpeicher = null;
+      varianteImSpeicher = null;
       try { window.sessionStorage.removeItem(BESUCH); } catch (e) { /* nichts zu löschen */ }
+      try { window.localStorage.removeItem(VARIANTE); } catch (e) { /* nichts zu löschen */ }
     }
   };
 
@@ -817,6 +857,7 @@
       var vorher = wahl;
       speichereWahl(b.getAttribute("data-wahl"));
       schliesseBanner();
+      zeigeVariante();
       if (wahl === "ja" && vorher !== "ja") zaehleAufruf(); // erst jetzt zählt der aktuelle Aufruf
       melde(wahl === "ja" ? "Danke. Die Statistik ist eingeschaltet." : "Die Statistik bleibt ausgeschaltet.");
     });
@@ -836,6 +877,7 @@
     datenschutzLink.parentNode.after(li);
   }
 
+  zeigeVariante();
   if (wahl === "ja") zaehleAufruf();
   else if (wahl === null) zeigeBanner(false);
 })();

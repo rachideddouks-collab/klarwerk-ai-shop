@@ -161,6 +161,7 @@ Beispiel Bestellung 1001: Position 1 Startpaket (1 × 1.060.000 Cent), Position 
 | pfad | TEXT | NOT NULL, beginnt mit `/`, höchstens 200 Zeichen; nur der Pfad, ohne Domain, `?…` und `#…` | /klarwerk-ai-shop/produkte/strategie.html |
 | produkt_id | TEXT | optional, FK → produkt, ON DELETE SET NULL; Pflicht bei `view_item`, `add_to_cart`, `remove_from_cart`, sonst leer | strategie |
 | besuch_id | UUID | NOT NULL, Zufallswert je Besuch (Browser-Tab), keine Verbindung zu Konto oder Person | 7c1e…-…-a4d2 |
+| variante | TEXT | optional, nur `A` oder `B`; Testvariante des A/B-Tests, leer, wenn kein Test läuft | B |
 | erfasst_am | TIMESTAMPTZ | NOT NULL, setzt die Datenbank (Zeitpunkt des Eintrags) | 2026-12-04 10:15 |
 
 Es gibt bewusst keine Spalten für Namen, E-Mail, IP-Adresse, Konto-ID, Eingaben oder Bestellnummer.
@@ -204,7 +205,7 @@ Einwilligung:
 - Nach dem Ja erzeugt der Browser je Besuch eine Zufallskennung `besuch_id` im sessionStorage (wird beim
   Schließen des Tabs gelöscht). Sie ist mit keinem Konto und keiner Bestellung verbunden.
 - „Datenschutz-Einstellungen“ im Fußbereich öffnet das Banner erneut. Nach „Ablehnen“ wird nichts mehr gesendet
-  und die `besuch_id` gelöscht. Warenkorb und Bestellen funktionieren in beiden Fällen gleich.
+  und `besuch_id` sowie `klarwerk-variante` gelöscht. Warenkorb und Bestellen funktionieren in beiden Fällen gleich.
 
 Ereignisse und wann sie entstehen:
 
@@ -219,9 +220,10 @@ Ereignisse und wann sie entstehen:
 
 Monate bei Head of AI (−/+) ändern nur die Menge und werden nicht gezählt.
 
-Eintragen nur über die Datenbankfunktion `ereignis_erfassen(name, pfad, produkt_id, besuch_id)`. Besucher und
+Eintragen nur über die Datenbankfunktion `ereignis_erfassen(name, pfad, produkt_id, besuch_id, variante)`. Besucher und
 angemeldete Kunden dürfen sie aufrufen, aber nicht direkt in `ereignis` schreiben. Die Funktion
 - prüft Name, Pfad, Produktkennung (muss es geben) und `besuch_id`; ungültige Ereignisse werden verworfen.
+  `variante` darf nur `A`, `B` oder leer sein, sonst wird sie leer gespeichert.
 - setzt `erfasst_am` selbst.
 - speichert nichts, wenn ein Admin angemeldet ist (Admin wird nicht gezählt).
 - begrenzt Missbrauch: höchstens 200 Ereignisse je `besuch_id` und Stunde, höchstens 10.000 Ereignisse je Stunde
@@ -249,8 +251,21 @@ Anzahl Ereignisse; alle Produkte, sortiert nach Aufrufen.
 `statistik(tage)`: nur für Admins (sonst Fehler „Kein Zugriff“), `tage` von 1 bis 30 (sonst „Zeitraum ungültig“).
 Eine Trichterstufe zählt die Besuche, in denen das Ereignis mindestens einmal vorkam, unabhängig von der Reihenfolge.
 Rückgabe als JSON: `besuche`, `produkt`, `warenkorb`, `warenkorb_angesehen`, `warenkorb_ohne_bestellung`, `bestellung`
-und `produkte` (je Produkt `produkt_id`, `kurzname`, `art`, `aufrufe`, `hinzugefuegt`, `entfernt`). Die Website rechnet
-daraus nur noch die Prozentwerte.
+und `produkte` (je Produkt `produkt_id`, `kurzname`, `art`, `aufrufe`, `hinzugefuegt`, `entfernt`) sowie `je_variante`
+(je Variante A und B: `besuche`, `warenkorb`, `bestellung`; nur Besuche mit Variante). Die Website rechnet daraus nur
+noch die Prozentwerte.
+
+### A/B-Test
+
+Getestet wird je eine Änderung gegen den bisherigen Shop. Aktueller Test (Konzept Tag 51): Variante A ist der Kaufkasten
+wie bisher, Variante B zeigt auf den fünf Produktseiten nur „In den Warenkorb“ (ohne „Frage zum Paket?“).
+Hauptkennzahl ist die Warenkorb-Quote, Leitplanke die Bestellquote.
+
+- Zugeteilt wird erst nach „Annehmen“: Der Browser würfelt einmal 50 : 50 und merkt sich das Ergebnis im localStorage
+  (Schlüssel `klarwerk-variante`, Wert `A` oder `B`), damit Wiederkehrer dieselbe Variante sehen.
+- Jedes Ereignis wird mit seiner Variante gespeichert (`ereignis.variante`).
+- Ohne Einwilligung, nach „Ablehnen“ oder wenn kein Test läuft, gilt immer A und `variante` bleibt leer.
+- Ein Besuch zählt in der Auswertung zu der Variante seines ersten Ereignisses.
 
 ## Registrierung
 
@@ -376,6 +391,7 @@ erDiagram
         text pfad
         text produkt_id FK
         uuid besuch_id
+        text variante
         timestamptz erfasst_am
     }
 ```
@@ -420,6 +436,9 @@ werden aber wie ein Beleg festgehalten.
 
 ## Entscheidungen
 
+- 07.12.2026 (Tag 51): A/B-Test im Shop. Neue optionale Spalte `ereignis.variante` (`A` oder `B`), Zuteilung erst nach
+  der Einwilligung, gespeichert im localStorage `klarwerk-variante` und nach „Ablehnen“ gelöscht.
+  `ereignis_erfassen` bekommt den Wert `variante`, `statistik(tage)` liefert zusätzlich `je_variante`.
 - 04.12.2026 (Tag 50): Neue Tabelle `ereignis` für die Statistik, nur nach Einwilligung und ohne Personenbezug.
   Gezählt wird je Besuch über eine Zufallskennung im sessionStorage. Eintragen nur über `ereignis_erfassen`
   (prüft, begrenzt, zählt Admins nicht); lesen und löschen nur Admins; Löschen nach 30 Tagen. Beim Bundle-Tausch

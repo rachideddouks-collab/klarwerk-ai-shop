@@ -1073,3 +1073,7 @@
       .trichter-spur { grid-column: 1 / -1; grid-row: 2; }
       .admin-tabs [role="tab"] { padding: 10px 12px; }
     }
+
+    /* ===== 25 · A/B-Test: Variante B (body.seite-produkt.ab-b, gesetzt von app.js nach der Einwilligung) (07.12.2026) ===== */
+    /* Variante B: im Kaufkasten nur „In den Warenkorb“, ohne den Demo-Knopf „Frage zum Paket?“ (Konzept Tag 51) */
+    .seite-produkt.ab-b .kauf-knoepfe [data-demo] { display: none; }

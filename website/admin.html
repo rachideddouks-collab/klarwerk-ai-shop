@@ -8,12 +8,12 @@
   <title>Verwaltung – Klarwerk AI (Demo-Shop)</title>
   <meta name="description" content="Verwaltung des Demo-Shops, nur für Admins.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-04-4">
+  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-07-4">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <script src="js/vendor/supabase-2.120.0.js" defer></script>
-  <script src="js/supabase-config.js?v=2026-12-04-4" defer></script>
-  <script src="js/app.js?v=2026-12-04-4" defer></script>
-  <script src="js/admin.js?v=2026-12-04-4" defer></script>
+  <script src="js/supabase-config.js?v=2026-12-07-4" defer></script>
+  <script src="js/app.js?v=2026-12-07-4" defer></script>
+  <script src="js/admin.js?v=2026-12-07-4" defer></script>
 </head>
 <body class="seite-admin">
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -111,6 +111,13 @@
               <caption>Ereignisse je Produkt im gewählten Zeitraum, sortiert nach Aufrufen</caption>
               <thead><tr><th scope="col">Produkt</th><th scope="col">Aufrufe</th><th scope="col">In den Warenkorb</th><th scope="col">Entfernt</th></tr></thead>
               <tbody id="statistik-produkte"></tbody>
+            </table>
+            <h3>A/B-Test</h3>
+            <p>Variante A: Kaufkasten wie bisher. Variante B: ohne „Frage zum Paket?“. Hauptkennzahl ist die Warenkorb-Quote, Leitplanke die Bestellquote. Erst nach der geplanten Laufzeit auswerten.</p>
+            <table class="tabelle karten-tabelle admin-tabelle statistik-tabelle">
+              <caption>Besuche mit Variante im gewählten Zeitraum; ein Besuch zählt zur Variante seines ersten Ereignisses</caption>
+              <thead><tr><th scope="col">Variante</th><th scope="col">Besuche</th><th scope="col">Warenkorb-Quote</th><th scope="col">Bestellquote</th></tr></thead>
+              <tbody id="statistik-varianten"></tbody>
             </table>
           </section>
         </div>

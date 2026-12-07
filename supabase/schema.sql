@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Klarwerk AI – Datenbankschema für Supabase
--- Quelle: docs/datenmodell.md (Stand 04.12.2026). Alles ist erfunden.
+-- Quelle: docs/datenmodell.md (Stand 07.12.2026). Alles ist erfunden.
 -- Ausführen im Supabase SQL Editor. Das Skript darf mehrfach laufen:
 -- Tabellen nur wenn nicht vorhanden, Prüfregeln, Funktionen, Trigger,
 -- Policies und Rechte werden jedes Mal neu gesetzt. Daten in den
@@ -92,8 +92,12 @@ create table if not exists public.ereignis (
   pfad         text        not null,
   produkt_id   text        references public.produkt (produkt_id) on delete set null,
   besuch_id    uuid        not null,
+  variante     text,
   erfasst_am   timestamptz not null default now()
 );
+
+-- Bestehende Tabelle ereignis um die Testvariante (A/B-Test) ergänzen
+alter table public.ereignis add column if not exists variante text;
 
 -- Bestehende Tabelle bestellung an die Gast-Bestellung anpassen
 -- (bei neuen Datenbanken legt create table oben schon alles richtig an)
@@ -204,12 +208,13 @@ alter table public.bestellposition add  constraint bestellposition_werte check (
 -- ereignis: nur die sechs Ereignisse; Pfad nur aus URL-Zeichen (kein ?, #,
 -- @ oder Leerzeichen), beginnt mit /, höchstens 200 Zeichen; Produkt nur
 -- bei Produkt-Ereignissen (dort kann es leer werden, wenn das Produkt
--- gelöscht wird)
+-- gelöscht wird); Variante nur A, B oder leer
 alter table public.ereignis drop constraint if exists ereignis_werte;
 alter table public.ereignis add  constraint ereignis_werte check (
   name in ('page_view', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'purchase')
   and pfad ~ '^/[A-Za-z0-9._~/%-]{0,199}$'
   and (produkt_id is null or name in ('view_item', 'add_to_cart', 'remove_from_cart'))
+  and (variante is null or variante in ('A', 'B'))
 );
 
 -- ---------------------------------------------------------------------
@@ -680,11 +685,15 @@ revoke all on function public.bestellung_anlegen(jsonb, jsonb) from public, anon
 grant execute on function public.bestellung_anlegen(jsonb, jsonb) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- 11. Statistik: ereignis_erfassen(name, pfad, produkt_id, besuch_id)
+-- 11. Statistik: ereignis_erfassen(name, pfad, produkt_id, besuch_id, variante)
 --     Einziger Weg, ein Ereignis einzutragen. Die Website ruft sie nur nach
 --     „Annehmen“ im Banner auf:
 --       db.rpc('ereignis_erfassen', { name: 'view_item',
---         pfad: location.pathname, produkt_id: 'strategie', besuch_id })
+--         pfad: location.pathname, produkt_id: 'strategie', besuch_id,
+--         variante: 'B' })
+--     variante (A/B-Test) ist optional: fehlt sie oder ist sie nicht A
+--     oder B, wird sie leer gespeichert, das Ereignis zählt trotzdem.
+--     Ältere Aufrufe mit vier Werten funktionieren weiter.
 --     security definer: schreibt an RLS vorbei, deshalb prüft die Funktion
 --     selbst alles. Ungültiges wird still verworfen (keine Fehlermeldung,
 --     die einem Angreifer etwas verrät).
@@ -696,7 +705,11 @@ grant execute on function public.bestellung_anlegen(jsonb, jsonb) to anon, authe
 --     Rückgabe: nichts.
 -- ---------------------------------------------------------------------
 
-create or replace function public.ereignis_erfassen(name text, pfad text, produkt_id text, besuch_id uuid)
+-- Alte Fassung mit vier Werten entfernen, sonst gäbe es zwei Funktionen
+-- gleichen Namens und Aufrufe mit vier Werten wären mehrdeutig
+drop function if exists public.ereignis_erfassen(text, text, text, uuid);
+
+create or replace function public.ereignis_erfassen(name text, pfad text, produkt_id text, besuch_id uuid, variante text default null)
 returns void
 language plpgsql
 volatile
@@ -743,14 +756,15 @@ begin
     return;
   end if;
 
-  -- 5. Eintragen; die Zeit setzt die Datenbank
-  insert into public.ereignis (name, pfad, produkt_id, besuch_id)
-  values (ereignis_erfassen.name, ereignis_erfassen.pfad, ereignis_erfassen.produkt_id, ereignis_erfassen.besuch_id);
+  -- 5. Eintragen; die Zeit setzt die Datenbank, ungültige Variante wird leer
+  insert into public.ereignis (name, pfad, produkt_id, besuch_id, variante)
+  values (ereignis_erfassen.name, ereignis_erfassen.pfad, ereignis_erfassen.produkt_id, ereignis_erfassen.besuch_id,
+          case when ereignis_erfassen.variante in ('A', 'B') then ereignis_erfassen.variante end);
 end;
 $$;
 
-revoke all on function public.ereignis_erfassen(text, text, text, uuid) from public, anon, authenticated;
-grant execute on function public.ereignis_erfassen(text, text, text, uuid) to anon, authenticated;
+revoke all on function public.ereignis_erfassen(text, text, text, uuid, text) from public, anon, authenticated;
+grant execute on function public.ereignis_erfassen(text, text, text, uuid, text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
 -- 12. Statistik auswerten: statistik(tage), nur für Admins
@@ -758,7 +772,8 @@ grant execute on function public.ereignis_erfassen(text, text, text, uuid) to an
 --     security definer: liest ereignis selbst, prüft deshalb zuerst die
 --     Admin-Rolle. Gezählt wird je Besuch (besuch_id): Eine Stufe zählt die
 --     Besuche, in denen das Ereignis mindestens einmal vorkam. Je Produkt:
---     Anzahl Ereignisse. Rückgabe als JSON (siehe docs/datenmodell.md).
+--     Anzahl Ereignisse. Je Variante (A/B-Test): Besuche, Warenkorb und
+--     Bestellung. Rückgabe als JSON (siehe docs/datenmodell.md).
 -- ---------------------------------------------------------------------
 
 create or replace function public.statistik(tage integer)
@@ -781,7 +796,7 @@ begin
   v_ab := now() - make_interval(days => tage);
 
   with e as (
-    select x.name, x.produkt_id, x.besuch_id
+    select x.name, x.produkt_id, x.besuch_id, x.variante, x.erfasst_am
     from public.ereignis x
     where x.erfasst_am >= v_ab
   ),
@@ -790,7 +805,9 @@ begin
            bool_or(e.name = 'view_item')   as produkt,
            bool_or(e.name = 'add_to_cart') as korb,
            bool_or(e.name = 'view_cart')   as korb_ansicht,
-           bool_or(e.name = 'purchase')    as kauf
+           bool_or(e.name = 'purchase')    as kauf,
+           -- A/B-Test: ein Besuch zählt zur Variante seines ersten Ereignisses mit Variante
+           (array_agg(e.variante order by e.erfasst_am, e.name) filter (where e.variante is not null))[1] as variante
     from e
     group by e.besuch_id
   ),
@@ -822,6 +839,13 @@ begin
              order by coalesce(j.aufrufe, 0) desc, coalesce(j.hinzugefuegt, 0) desc, p.produkt_id), '[]'::jsonb)
       from public.produkt p
       left join je_produkt j on j.produkt_id = p.produkt_id
+    ),
+    'je_variante', (
+      select jsonb_object_agg(v.variante, jsonb_build_object(
+               'besuche',    (select count(*) from b where b.variante = v.variante),
+               'warenkorb',  (select count(*) from b where b.variante = v.variante and b.korb),
+               'bestellung', (select count(*) from b where b.variante = v.variante and b.kauf)))
+      from (values ('A'), ('B')) as v(variante)
     )
   )
   into v_wert;

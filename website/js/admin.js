@@ -187,6 +187,22 @@
       tr.appendChild(el("td", { "data-label": "Entfernt" }, ganz.format(p.entfernt)));
       liste.appendChild(tr);
     });
+
+    // A/B-Test: je Variante Besuche, Warenkorb-Quote (Hauptkennzahl) und Bestellquote (Leitplanke)
+    var varianten = document.getElementById("statistik-varianten");
+    varianten.textContent = "";
+    [["A", "wie bisher"], ["B", "ohne „Frage zum Paket?“"]].forEach(function (v) {
+      var w = (s.je_variante && s.je_variante[v[0]]) || { besuche: 0, warenkorb: 0, bestellung: 0 };
+      var tr = el("tr");
+      var th = el("th", { scope: "row" });
+      th.appendChild(el("span", { "class": "admin-name" }, "Variante " + v[0]));
+      th.appendChild(el("span", { "class": "admin-art" }, v[1]));
+      tr.appendChild(th);
+      tr.appendChild(el("td", { "data-label": "Besuche" }, ganz.format(w.besuche)));
+      tr.appendChild(el("td", { "data-label": "Warenkorb-Quote" }, anteil(w.warenkorb, w.besuche) + " (" + w.warenkorb + ")"));
+      tr.appendChild(el("td", { "data-label": "Bestellquote" }, anteil(w.bestellung, w.besuche) + " (" + w.bestellung + ")"));
+      varianten.appendChild(tr);
+    });
     melde(statistikMeldung, s.besuche ? "Zeitraum: letzte " + s.tage + " Tage." : "Im Zeitraum wurden noch keine Besuche gezählt.");
   };
 
