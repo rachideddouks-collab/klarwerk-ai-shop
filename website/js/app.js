@@ -435,6 +435,11 @@
         liste.appendChild(li);
       });
       haupt.appendChild(liste);
+      // Bis 960 px steht die Zusammenfassung unter dem Formular: Gesamtbetrag hier schon einmal zeigen (CSS blendet die Zeile darüber aus)
+      var kurz = el("p", { "class": "korb-kurzsumme" });
+      kurz.appendChild(el("span", {}, "Gesamtbetrag inkl. " + MWST_PROZENT + " % MwSt."));
+      kurz.appendChild(el("strong", {}, formatiere(netto + Math.round(netto * MWST_PROZENT / 100))));
+      haupt.appendChild(kurz);
       haupt.appendChild(baueFormular());
       var weiter = el("p");
       weiter.appendChild(el("a", { "class": "korb-weiter", href: "index.html#produkte" }, "← Weiter ansehen"));

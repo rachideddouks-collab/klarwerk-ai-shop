@@ -842,7 +842,12 @@
     .seite-warenkorb #korb .korb-angebot h3 { font-size: 20px; line-height: 1.2; color: var(--marke); margin: 0 0 4px; }
     .korb-angebot p { margin: 0 0 12px; }
     .korb-angebot .btn { margin: 0; }
+    /* Design-Kritik K7: Gesamtbetrag unter der Artikelliste, nur solange die Zusammenfassung unter dem Formular steht */
+    .korb-kurzsumme { display: none; }
     @media (max-width: 960px) {
+      .korb-kurzsumme { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; border-top: 2px solid var(--marke); margin: 0 0 24px; padding-top: 12px; }
+      .korb-kurzsumme span { font-weight: 600; color: var(--marke); }
+      .korb-kurzsumme strong { margin-left: auto; font-size: 20px; color: var(--marke); white-space: nowrap; }
       .korb-layout { grid-template-columns: 1fr; gap: 24px; }
       .seite-warenkorb .korb-abschluss { position: static; }
     }
