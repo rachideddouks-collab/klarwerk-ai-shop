@@ -22,7 +22,7 @@ Klarwerk-AI/
 │   ├── warenkorb.html (Warenkorb-Seite, Inhalt baut js/app.js auf; seit 26.11.2026)
 │   ├── konto.html (Anmelden, Registrieren, Mein Konto; js/konto.js; seit 02.12.2026)
 │   ├── admin.html (Verwaltung für die Rolle admin, nicht im Menü; js/admin.js; seit 02.12.2026)
-│   ├── impressum.html, datenschutz.html (Platzhalter; seit 26.11.2026)
+│   ├── impressum.html, datenschutz.html (seit 26.11.2026; vollständige Texte seit 08.12.2026, Angaben zur verantwortlichen Person noch in eckigen Klammern)
 │   ├── bildnachweis.html (Herkunft und Lizenz aller Bilder; seit 30.11.2026)
 │   ├── 404.html („Seite nicht gefunden“)
 │   ├── css/klarwerk.css
