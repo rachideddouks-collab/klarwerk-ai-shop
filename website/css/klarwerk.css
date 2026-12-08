@@ -920,6 +920,15 @@
       .kauf-knoepfe .btn { width: 100%; }
     }
 
+    /* Tablet (561 bis 860 px, Design-Audit W1): Titelbild flach wie am Handy, Produktkarten waagerecht mit Bild links */
+    @media (min-width: 561px) and (max-width: 860px) {
+      .start img { aspect-ratio: 2 / 1; object-position: center 60%; }
+      .raster .karte { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); column-gap: 24px; align-content: start; }
+      .raster .karte > * { grid-column: 2; }
+      .raster .karte .bild-link { grid-column: 1; grid-row: 1 / span 7; align-self: start; }
+      .raster .karte .bild { margin: 0; }
+    }
+
     /* ===== 20 · Konto: Link im Kopf (alle Seiten) und Seite konto.html (body.seite-konto) (02.12.2026) ===== */
     /* Kopf: Konto-Link und Warenkorb stehen zusammen rechts; der Konto-Link ist schlichter als der Warenkorb */
     .kopf-aktionen { display: flex; align-items: center; gap: 12px; }
