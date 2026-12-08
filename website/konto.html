@@ -8,12 +8,12 @@
   <title>Ihr Konto – Klarwerk AI (Demo-Shop)</title>
   <meta name="description" content="Anmelden, registrieren und Adresse verwalten im Demo-Shop. Alle Inhalte sind erfunden.">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-08-12">
+  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-08-13">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <script src="js/vendor/supabase-2.120.0.js" defer></script>
-  <script src="js/supabase-config.js?v=2026-12-08-12" defer></script>
-  <script src="js/app.js?v=2026-12-08-12" defer></script>
-  <script src="js/konto.js?v=2026-12-08-12" defer></script>
+  <script src="js/supabase-config.js?v=2026-12-08-13" defer></script>
+  <script src="js/app.js?v=2026-12-08-13" defer></script>
+  <script src="js/konto.js?v=2026-12-08-13" defer></script>
 </head>
 <body class="seite-konto">
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -71,17 +71,8 @@
 
           <section class="konto-box" aria-labelledby="reg-titel">
             <h2 id="reg-titel">Neu registrieren</h2>
-            <p>Für Geschäftskunden. Ihr Profil wird beim Registrieren automatisch angelegt.</p>
-            <form id="form-registrieren" novalidate>
-              <div class="zeile">
-                <div class="feld"><label for="reg-vorname">Vorname</label><input type="text" id="reg-vorname" name="vorname" required maxlength="200" autocomplete="given-name"></div>
-                <div class="feld"><label for="reg-nachname">Nachname</label><input type="text" id="reg-nachname" name="nachname" required maxlength="200" autocomplete="family-name"></div>
-              </div>
-              <div class="feld"><label for="reg-mail">E-Mail</label><input type="email" id="reg-mail" name="email" required autocomplete="email"></div>
-              <div class="feld"><label for="reg-pass">Passwort</label><input type="password" id="reg-pass" name="passwort" required minlength="8" autocomplete="new-password" aria-describedby="reg-pass-hilfe"><p class="feld-hilfe" id="reg-pass-hilfe">Mindestens 8 Zeichen.</p></div>
-              <button class="btn btn-zweit" type="submit">Registrieren</button>
-              <p class="form-meldung" id="reg-meldung" role="status"></p>
-            </form>
+            <!-- Registrieren abgeschaltet seit 08.12.2026 (docs/datenmodell.md, „Bestellen“); das Formular steht im Git-Verlauf -->
+            <p>Registrieren ist in dieser öffentlichen Vorführung abgeschaltet, damit keine persönlichen Daten gespeichert werden. Bestehende Konten können sich weiter anmelden.</p>
           </section>
         </div>
 

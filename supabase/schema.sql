@@ -682,7 +682,10 @@ $$;
 
 -- Supabase gibt neuen Funktionen sonst automatisch Rechte: erst alles entziehen
 revoke all on function public.bestellung_anlegen(jsonb, jsonb) from public, anon, authenticated;
-grant execute on function public.bestellung_anlegen(jsonb, jsonb) to anon, authenticated;
+-- Abgeschaltet seit 08.12.2026 (docs/datenmodell.md, „Bestellen“): Der Shop ist öffentlich erreichbar,
+-- Impressum und Datenschutz sind Platzhalter. Deshalb bekommt niemand das Recht zum Bestellen.
+-- Wieder einschalten (und BESTELLEN_AKTIV in website/js/app.js auf true setzen):
+-- grant execute on function public.bestellung_anlegen(jsonb, jsonb) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
 -- 11. Statistik: ereignis_erfassen(name, pfad, produkt_id, besuch_id, variante)

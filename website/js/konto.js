@@ -106,10 +106,11 @@
     }, function (f) { sperre(formAnmelden, false); melde(anmMeldung, uebersetze(f), true); });
   });
 
-  /* Registrieren: Vorname und Nachname gehen als Registrierungsangaben mit, das Profil legt der Trigger an */
+  /* Registrieren: Vorname und Nachname gehen als Registrierungsangaben mit, das Profil legt der Trigger an.
+     Seit 08.12.2026 abgeschaltet: konto.html hat kein Formular mehr, dann läuft dieser Teil nicht. */
   var formReg = document.getElementById("form-registrieren");
   var regMeldung = document.getElementById("reg-meldung");
-  formReg.addEventListener("submit", function (e) {
+  if (formReg) formReg.addEventListener("submit", function (e) {
     e.preventDefault();
     var vorname = wert(formReg, "vorname");
     var nachname = wert(formReg, "nachname");

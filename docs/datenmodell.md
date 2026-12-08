@@ -175,6 +175,15 @@ Diese Regeln prüft die Datenbank selbst mit Triggern (automatisch ausgeführten
 
 ## Bestellen (auch als Gast)
 
+**Abgeschaltet seit 08.12.2026** (Design-UX-Bild-Audit, Punkt C1): Der Shop ist über GitHub Pages öffentlich
+erreichbar, Impressum und Datenschutzerklärung sind aber Platzhalter. Damit dort keine personenbezogenen Daten
+mehr gespeichert werden, hat niemand mehr das Recht `execute` auf `bestellung_anlegen` (weder `anon` noch
+`authenticated`), und das Registrieren ist in Supabase Auth ausgeschaltet. Die Website zeigt statt des Formulars
+„Rechnungsangaben“ einen Hinweis (`BESTELLEN_AKTIV = false` in `js/app.js`) und statt des Formulars
+„Neu registrieren“ einen Hinweis auf `konto.html`. Wieder einschalten: Recht zurückgeben (siehe
+`supabase/schema.sql`, Abschnitt 9), Registrieren in Supabase Auth erlauben, Schalter und Formular in der Website
+zurücksetzen. Die Beschreibung unten gilt für den eingeschalteten Zustand.
+
 Bestellungen entstehen nur über die Datenbankfunktion `bestellung_anlegen(artikel, kontakt)`. Besucher und
 angemeldete Kunden dürfen sie aufrufen, aber nicht direkt in `bestellung` oder `bestellposition` schreiben.
 Die Funktion
@@ -272,6 +281,8 @@ Hauptkennzahl ist die Warenkorb-Quote, Leitplanke die Bestellquote.
 
 ## Registrierung
 
+**Abgeschaltet seit 08.12.2026** (siehe „Bestellen“). Bestehende Konten können sich weiter anmelden.
+
 Beim Registrieren legt ein Trigger auf `auth.users` automatisch die Zeile in `profiles` an:
 - `id` und `email` aus `auth.users`, `rolle = kunde`, `land = DE`.
 - `vorname` und `nachname` aus den Registrierungsangaben (`raw_user_meta_data`, Schlüssel `vorname` und
@@ -291,7 +302,7 @@ vergeben; ohne `grant` hilft auch eine Policy nicht.
 | `bundle_inhalt` | Inhalt aktiver Bundles lesen | Inhalt aktiver Bundles lesen | alle lesen, anlegen, ändern, löschen |
 | `profiles` | – | eigenes lesen; nur Name und Adresse ändern | alle lesen |
 | `firma` | – | eigene lesen | alle lesen |
-| `bestellung` | – (anlegen nur über `bestellung_anlegen`) | eigene lesen; anlegen nur über `bestellung_anlegen` | alle lesen |
+| `bestellung` | – (anlegen nur über `bestellung_anlegen`; seit 08.12.2026 abgeschaltet) | eigene lesen; anlegen nur über `bestellung_anlegen` (seit 08.12.2026 abgeschaltet) | alle lesen |
 | `bestellposition` | – | Positionen eigener Bestellungen lesen | alle lesen |
 | `ereignis` | – (eintragen nur über `ereignis_erfassen`) | – (eintragen nur über `ereignis_erfassen`) | alle lesen und löschen; eigene Ereignisse werden nicht gespeichert |
 

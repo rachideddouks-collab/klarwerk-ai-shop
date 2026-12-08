@@ -255,7 +255,10 @@
      Baut die Liste aus dem Speicher; − und + ändern die Menge, „Entfernen“ löscht den Artikel.
      MwSt. in Cent gerechnet und kaufmännisch gerundet. Unter der Liste das Formular „Rechnungsangaben“.
      „Demo-Bestellung absenden“ speichert die Bestellung über die Datenbankfunktion bestellung_anlegen
-     (auch als Gast; Preise rechnet die Datenbank selbst), zeigt die Bestellnummer und leert den Warenkorb. */
+     (auch als Gast; Preise rechnet die Datenbank selbst), zeigt die Bestellnummer und leert den Warenkorb.
+     Seit 08.12.2026 abgeschaltet (BESTELLEN_AKTIV = false, docs/datenmodell.md „Bestellen“): Statt Formular und
+     Knopf steht ein Hinweis; die Datenbank nimmt ohnehin keine Bestellung mehr an. */
+  var BESTELLEN_AKTIV = false; // wieder einschalten: auf true setzen und das Recht in supabase/schema.sql zurückgeben
   var bereich = document.getElementById("korb");
 
   if (bereich) {
@@ -439,8 +442,10 @@
       var kurz = el("p", { "class": "korb-kurzsumme" });
       kurz.appendChild(el("span", {}, "Gesamtbetrag inkl. " + MWST_PROZENT + " % MwSt."));
       kurz.appendChild(el("strong", {}, formatiere(netto + Math.round(netto * MWST_PROZENT / 100))));
-      haupt.appendChild(kurz);
-      haupt.appendChild(baueFormular());
+      if (BESTELLEN_AKTIV) {
+        haupt.appendChild(kurz);
+        haupt.appendChild(baueFormular());
+      }
       var weiter = el("p");
       weiter.appendChild(el("a", { "class": "korb-weiter", href: "index.html#produkte" }, "← Weiter ansehen"));
       haupt.appendChild(weiter);
@@ -470,12 +475,16 @@
       var konditionen = el("p", { "class": "korb-konditionen" });
       konditionen.appendChild(el("a", { href: "service/faq.html#konditionen" }, "Zahlung, Rücktritt und Kündigung"));
       abschluss.appendChild(konditionen);
-      // Absende-Knopf gehört über form="…" zum Formular „Rechnungsangaben“ links
-      var bestellen = el("button", { type: "submit", form: "rechnung-form", "class": "btn", "data-aktion": "bestellen" }, "Demo-Bestellung absenden");
-      bestellen.disabled = kaufGesperrt || sendet;
-      if (kaufLaedt) bestellen.setAttribute("aria-disabled", "true");
-      abschluss.appendChild(bestellen);
-      abschluss.appendChild(el("p", { "class": "form-meldung", id: "bestell-meldung", role: "status" }));
+      if (BESTELLEN_AKTIV) {
+        // Absende-Knopf gehört über form="…" zum Formular „Rechnungsangaben“ links
+        var bestellen = el("button", { type: "submit", form: "rechnung-form", "class": "btn", "data-aktion": "bestellen" }, "Demo-Bestellung absenden");
+        bestellen.disabled = kaufGesperrt || sendet;
+        if (kaufLaedt) bestellen.setAttribute("aria-disabled", "true");
+        abschluss.appendChild(bestellen);
+        abschluss.appendChild(el("p", { "class": "form-meldung", id: "bestell-meldung", role: "status" }));
+      } else {
+        abschluss.appendChild(el("p", { "class": "korb-demo-hinweis" }, "Bestellen ist in dieser öffentlichen Vorführung abgeschaltet, damit keine persönlichen Daten gespeichert werden."));
+      }
       layout.appendChild(abschluss);
       bereich.appendChild(layout);
       fuelleFormular();
