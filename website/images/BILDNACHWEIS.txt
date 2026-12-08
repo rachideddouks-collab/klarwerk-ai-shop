@@ -2,7 +2,7 @@ Fotos (Pexels-Lizenz, https://www.pexels.com/license/, abgerufen am 30.11.2026; 
 - roboterhand-netz.webp: Titelbild Startseite, Foto von Tara Winstead auf Pexels
 - headset-laptop.webp: Strategie, Foto von Yan Krukau auf Pexels (seit 08.12.2026)
 - checkliste-haken.webp: Governance, Foto von Towfiqu barbhuiya auf Pexels (seit 08.12.2026)
-- glasfaserkabel.webp: Automatisierung, Foto von Brett Sayles auf Pexels (seit 08.12.2026)
+- flipchart-ablauf.webp: Automatisierung, Foto von Dimitri auf Pexels (seit 08.12.2026)
 - tablet-balkendiagramm.webp: Agenten und BI, Foto von Jakub Zerdzicki auf Pexels
 - besprechungsraum-nachtblau.webp: Head of AI, Foto von Max Vakhtbovych auf Pexels (seit 08.12.2026)
 Zu jedem Foto gibt es eine 600 px breite Fassung (name-600.webp).

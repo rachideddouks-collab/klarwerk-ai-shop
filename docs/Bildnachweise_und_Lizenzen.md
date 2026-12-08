@@ -8,7 +8,7 @@ Stand 30.11.2026. Ausführliche Angaben je Foto (Quelle, Original, Bedingungen, 
 | website/images/roboterhand-netz.webp | Startseite (Titelbild) | Tara Winstead | https://www.pexels.com/photo/8386440/ |
 | website/images/headset-laptop.webp | Strategie | Yan Krukau | https://www.pexels.com/photo/8866726/ |
 | website/images/checkliste-haken.webp | Governance (seit 08.12.2026) | Towfiqu barbhuiya | https://www.pexels.com/photo/11412596/ |
-| website/images/glasfaserkabel.webp | Automatisierung (seit 08.12.2026) | Brett Sayles | https://www.pexels.com/photo/5326748/ |
+| website/images/flipchart-ablauf.webp | Automatisierung (seit 08.12.2026) | Dimitri | https://www.pexels.com/photo/29218401/ |
 | website/images/tablet-balkendiagramm.webp | Agenten und BI | Jakub Zerdzicki | https://www.pexels.com/photo/37685036/ |
 | website/images/besprechungsraum-nachtblau.webp | Head of AI (seit 08.12.2026) | Max Vakhtbovych | https://www.pexels.com/photo/6794920/ |
 

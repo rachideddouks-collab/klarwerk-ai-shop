@@ -7,7 +7,7 @@ Für alle sechs Fotos gilt:
 - **Bedingungen:** kostenlos, auch bearbeitet nutzbar, Namensnennung nicht nötig; erkennbare Personen nicht in schlechtem Licht zeigen; keine Empfehlung durch Personen oder Marken andeuten; unveränderte Kopien nicht verkaufen; nicht auf Bildportalen weitergeben; nicht als Teil einer Marke oder eines Firmennamens nutzen
 - **Änderungen (30.11.2026):** Produktbilder auf 16 : 9 zugeschnitten und auf 1200 × 675 px verkleinert, Startbild auf 4 : 3 mit 1200 × 900 px; als WebP (Qualität 82) gespeichert, ohne EXIF-Daten (nur Farbprofil). 16 : 9 und 4 : 3 entsprechen den Seitenverhältnissen, die das Layout schon zeigt. Ausschnitt mittig, außer Roboterarm (oben, damit die Kamera ganz zu sehen ist) und Besprechungsraum (unten, damit der Tisch zu sehen ist). Neues Titelbild (30.11.2026): mittig auf 4 : 3.
 - **Kleine Fassungen (08.12.2026, Design-Audit W2):** Zu jedem Foto gibt es zusätzlich `name-600.webp`, aus der 1200-px-Datei auf 600 px Breite verkleinert (gleicher Ausschnitt), WebP Qualität 80, ohne EXIF; zusammen 91 KB. Die Seiten binden beide Fassungen mit `srcset` ein, der Browser wählt die passende.
-- **Dateigrößen:** Roboterhand 36 KB, Headset 32 KB, Checkliste 18 KB, Glasfaserkabel 89 KB, Tablet 42 KB, Besprechungsraum nachtblau 57 KB (alle unter 300 KB). Strategie, Governance, Automatisierung und Head of AI seit 08.12.2026; die ersetzten Dateien (Serverschränke, Roboterarm, leerer Besprechungsraum) liegen in `archiv/fotos-ersetzt-2026-12-08/`.
+- **Dateigrößen:** Roboterhand 36 KB, Headset 32 KB, Checkliste 18 KB, Flipchart 26 KB, Tablet 42 KB, Besprechungsraum nachtblau 57 KB (alle unter 300 KB). Strategie, Governance, Automatisierung und Head of AI seit 08.12.2026; die ersetzten Dateien (Serverschränke, Roboterarm, leerer Besprechungsraum, Glasfaserkabel) liegen in `archiv/fotos-ersetzt-2026-12-08/`.
 
 ## 1 · Startseite
 | Angabe | Eintrag |
@@ -52,15 +52,16 @@ Für alle sechs Fotos gilt:
 ## 4 · Automatisierung (seit 08.12.2026)
 | Angabe | Eintrag |
 |---|---|
-| Datei | glasfaserkabel.webp (und glasfaserkabel-600.webp) |
+| Datei | flipchart-ablauf.webp (und flipchart-ablauf-600.webp) |
 | Seite | Produktseite Automatisierung und Produktkarte |
-| Quelle | https://www.pexels.com/photo/patch-cables-plugged-in-patch-panel-5326748/ |
-| Urheber | Brett Sayles |
-| Original | 5307 × 3531 px, hochgeladen 10.09.2020 (bilder-original/10-glasfaserkabel.jpg, 1.577.066 Byte, ohne GPS-Daten) |
-| Änderungen | auf 16 : 9 zugeschnitten (mittig), auf 1200 × 675 px verkleinert, WebP Qualität 82, ohne EXIF; 89 KB |
-| Alternativtext | Glasfaserkabel stecken dicht nebeneinander in einem Verteilerfeld, Sinnbild für verbundene Systeme |
-| Rechteprüfung | keine Personen; auf einigen Steckern winzige Herstelleraufdrucke, nur in der Originalauflösung erkennbar, im 1200-px-Bild etwa 4 px hoch und nicht lesbar; Urheber ist eine Einzelperson |
-| Themenbezug | verbundene Leitungen stehen für die Integration von Systemen (LowCode Integration); ersetzt den Roboterarm (Design-Audit W4, Robotik statt Software) |
+| Quelle | https://www.pexels.com/photo/business-strategy-diagram-on-flipchart-29218401/ |
+| Urheber | Dimitri (Profil @diorvv, Einzelperson) |
+| Original | 6000 × 4000 px, hochgeladen 02.11.2024 (bilder-original/12-flipchart-ablauf.jpg, 1.910.888 Byte, ohne GPS-Daten) |
+| Änderungen | auf 16 : 9 zugeschnitten (unteres Bilddrittel ab y = 1590, damit die oberen Rauten mit Handschrift wegfallen), auf 1200 × 675 px verkleinert, WebP Qualität 82, ohne EXIF; 26 KB |
+| Alternativtext | Skizze auf einem Flipchart: Arbeitsschritte, mit Pfeilen zu einem Ablauf verbunden, Sinnbild für einen Ablauf, der automatisiert wird |
+| Rechteprüfung | keine Personen, keine Marken oder Logos; die Handschrift („Problem“, „Solution“) liegt außerhalb des Ausschnitts; Urheber ist eine Einzelperson |
+| Themenbezug | gezeichnete Arbeitsschritte mit Pfeilen: ein Ablauf, wie ihn das Paket automatisiert |
+| Bildstil | Bewusste Ausnahme (Entscheidung am 08.12.2026): Das Flipchart-Papier ist beige, also warm, und füllt den größten Teil des Bildes. Auf Pexels gab es kein Ablaufmotiv in kühlen Tönen ohne Marken, Schrift oder Personen; der Themenbezug hatte Vorrang. |
 | Abgerufen am | 08.12.2026 (Original und Nachweis in bilder-original/, nicht im Repository) |
 
 ## 5 · Agenten und BI
@@ -115,6 +116,11 @@ Für alle sechs Fotos gilt:
 | Suche 08.12.2026: /photo/10473517/ (alte Schlüssel, Ron Lach) | rechtlich sauber, aber altmodisch und sehr dunkel; Symbolmotiv mit schwachem Bezug |
 | Suche 08.12.2026: /photo/7793662/ (Laptop auf Besprechungstisch, Yan Krukau) | zu ähnlich wie das Strategie-Bild |
 | Suche 08.12.2026: Dominosteine, Flussdiagramme auf Papier und Whiteboards | Spielmotiv, Personen oder lesbare Schrift |
+| https://www.pexels.com/photo/patch-cables-plugged-in-patch-panel-5326748/ (Brett Sayles) | 08.12.2026 kurz Automatisierungs-Bild; ersetzt nach der Nachprüfung (B1): zeigt Netzwerktechnik statt Abläufe, kräftiges Türkis, 91 KB; Datei in archiv/fotos-ersetzt-2026-12-08/ |
+| Suche 08.12.2026: /photo/38888711/ (Jakub Zerdzicki) | Handschrift im Notizbuch lesbar, dunkel, unruhig |
+| Suche 08.12.2026: /photo/16094038/, /4425112/ | Markenname „ChatGPT“ bzw. „Samsung“ auf dem Bildschirm |
+| Suche 08.12.2026: /photo/7964526/ | Namen im Organigramm lesbar, Grün statt Blau |
+| Suche 08.12.2026: /photo/3861462/ (ThisIsEngineering) | Firmenkonto |
 
 ## Nachweis beim Herunterladen
 Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
@@ -125,6 +131,6 @@ Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
 - Neues Titelbild: `7-roboterhand-netz_2026-11-30.jpg`, `7-roboterhand-netz-angaben_2026-11-30.jpg`, `seitentext_7-roboterhand-netz_2026-11-30.txt` und `Nachweis_Pexels_8386440_2026-11-30.pdf` (Zusammenstellung).
 
 - Strategie-Bild (08.12.2026): `8-headset-laptop_bildseite_2026-12-08.jpg`, `8-headset-laptop-angaben_2026-12-08.jpg`, `pexels-lizenz_2026-12-08.jpg`, `seitentext_8-headset-laptop_2026-12-08.txt` und `Nachweis_Pexels_8866726_2026-12-08.pdf` (Zusammenstellung).
-- Governance, Automatisierung, Head of AI (08.12.2026): je `<Nr>-<name>_bildseite_2026-12-08.jpg` und `seitentext_<Nr>-<name>_2026-12-08.txt` (9-checkliste-haken, 10-glasfaserkabel, 11-besprechungsraum-nachtblau), dazu `Nachweis_Pexels_11412596_2026-12-08.pdf`, `Nachweis_Pexels_5326748_2026-12-08.pdf`, `Nachweis_Pexels_6794920_2026-12-08.pdf` (je Bildseite mit Angaben und Lizenzseite `pexels-lizenz_2026-12-08.jpg`).
+- Governance, Automatisierung, Head of AI (08.12.2026): je `<Nr>-<name>_bildseite_2026-12-08.jpg` und `seitentext_<Nr>-<name>_2026-12-08.txt` (9-checkliste-haken, 10-glasfaserkabel, 11-besprechungsraum-nachtblau, 12-flipchart-ablauf), dazu `Nachweis_Pexels_11412596_2026-12-08.pdf`, `Nachweis_Pexels_5326748_2026-12-08.pdf`, `Nachweis_Pexels_6794920_2026-12-08.pdf`, `Nachweis_Pexels_29218401_2026-12-08.pdf` (je Bildseite mit Angaben und Lizenzseite `pexels-lizenz_2026-12-08.jpg`).
 
 Urheber, Maße und Upload-Datum auf den Seiten stimmen mit den Tabellen oben überein. Das PDF ist kein Ausdruck der Originalseiten; das Handout nennt PDF als Beispiel für das Speichern („z. B.“).
