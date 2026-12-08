@@ -98,7 +98,7 @@
     .start svg { width: 100%; height: auto; border-radius: 16px; display: block; }
 
     /* 2 · Orientierung */
-    .orient { background: #E4ECF7; border-bottom: 1px solid var(--linie); }
+    .orient { border-bottom: 1px solid var(--linie); } /* Fläche steht in Abschnitt 26 (#orientierung), K9 */
     .orient-liste { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .orient-liste li { background: var(--weiss); border: 1px solid var(--linie); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; align-items: flex-start; }
     .orient-liste h3 { margin: 0 0 8px; }
@@ -475,7 +475,7 @@
     .seite-potenzial .pflicht { color: #9B1C1C; }
     .seite-potenzial input[type=text], .seite-potenzial input[type=email], .seite-potenzial textarea {
       width: 100%; font: inherit; color: var(--text); background: var(--weiss);
-      border: 1px solid #6B7685; border-radius: 4px; padding: 9px 12px;
+      border: 1px solid var(--text-leise); border-radius: 4px; padding: 9px 12px;
     }
     .seite-potenzial textarea { min-height: 80px; resize: vertical; }
     .seite-potenzial input:focus-visible, .seite-potenzial textarea:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
@@ -530,7 +530,7 @@
 
     /* ===== 11 · Ehemalige style-Angaben (übrige Seiten) ===== */
     /* Hinweiszeile im Fußbereich (Fotos, erfundene Daten); schlägt .klein und footer p */
-    footer .klein { color: #C9D6EA; margin-top: 24px; }
+    footer .klein { color: var(--hell-auf-dunkel); margin-top: 24px; } /* Palette statt #C9D6EA, K9 */
     /* Kontaktbox der Startseite ohne Abstand oben */
     .kontakt .kontaktbox { margin-top: 0; }
 
@@ -655,8 +655,8 @@
     /* ===== 13 · Warenkorb: Link im Kopf und Seite warenkorb.html (body.seite-warenkorb) (26.11.2026) ===== */
     /* Kopf: Link sieht aus wie der frühere Knopf; auf der Warenkorb-Seite hell hinterlegt (aktuelle Seite) */
     a.warenkorb { text-decoration: none; }
-    a.warenkorb[aria-current="page"] { background: var(--weiss); color: var(--marke); }
-    a.warenkorb[aria-current="page"] .korb-zahl { background: var(--marke); color: var(--weiss); }
+    /* aktuelle Seite: Rahmen bleibt, Wort unterstrichen wie in der Navigation (kein zweiter gefüllter Knopf, K9) */
+    a.warenkorb[aria-current="page"] .korb-text { text-decoration: underline; text-underline-offset: 6px; }
 
     .seite-warenkorb .korb-bereich { background: var(--weiss); border-bottom: 1px solid var(--linie); }
     .seite-warenkorb #korb h2 { font-size: 28px; margin-bottom: 16px; }
@@ -949,7 +949,7 @@
     .seite-konto label, .korb-rechnung label { display: block; font-weight: 600; margin-bottom: 4px; }
     .seite-konto input, .seite-konto select, .korb-rechnung input, .korb-rechnung select {
       width: 100%; min-height: 44px; font: inherit; color: var(--text); background: var(--weiss);
-      border: 1px solid #6B7685; border-radius: 4px; padding: 9px 12px;
+      border: 1px solid var(--text-leise); border-radius: 4px; padding: 9px 12px;
     }
     .seite-konto input:focus-visible, .seite-konto select:focus-visible, .korb-rechnung input:focus-visible, .korb-rechnung select:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
     .seite-konto .zeile, .korb-rechnung .zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -980,7 +980,7 @@
     .admin-art { display: block; font-size: 14px; font-weight: 400; color: var(--text-leise); }
     .admin-preis {
       width: 9em; min-height: 44px; font: inherit; color: var(--text); background: var(--weiss);
-      border: 1px solid #6B7685; border-radius: 4px; padding: 8px 10px; text-align: right;
+      border: 1px solid var(--text-leise); border-radius: 4px; padding: 8px 10px; text-align: right;
     }
     .admin-preis:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
     .admin-schalter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
