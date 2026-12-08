@@ -1094,3 +1094,7 @@
     .fakten span { display: block; font-size: 14px; line-height: 1.5; color: var(--text-leise); }
     @media (max-width: 860px) { .fakten { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .fakten { gap: 12px; } .fakten li { padding: 12px; } .fakten .fakt-wert { font-size: 20px; } }
+
+    /* ===== 28 · Zwischenüberschriften h2.sub mit Balken (Leistungsübersicht, Service, Rechtsseiten) (Design-Kritik K8, 08.12.2026) ===== */
+    /* gleich wie die 20-px-Überschriften der Produktseiten: „kurzer Balken über jeder h2“ */
+    .service h2.sub::before { content: ""; display: block; width: 56px; height: 4px; background: var(--marke); margin-bottom: 12px; }
