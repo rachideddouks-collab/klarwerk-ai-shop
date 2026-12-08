@@ -252,7 +252,7 @@
     h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
     h2 { font-size: 40px; font-weight: 700; letter-spacing: -0.015em; }
     h3 { letter-spacing: -0.005em; }
-    .produkte h2::before, .orient h2::before, .ueber h2::before, .service h2:not(.sub)::before {
+    .produkte h2::before, .bundles-bereich h2::before, .orient h2::before, .ueber h2::before, .service h2:not(.sub)::before {
       content: ""; display: block; width: 56px; height: 4px; background: var(--marke); margin-bottom: 14px;
     }
 
@@ -565,9 +565,6 @@
     .preis .proz { font-size: 16px; font-weight: 600; }
 
     /* Punkt 5 · Bundles als eigener Abschnitt mit Abstand und sichtbarer Ersparnis */
-    .bundles-kopf { margin-top: 72px; }
-    .bundles-titel { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 10px; }
-    .bundles-titel::before { content: ""; display: block; width: 56px; height: 4px; background: var(--marke); margin-bottom: 14px; }
     .ersparnis {
       align-self: flex-start; background: var(--aktion); color: var(--weiss);
       font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius); margin: 0 0 8px;
@@ -898,7 +895,6 @@
       .raster .karte h3 { font-size: 16px; }
       .karte details.mehr { margin-bottom: 4px; }
       .karte .preis-hinweis { margin-bottom: 12px; }
-      .bundles-kopf { margin-top: 40px; }
       .bundles { margin-top: 24px; gap: 24px; }
       .bundles .karte { padding: 16px; }
       .weiter { margin-top: 24px; }
@@ -1077,3 +1073,11 @@
     /* ===== 25 · A/B-Test: Variante B (body.seite-produkt.ab-b, gesetzt von app.js nach der Einwilligung) (07.12.2026) ===== */
     /* Variante B: im Kaufkasten nur „In den Warenkorb“, ohne den Demo-Knopf „Frage zum Paket?“ (Konzept Tag 51) */
     .seite-produkt.ab-b .kauf-knoepfe [data-demo] { display: none; }
+
+    /* ===== 26 · Startseite: Abschnitte abwechselnd Hellgrau und Weiß, Linie an jeder Grenze (Design-Kritik K2, 08.12.2026) ===== */
+    /* Hellblau bleibt Kontaktbox und Bundle-Hinweis vorbehalten; die IDs gibt es nur auf der Startseite */
+    #orientierung, #bundles, #ueber-uns { background: var(--flaeche); }
+    #produkte, #service, #kontakt { background: var(--weiss); }
+    #orientierung { border-bottom: 0; }
+    #produkte, #bundles, #service, #ueber-uns, #kontakt { border-top: 1px solid var(--linie); border-bottom: 0; }
+    #kontakt { padding-top: 0; }
