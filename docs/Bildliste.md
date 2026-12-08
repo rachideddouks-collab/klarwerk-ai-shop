@@ -6,6 +6,7 @@ Für alle sechs Fotos gilt:
 - **Lizenz:** Pexels-Lizenz, https://www.pexels.com/license/ (gelesen am 30.11.2026)
 - **Bedingungen:** kostenlos, auch bearbeitet nutzbar, Namensnennung nicht nötig; erkennbare Personen nicht in schlechtem Licht zeigen; keine Empfehlung durch Personen oder Marken andeuten; unveränderte Kopien nicht verkaufen; nicht auf Bildportalen weitergeben; nicht als Teil einer Marke oder eines Firmennamens nutzen
 - **Änderungen (30.11.2026):** Produktbilder auf 16 : 9 zugeschnitten und auf 1200 × 675 px verkleinert, Startbild auf 4 : 3 mit 1200 × 900 px; als WebP (Qualität 82) gespeichert, ohne EXIF-Daten (nur Farbprofil). 16 : 9 und 4 : 3 entsprechen den Seitenverhältnissen, die das Layout schon zeigt. Ausschnitt mittig, außer Roboterarm (oben, damit die Kamera ganz zu sehen ist) und Besprechungsraum (unten, damit der Tisch zu sehen ist). Neues Titelbild (30.11.2026): mittig auf 4 : 3.
+- **Kleine Fassungen (08.12.2026, Design-Audit W2):** Zu jedem Foto gibt es zusätzlich `name-600.webp`, aus der 1200-px-Datei auf 600 px Breite verkleinert (gleicher Ausschnitt), WebP Qualität 80, ohne EXIF; zusammen 91 KB. Die Seiten binden beide Fassungen mit `srcset` ein, der Browser wählt die passende.
 - **Dateigrößen:** Roboterhand 36 KB, Headset (Strategie, seit 08.12.2026) 32 KB, Serverschränke 85 KB (seit 08.12.2026, vorher 157 KB), Roboterarm 19 KB, Tablet 42 KB, Besprechungsraum 51 KB (alle unter 300 KB).
 
 ## 1 · Startseite

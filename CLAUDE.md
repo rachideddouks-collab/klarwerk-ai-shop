@@ -70,8 +70,8 @@ Quellen: `docs/Projektanweisungen_Klarwerk-AI.md`, `docs/Designsystem_Stil-C.md`
 - Nur Fotos mit freier Lizenz (bisher Pexels) oder selbst erstellte Grafiken. Keine erkennbaren Personen, keine lesbaren Marken oder Logos, Fotograf muss genannt sein (kein Sammelkonto).
 - Jedes fremde Bild steht vor dem Einbau in `docs/Bildliste.md` (Datei, Seite, Quelle, Urheber, Lizenz, Bedingungen, Änderungen, Alternativtext, Abgerufen am) und auf der Seite `bildnachweis.html`. Diese Seite ist im Fußbereich jeder Seite verlinkt.
 - Originale und Lizenz-Nachweise (PDF der Bild- und Lizenzseite) liegen in `bilder-original/`; der Ordner ist in `.gitignore` und kommt nie ins Repository.
-- Format: WebP, doppelte Anzeigebreite (1200 px breit), höchstens 300 KB, ohne Standort- und EXIF-Daten. Seitenverhältnis passend zum Layout zuschneiden.
-- Im HTML: aussagekräftiger Alternativtext (rein schmückende Bilder `alt=""`), `width` und `height`, `loading="lazy"` für alles unterhalb des ersten sichtbaren Bereichs; das Titelbild lädt sofort (`fetchpriority="high"`).
+- Format: WebP, doppelte Anzeigebreite (1200 px breit), höchstens 300 KB, ohne Standort- und EXIF-Daten. Seitenverhältnis passend zum Layout zuschneiden. Zusätzlich eine 600-px-Fassung (`name-600.webp`, aus der 1200-px-Datei verkleinert, WebP Qualität 80) für kleine Anzeigen.
+- Im HTML: aussagekräftiger Alternativtext (rein schmückende Bilder `alt=""`), `width` und `height`, `srcset` mit 600w und 1200w und passendem `sizes` (`src` bleibt die 1200-px-Datei), `loading="lazy"` für alles unterhalb des ersten sichtbaren Bereichs; das Titelbild lädt sofort (`fetchpriority="high"`).
 - Bilder liegen in `website/images/` und werden nie von fremden Servern geladen.
 
 ## Vorschau
