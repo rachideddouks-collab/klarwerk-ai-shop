@@ -8,7 +8,7 @@ Methode wie im ersten Audit: automatische Messung (seitliches Scrollen, Schriftg
 
 - **Messung ohne Befund:** kein seitliches Scrollen, keine Schrift außerhalb der sechs Größen, kein Kontrast unter AA, jede Seite mit genau einer h1 und ohne Überschriftensprung, alle Bilder mit Alternativtext, keine fehlenden Dateien oder Links, keine Konsolenfehler, 16 Regeln für sichtbaren Tastaturfokus.
 - **Erledigt seit dem ersten Audit:** C1, W1 bis W7, N1 bis N4, N6, N7.
-- **Warum nicht 10:** Impressum und Datenschutz sind weiter Platzhalter (C2, für die Demo gewollt); das Automatisierungsfoto ist eine dokumentierte Ausnahme von der Farbregel (B1).
+- **Warum nicht 10:** Impressum und Datenschutz sind weiter Platzhalter (C2, für die Demo gewollt); das Automatisierungsfoto ist eine dokumentierte Ausnahme von der Farbregel (B1). B1 bis B3 sind erledigt; als Demo-Shop gemessen bleibt nichts offen.
 
 ## Offene Punkte
 
@@ -16,9 +16,9 @@ Methode wie im ersten Audit: automatische Messung (seitliches Scrollen, Schriftg
 |---|---|---|---|
 | C2 | Impressum und Datenschutzerklärung sind Platzhalter. | Für die Demo gewollt; vor echtem Betrieb Pflicht. | Für die Demo so lassen. Keine Rechtsberatung. |
 | B1 | **Erledigt am 08.12.2026:** `glasfaserkabel.webp` (Netzwerktechnik statt Abläufe, kräftiges Türkis, 91 KB) ersetzt durch `flipchart-ablauf.webp` (Ablaufskizze, 26 KB). Bewusste Ausnahme von der Bildregel: Das Papier ist beige; ein Ablaufmotiv in kühlen Tönen ohne Marken, Schrift oder Personen gab es auf Pexels nicht. | – | – |
-| B2 | Head of AI am Handy (3 : 1): Die Sessel sind unten angeschnitten, Tisch und Raum bleiben erkennbar. | Gering | Optional `object-position` für dieses Bild am Handy etwas tiefer setzen. |
-| B3 | `potenzial-check.html`: Auswahlkreise „Online / Vor Ort“ sind 18 × 18 px. Die Beschriftung ist anklickbar (242 × 26 px), WCAG 2.5.8 ist damit erfüllt. | Gering | Optional Kreise auf 20 px vergrößern. |
-| N5 | Nur WebP, kein AVIF. | Gering | Weglassen; Gewinn bei Dateien unter 100 KB klein. |
+| B2 | **Erledigt am 08.12.2026:** Am Handy (3 : 1) zeigt der Ausschnitt jetzt die Sessel (Head of AI, `object-position: 50% 85%`) bzw. die Ablaufkette (Automatisierung, `50% 15%`). | – | – |
+| B3 | **Erledigt am 08.12.2026:** Auswahlkreise auf `potenzial-check.html` von 18 auf 20 px vergrößert. | – | – |
+| N5 | Nur WebP, kein AVIF. | Gering | Bewusst weggelassen: Alle Fotos liegen unter 60 KB, der Gewinn wäre klein. |
 
 ## Bilder gegen die Bildstil-Regel
 

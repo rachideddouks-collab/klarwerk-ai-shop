@@ -482,7 +482,7 @@
     .seite-potenzial textarea { min-height: 80px; resize: vertical; }
     .seite-potenzial input:focus-visible, .seite-potenzial textarea:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
     .seite-potenzial .opt { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin-bottom: 8px; }
-    .seite-potenzial .opt input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--aktion); flex: none; }
+    .seite-potenzial .opt input { margin-top: 2px; width: 20px; height: 20px; accent-color: var(--aktion); flex: none; }
     .seite-potenzial .zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
     .seite-potenzial .aktionen { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
@@ -631,6 +631,9 @@
     /* Handy: Produktbild flacher, damit der Warenkorb-Knopf früher erscheint */
     @media (max-width: 560px) {
       .seite-produkt .produkt-kopf .bild { aspect-ratio: 3 / 1; }
+      /* Ausschnitt so wählen, dass das Motiv aus dem Alternativtext zu sehen ist: Tisch mit Sesseln; Ablaufkette mit Pfeilen */
+      .seite-produkt .produkt-kopf .bild[src$="besprechungsraum-nachtblau.webp"] { object-position: 50% 85%; }
+      .seite-produkt .produkt-kopf .bild[src$="flipchart-ablauf.webp"] { object-position: 50% 15%; }
     }
 
     /* Startseite: Produktname als Link (bleibt Überschrift in Nachtblau, Unterstreichung zeigt den Link) */
