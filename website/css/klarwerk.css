@@ -599,7 +599,6 @@
     /* Punkt 11 · Handy: Bilder flacher, Seite kürzer */
     @media (max-width: 560px) {
       .karte .bild { aspect-ratio: 2 / 1; }
-      .start img { aspect-ratio: 16 / 9; }
     }
 
     @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
@@ -885,7 +884,7 @@
       .start-knoepfe { margin-top: 16px; }
       .start-knoepfe .btn { width: 100%; }
       .start .wrap { gap: 24px; }
-      .start img { aspect-ratio: 4 / 3; width: 100%; max-width: 280px; margin: 0 auto; }
+      .start img { aspect-ratio: 2 / 1; width: 100%; object-position: center 60%; } /* Design-Kritik K6: volle Breite, flach wie die Kartenbilder */
       .orient-liste { margin-top: 16px; gap: 12px; }
       .orient-liste li { padding: 16px; }
 
