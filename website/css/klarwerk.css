@@ -1098,3 +1098,8 @@
     /* ===== 28 · Zwischenüberschriften h2.sub mit Balken (Leistungsübersicht, Service, Rechtsseiten) (Design-Kritik K8, 08.12.2026) ===== */
     /* gleich wie die 20-px-Überschriften der Produktseiten: „kurzer Balken über jeder h2“ */
     .service h2.sub::before { content: ""; display: block; width: 56px; height: 4px; background: var(--marke); margin-bottom: 12px; }
+
+    /* ===== 29 · Bundle-Karten: Ersparnis-Etikett oben neben der Kategorie (Design-Kritik K4, 08.12.2026) ===== */
+    /* der Vorteil wird zuerst gelesen; bei wenig Platz rutscht das Etikett in die nächste Zeile */
+    .bundle-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 8px; }
+    .bundle-kopf .kat, .bundle-kopf .ersparnis { margin: 0; }
