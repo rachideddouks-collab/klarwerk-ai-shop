@@ -164,6 +164,8 @@
     .tabelle th, .tabelle td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--linie); }
     .tabelle thead th { background: var(--marke); color: var(--weiss); font-weight: 600; }
     .tabelle tbody th { font-weight: 600; color: var(--marke); }
+    /* Links in Tabellen: 2 px Polster oben und unten vergrößert die Tippfläche auf 26 px, ohne die Zeilen zu verschieben (Design-Audit N3) */
+    .tabelle th a, .tabelle td a { padding-block: 2px; }
     details { border: 1px solid var(--linie); border-radius: var(--radius); background: var(--flaeche); margin-bottom: 10px; }
     summary { cursor: pointer; padding: 14px 18px; font-weight: 600; color: var(--marke); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
     summary::-webkit-details-marker { display: none; }
