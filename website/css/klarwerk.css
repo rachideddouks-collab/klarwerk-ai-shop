@@ -776,7 +776,7 @@
     .seite-potenzial .beispiel-ergebnis { padding: 0; scroll-margin-top: 96px; }
     .seite-potenzial .doc .prioritaet { list-style: none; counter-reset: stufe; max-width: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
     .seite-potenzial .doc .prioritaet > li { counter-increment: stufe; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 24px; align-items: start; margin: 0; background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--marke); border-radius: var(--radius); padding: 16px 20px; }
-    .seite-potenzial .prioritaet h3 { font-size: 18px; font-weight: 700; color: var(--marke); margin: 0; }
+    .seite-potenzial .prioritaet h3 { font-size: 20px; font-weight: 700; color: var(--marke); margin: 0; }
     .seite-potenzial .prioritaet h3::before { content: counter(stufe) " · "; }
     .seite-potenzial .doc .prioritaet ul { list-style: none; max-width: none; margin: 0; padding: 0; }
     .seite-potenzial .doc .prioritaet ul li { margin: 0; overflow-wrap: break-word; }
