@@ -7,7 +7,7 @@ Für alle sechs Fotos gilt:
 - **Bedingungen:** kostenlos, auch bearbeitet nutzbar, Namensnennung nicht nötig; erkennbare Personen nicht in schlechtem Licht zeigen; keine Empfehlung durch Personen oder Marken andeuten; unveränderte Kopien nicht verkaufen; nicht auf Bildportalen weitergeben; nicht als Teil einer Marke oder eines Firmennamens nutzen
 - **Änderungen (30.11.2026):** Produktbilder auf 16 : 9 zugeschnitten und auf 1200 × 675 px verkleinert, Startbild auf 4 : 3 mit 1200 × 900 px; als WebP (Qualität 82) gespeichert, ohne EXIF-Daten (nur Farbprofil). 16 : 9 und 4 : 3 entsprechen den Seitenverhältnissen, die das Layout schon zeigt. Ausschnitt mittig, außer Roboterarm (oben, damit die Kamera ganz zu sehen ist) und Besprechungsraum (unten, damit der Tisch zu sehen ist). Neues Titelbild (30.11.2026): mittig auf 4 : 3.
 - **Kleine Fassungen (08.12.2026, Design-Audit W2):** Zu jedem Foto gibt es zusätzlich `name-600.webp`, aus der 1200-px-Datei auf 600 px Breite verkleinert (gleicher Ausschnitt), WebP Qualität 80, ohne EXIF; zusammen 91 KB. Die Seiten binden beide Fassungen mit `srcset` ein, der Browser wählt die passende.
-- **Dateigrößen:** Roboterhand 36 KB, Headset (Strategie, seit 08.12.2026) 32 KB, Serverschränke 85 KB (seit 08.12.2026, vorher 157 KB), Roboterarm 19 KB, Tablet 42 KB, Besprechungsraum 51 KB (alle unter 300 KB).
+- **Dateigrößen:** Roboterhand 36 KB, Headset 32 KB, Checkliste 18 KB, Glasfaserkabel 89 KB, Tablet 42 KB, Besprechungsraum nachtblau 57 KB (alle unter 300 KB). Strategie, Governance, Automatisierung und Head of AI seit 08.12.2026; die ersetzten Dateien (Serverschränke, Roboterarm, leerer Besprechungsraum) liegen in `archiv/fotos-ersetzt-2026-12-08/`.
 
 ## 1 · Startseite
 | Angabe | Eintrag |
@@ -30,35 +30,38 @@ Für alle sechs Fotos gilt:
 | Urheber | Yan Krukau |
 | Original | 6000 × 4000 px, hochgeladen 23.07.2021 (bilder-original/8-headset-laptop.jpg, 1.383.776 Byte, ohne GPS-Daten) |
 | Änderungen | auf 16 : 9 zugeschnitten (Ausschnitt etwas über der Mitte, damit das Mikrofon ganz zu sehen ist), auf 1200 × 675 px verkleinert, WebP Qualität 82, ohne EXIF; 32 KB |
-| Alternativtext | Headset hängt an einem aufgeklappten Laptop auf einem Besprechungstisch |
+| Alternativtext | Headset hängt an einem aufgeklappten Laptop auf einem Besprechungstisch, Sinnbild für Kundengespräche per Sprache und Chat (Paketbezug seit 08.12.2026, Design-Audit N7) |
 | Rechteprüfung | keine Personen; in der Vergrößerung kein Logo an Headset und Laptop; keine lesbare Schrift; Urheber ist eine Einzelperson |
 | Themenbezug | Headset steht für Kundenkontakt (Conversational AI); ersetzt die Planungstafel (Design-Audit 08.12.2026, C1) |
 | Abgerufen am | 08.12.2026 (Original und Nachweis in bilder-original/, nicht im Repository) |
 
-## 3 · Governance
+## 3 · Governance (seit 08.12.2026)
 | Angabe | Eintrag |
 |---|---|
-| Datei | serverschraenke-gang.webp |
+| Datei | checkliste-haken.webp (und checkliste-haken-600.webp) |
 | Seite | Produktseite Governance und Produktkarte |
-| Quelle | https://www.pexels.com/photo/server-racks-on-data-center-4508751/ |
-| Urheber | Brett Sayles |
-| Original | 5568 × 3712 px, hochgeladen 29.05.2020 |
-| Alternativtext | Gang zwischen verschlossenen Serverschränken in einem Rechenzentrum |
-| Rechteprüfung | keine Personen; in der Vergrößerung keine lesbaren Logos an Schränken oder Gerätewagen |
-| Änderungen (08.12.2026) | aus dem Original neu gespeichert (Design-Audit W7): gleicher 16 : 9-Ausschnitt, vor dem Verkleinern leicht weichgezeichnet (Gauß, Radius 2 px am Original, entfernt Bildrauschen), WebP Qualität 75, ohne EXIF; 85 KB statt 157 KB, bei normaler Größe kein sichtbarer Unterschied |
-| Abgerufen am | 30.11.2026 (Original in bilder-original/, nicht im Repository) |
+| Quelle | https://www.pexels.com/photo/a-marker-near-checked-circles-on-white-paper-11412596/ |
+| Urheber | Towfiqu barbhuiya |
+| Original | 4928 × 3288 px, hochgeladen 09.03.2022 (bilder-original/9-checkliste-haken.jpg, 806.973 Byte, ohne GPS-Daten) |
+| Änderungen | auf 16 : 9 zugeschnitten (unterer Bildteil, damit das unterste Häkchen ganz zu sehen ist), auf 1200 × 675 px verkleinert, WebP Qualität 82, ohne EXIF; 18 KB |
+| Alternativtext | Checkliste mit abgehakten Kreisen und einem Filzstift, Sinnbild für den Compliance-Check |
+| Rechteprüfung | keine Personen; Stift ohne Aufdruck (in der Vergrößerung geprüft); keine Schrift; Urheber ist eine Einzelperson |
+| Themenbezug | Prüfen und Abhaken steht für Compliance-Check und Regeln; ersetzt die Serverschränke (Design-Audit N1, zeigten Technik statt Regeln) |
+| Abgerufen am | 08.12.2026 (Original und Nachweis in bilder-original/, nicht im Repository) |
 
-## 4 · Automatisierung
+## 4 · Automatisierung (seit 08.12.2026)
 | Angabe | Eintrag |
 |---|---|
-| Datei | roboterarm-greifer.webp |
+| Datei | glasfaserkabel.webp (und glasfaserkabel-600.webp) |
 | Seite | Produktseite Automatisierung und Produktkarte |
-| Quelle | https://www.pexels.com/photo/close-up-shot-of-a-robotic-device-8439084/ |
-| Urheber | Pavel Danilyuk |
-| Original | 5192 × 3466 px, hochgeladen 22.06.2021 |
-| Alternativtext | Greifer eines Roboterarms mit aufgesetzter Kamera |
-| Rechteprüfung | keine Personen; in der Vergrößerung kein Logo |
-| Abgerufen am | 30.11.2026 (Original in bilder-original/, nicht im Repository) |
+| Quelle | https://www.pexels.com/photo/patch-cables-plugged-in-patch-panel-5326748/ |
+| Urheber | Brett Sayles |
+| Original | 5307 × 3531 px, hochgeladen 10.09.2020 (bilder-original/10-glasfaserkabel.jpg, 1.577.066 Byte, ohne GPS-Daten) |
+| Änderungen | auf 16 : 9 zugeschnitten (mittig), auf 1200 × 675 px verkleinert, WebP Qualität 82, ohne EXIF; 89 KB |
+| Alternativtext | Glasfaserkabel stecken dicht nebeneinander in einem Verteilerfeld, Sinnbild für verbundene Systeme |
+| Rechteprüfung | keine Personen; auf einigen Steckern winzige Herstelleraufdrucke, nur in der Originalauflösung erkennbar, im 1200-px-Bild etwa 4 px hoch und nicht lesbar; Urheber ist eine Einzelperson |
+| Themenbezug | verbundene Leitungen stehen für die Integration von Systemen (LowCode Integration); ersetzt den Roboterarm (Design-Audit W4, Robotik statt Software) |
+| Abgerufen am | 08.12.2026 (Original und Nachweis in bilder-original/, nicht im Repository) |
 
 ## 5 · Agenten und BI
 | Angabe | Eintrag |
@@ -68,21 +71,23 @@ Für alle sechs Fotos gilt:
 | Quelle | https://www.pexels.com/photo/businessman-analyzing-data-on-digital-tablet-37685036/ |
 | Urheber | Jakub Zerdzicki |
 | Original | 3100 × 1843 px, hochgeladen 20.05.2026 |
-| Alternativtext | Finger zeigt auf ein Balkendiagramm auf einem Tablet |
+| Alternativtext | Finger zeigt auf ein Balkendiagramm auf einem Tablet, Sinnbild für Kennzahlen auf Abruf (Paketbezug seit 08.12.2026, Design-Audit N7) |
 | Rechteprüfung | nur Hände, Person nicht erkennbar; Schrift im Hintergrund unscharf und nicht lesbar |
 | Abgerufen am | 30.11.2026 (Original in bilder-original/, nicht im Repository) |
 
-## 6 · Head of AI
+## 6 · Head of AI (seit 08.12.2026)
 | Angabe | Eintrag |
 |---|---|
-| Datei | besprechungsraum-leer.webp |
+| Datei | besprechungsraum-nachtblau.webp (und besprechungsraum-nachtblau-600.webp) |
 | Seite | Produktseite Head of AI und Produktkarte |
-| Quelle | https://www.pexels.com/photo/modern-conference-room-with-blank-screen-38816547/ |
-| Urheber | Jakub Zerdzicki |
-| Original | 3000 × 2000 px, hochgeladen 01.08.2026 |
-| Alternativtext | Leerer Besprechungsraum mit Holztisch, Stühlen und weißem Bildschirm |
-| Rechteprüfung | keine Personen, keine Marken |
-| Abgerufen am | 30.11.2026 (Original in bilder-original/, nicht im Repository) |
+| Quelle | https://www.pexels.com/photo/contemporary-workspace-with-blue-seats-and-table-6794920/ |
+| Urheber | Max Vakhtbovych |
+| Original | 7360 × 4912 px, hochgeladen 11.02.2021 (bilder-original/11-besprechungsraum-nachtblau.jpg, 3.451.923 Byte, ohne GPS-Daten) |
+| Änderungen | auf 16 : 9 zugeschnitten (unterer Bildteil, ohne Lüftungsgitter an der Decke), auf 1200 × 675 px verkleinert, WebP Qualität 82, ohne EXIF; 57 KB |
+| Alternativtext | Kleiner Besprechungsraum mit nachtblauen Wänden, weißem Tisch und vier Sesseln, Sinnbild für die regelmäßige Steuerungsrunde |
+| Rechteprüfung | keine Personen, keine Marken oder Schrift (in der Vergrößerung geprüft); Innenraum ohne erkennbares Kunstwerk; Urheber ist eine Einzelperson |
+| Themenbezug | kleine Runde auf Augenhöhe steht für die Steuerung der KI-Vorhaben; Nachtblau passt zur Palette; ersetzt den leeren Raum in Froschperspektive (Design-Audit N2) |
+| Abgerufen am | 08.12.2026 (Original und Nachweis in bilder-original/, nicht im Repository) |
 
 ## Verworfen
 | Foto | Grund |
@@ -101,6 +106,15 @@ Für alle sechs Fotos gilt:
 | Strategie-Suche 08.12.2026: /photo/7658196/, /7658191/ (Pavel Danilyuk) | Diagramm mit „© Deutsches Aktieninstitut e.V.“ und Unterschrift lesbar |
 | Strategie-Suche 08.12.2026: /photo/7709281/ (MART PRODUCTION), /6804093/ (cottonbro studio), /9052532/ (SHVETS production) | Firmen- bzw. Studiokonto |
 | Strategie-Suche 08.12.2026: /photo/27098357/ (Schach, Doğan Alpaslan Demir) | rechtlich sauber, aber ohne Bezug zum Paket (Symbolmotiv) |
+| https://www.pexels.com/photo/server-racks-on-data-center-4508751/ (Brett Sayles) | bis 08.12.2026 Governance-Bild; ersetzt, weil es Technik statt Regeln zeigt (Design-Audit N1); Datei in archiv/fotos-ersetzt-2026-12-08/ |
+| https://www.pexels.com/photo/close-up-shot-of-a-robotic-device-8439084/ (Pavel Danilyuk) | bis 08.12.2026 Automatisierungs-Bild; ersetzt, weil Robotik statt Software-Automatisierung (Design-Audit W4); Datei in archiv/fotos-ersetzt-2026-12-08/ |
+| https://www.pexels.com/photo/modern-conference-room-with-blank-screen-38816547/ (Jakub Zerdzicki) | bis 08.12.2026 Head-of-AI-Bild; ersetzt wegen Froschperspektive und Weitwinkelverzerrung (Bildstil-Regel, Design-Audit N2); Datei in archiv/fotos-ersetzt-2026-12-08/ |
+| Suche 08.12.2026: /photo/38888656/ (Kanban-Tafel, Jakub Zerdzicki) | lesbarer englischer Text, warme Rot- und Orangetöne |
+| Suche 08.12.2026: /photo/7948041/ (RDNE Stock project), /8453806/ (cottonbro studio) | Firmen- bzw. Studiokonto |
+| Suche 08.12.2026: /photo/34293528/, /4502977/ (Ordner im Regal) | Markenlogo auf den Ordnerrücken |
+| Suche 08.12.2026: /photo/10473517/ (alte Schlüssel, Ron Lach) | rechtlich sauber, aber altmodisch und sehr dunkel; Symbolmotiv mit schwachem Bezug |
+| Suche 08.12.2026: /photo/7793662/ (Laptop auf Besprechungstisch, Yan Krukau) | zu ähnlich wie das Strategie-Bild |
+| Suche 08.12.2026: Dominosteine, Flussdiagramme auf Papier und Whiteboards | Spielmotiv, Personen oder lesbare Schrift |
 
 ## Nachweis beim Herunterladen
 Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
@@ -111,5 +125,6 @@ Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
 - Neues Titelbild: `7-roboterhand-netz_2026-11-30.jpg`, `7-roboterhand-netz-angaben_2026-11-30.jpg`, `seitentext_7-roboterhand-netz_2026-11-30.txt` und `Nachweis_Pexels_8386440_2026-11-30.pdf` (Zusammenstellung).
 
 - Strategie-Bild (08.12.2026): `8-headset-laptop_bildseite_2026-12-08.jpg`, `8-headset-laptop-angaben_2026-12-08.jpg`, `pexels-lizenz_2026-12-08.jpg`, `seitentext_8-headset-laptop_2026-12-08.txt` und `Nachweis_Pexels_8866726_2026-12-08.pdf` (Zusammenstellung).
+- Governance, Automatisierung, Head of AI (08.12.2026): je `<Nr>-<name>_bildseite_2026-12-08.jpg` und `seitentext_<Nr>-<name>_2026-12-08.txt` (9-checkliste-haken, 10-glasfaserkabel, 11-besprechungsraum-nachtblau), dazu `Nachweis_Pexels_11412596_2026-12-08.pdf`, `Nachweis_Pexels_5326748_2026-12-08.pdf`, `Nachweis_Pexels_6794920_2026-12-08.pdf` (je Bildseite mit Angaben und Lizenzseite `pexels-lizenz_2026-12-08.jpg`).
 
 Urheber, Maße und Upload-Datum auf den Seiten stimmen mit den Tabellen oben überein. Das PDF ist kein Ausdruck der Originalseiten; das Handout nennt PDF als Beispiel für das Speichern („z. B.“).

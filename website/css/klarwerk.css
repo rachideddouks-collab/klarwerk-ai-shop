@@ -631,17 +631,12 @@
     /* Handy: Produktbild flacher, damit der Warenkorb-Knopf früher erscheint */
     @media (max-width: 560px) {
       .seite-produkt .produkt-kopf .bild { aspect-ratio: 3 / 1; }
-      /* Ausschnitt so wählen, dass zu sehen ist, was der Alternativtext nennt: Tisch und Stühle; Kamera und Greifer */
-      .seite-produkt .produkt-kopf .bild[src$="besprechungsraum-leer.webp"] { object-position: 50% 100%; }
-      .seite-produkt .produkt-kopf .bild[src$="roboterarm-greifer.webp"] { aspect-ratio: 5 / 2; object-position: 50% 15%; }
     }
 
     /* Startseite: Produktname als Link (bleibt Überschrift in Nachtblau, Unterstreichung zeigt den Link) */
     .karte h3 a { color: var(--marke); text-decoration: underline; text-decoration-thickness: 1px; }
     .karte h3 a:hover, .karte h3 a:focus-visible { color: var(--aktion); text-decoration-thickness: 2px; }
     .karte .bild-link { display: block; }
-    /* Foto Roboterarm: Kamera sitzt am oberen Rand; bei engerem Zuschnitt (2 : 1) oben ausrichten statt mittig */
-    img.bild[src$="roboterarm-greifer.webp"] { object-position: 50% 0; }
 
     /* Kurzname über der Überschrift, Hinweise unter den drei Abschnitten, Vergleich Workshop und Strategie-Paket */
     .seite-produkt .seitenband .kat { color: var(--hell-auf-dunkel); margin-bottom: 4px; }

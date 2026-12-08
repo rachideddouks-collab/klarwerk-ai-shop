@@ -1,10 +1,11 @@
 Fotos (Pexels-Lizenz, https://www.pexels.com/license/, abgerufen am 30.11.2026; zugeschnitten, verkleinert, als WebP gespeichert):
 - roboterhand-netz.webp: Titelbild Startseite, Foto von Tara Winstead auf Pexels
 - headset-laptop.webp: Strategie, Foto von Yan Krukau auf Pexels (seit 08.12.2026)
-- serverschraenke-gang.webp: Governance, Foto von Brett Sayles auf Pexels
-- roboterarm-greifer.webp: Automatisierung, Foto von Pavel Danilyuk auf Pexels
+- checkliste-haken.webp: Governance, Foto von Towfiqu barbhuiya auf Pexels (seit 08.12.2026)
+- glasfaserkabel.webp: Automatisierung, Foto von Brett Sayles auf Pexels (seit 08.12.2026)
 - tablet-balkendiagramm.webp: Agenten und BI, Foto von Jakub Zerdzicki auf Pexels
-- besprechungsraum-leer.webp: Head of AI, Foto von Jakub Zerdzicki auf Pexels
+- besprechungsraum-nachtblau.webp: Head of AI, Foto von Max Vakhtbovych auf Pexels (seit 08.12.2026)
+Zu jedem Foto gibt es eine 600 px breite Fassung (name-600.webp).
 
 Selbst erstellt (SVG):
 - team-1..4.svg: illustrierte Avatare der erfundenen Teammitglieder, erstellt am 26.11.2026

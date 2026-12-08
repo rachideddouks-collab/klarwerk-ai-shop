@@ -7,12 +7,12 @@ Stand 30.11.2026. Ausführliche Angaben je Foto (Quelle, Original, Bedingungen, 
 |---|---|---|---|
 | website/images/roboterhand-netz.webp | Startseite (Titelbild) | Tara Winstead | https://www.pexels.com/photo/8386440/ |
 | website/images/headset-laptop.webp | Strategie | Yan Krukau | https://www.pexels.com/photo/8866726/ |
-| website/images/serverschraenke-gang.webp | Governance | Brett Sayles | https://www.pexels.com/photo/4508751/ |
-| website/images/roboterarm-greifer.webp | Automatisierung | Pavel Danilyuk | https://www.pexels.com/photo/8439084/ |
+| website/images/checkliste-haken.webp | Governance (seit 08.12.2026) | Towfiqu barbhuiya | https://www.pexels.com/photo/11412596/ |
+| website/images/glasfaserkabel.webp | Automatisierung (seit 08.12.2026) | Brett Sayles | https://www.pexels.com/photo/5326748/ |
 | website/images/tablet-balkendiagramm.webp | Agenten und BI | Jakub Zerdzicki | https://www.pexels.com/photo/37685036/ |
-| website/images/besprechungsraum-leer.webp | Head of AI | Jakub Zerdzicki | https://www.pexels.com/photo/38816547/ |
+| website/images/besprechungsraum-nachtblau.webp | Head of AI (seit 08.12.2026) | Max Vakhtbovych | https://www.pexels.com/photo/6794920/ |
 
-Alle sechs Fotos am 30.11.2026 abgerufen (Strategie-Foto am 08.12.2026 ersetzt), zugeschnitten, verkleinert und als WebP ohne EXIF-Daten gespeichert. Originale und Lizenz-Nachweise liegen in `bilder-original/` (in `.gitignore`, nicht im Repository).
+Alle sechs Fotos am 30.11.2026 abgerufen (Strategie, Governance, Automatisierung und Head of AI am 08.12.2026 ersetzt, die alten Dateien liegen in `archiv/`), zugeschnitten, verkleinert und als WebP ohne EXIF-Daten gespeichert. Originale und Lizenz-Nachweise liegen in `bilder-original/` (in `.gitignore`, nicht im Repository).
 
 ## Selbst erstellt
 | Datei | Quelle | Lizenz |
