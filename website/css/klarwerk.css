@@ -1081,3 +1081,12 @@
     #orientierung { border-bottom: 0; }
     #produkte, #bundles, #service, #ueber-uns, #kontakt { border-top: 1px solid var(--linie); border-bottom: 0; }
     #kontakt { padding-top: 0; }
+
+    /* ===== 27 · Startseite, Service: vier Faktenkacheln (Design-Kritik K5, 08.12.2026) ===== */
+    /* Aussehen wie die Service-Zusagen (.versprechen) auf service/index.html; Wert groß, Erklärung klein */
+    .fakten { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .fakten li { background: var(--flaeche); border: 1px solid var(--linie); border-top: 4px solid var(--marke); border-radius: var(--radius); padding: 16px; }
+    .fakten .fakt-wert { display: block; font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--marke); margin-bottom: 4px; }
+    .fakten span { display: block; font-size: 14px; line-height: 1.5; color: var(--text-leise); }
+    @media (max-width: 860px) { .fakten { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .fakten { gap: 12px; } .fakten li { padding: 12px; } .fakten .fakt-wert { font-size: 20px; } }
