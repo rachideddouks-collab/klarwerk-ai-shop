@@ -28,7 +28,7 @@ Klarwerk-AI/
 │   ├── css/klarwerk.css
 │   ├── js/ (app.js: Handy-Menü, Produktliste mit Preisen, Warenkorb und Warenkorb-Seite, alle Seiten; lädt Preise aus Supabase · reifegrad-test.js · potenzial-check.js · konto.js · admin.js · supabase-config.js: Project URL und Publishable Key · vendor/: supabase-2.120.0.js und LICENSE-supabase.txt; seit 02.12.2026)
 │   ├── fonts/ (SourceSans3.ttf, OFL.txt)
-│   ├── images/ (sechs Pexels-Fotos als .webp, team-1..4.svg, favicon.svg, BILDNACHWEIS.txt; start.svg und produkt-1..5.svg nicht mehr eingebunden)
+│   ├── images/ (sechs Pexels-Fotos als .webp, team-1..4.svg, favicon.svg, BILDNACHWEIS.txt; frühere start.svg und produkt-1..5.svg seit 08.12.2026 in archiv/svg-bilder-bis-2026-11-30/)
 │   ├── orientierung/ (reifegrad-test.html, potenzial-check.html)
 │   ├── leistungen/ (index.html: Übersicht mit Links auf die Produktseiten und Zusatzleistungen)
 │   ├── produkte/ (strategie.html, governance.html, automatisierung.html, agenten-bi.html, head-of-ai.html; seit 26.11.2026)

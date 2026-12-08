@@ -19,7 +19,7 @@ Alle sechs Fotos am 30.11.2026 abgerufen (Strategie-Foto am 08.12.2026 ersetzt),
 |---|---|---|
 | website/images/favicon.svg | selbst erstellt | frei von Rechten Dritter |
 | website/images/team-1..4.svg | selbst erstellt (26.11.2026) | frei von Rechten Dritter |
-| website/images/start.svg, produkt-1..5.svg | selbst erstellt (bis 30.11.2026 Titel- und Produktbilder, jetzt nicht mehr eingebunden) | frei von Rechten Dritter |
+| archiv/svg-bilder-bis-2026-11-30/start.svg, produkt-1..5.svg | selbst erstellt (bis 30.11.2026 Titel- und Produktbilder; seit 08.12.2026 im Archiv, nicht mehr veröffentlicht) | frei von Rechten Dritter |
 
 ## Schrift
 | Datei | Quelle | Lizenz |

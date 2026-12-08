@@ -6,7 +6,7 @@ Für alle sechs Fotos gilt:
 - **Lizenz:** Pexels-Lizenz, https://www.pexels.com/license/ (gelesen am 30.11.2026)
 - **Bedingungen:** kostenlos, auch bearbeitet nutzbar, Namensnennung nicht nötig; erkennbare Personen nicht in schlechtem Licht zeigen; keine Empfehlung durch Personen oder Marken andeuten; unveränderte Kopien nicht verkaufen; nicht auf Bildportalen weitergeben; nicht als Teil einer Marke oder eines Firmennamens nutzen
 - **Änderungen (30.11.2026):** Produktbilder auf 16 : 9 zugeschnitten und auf 1200 × 675 px verkleinert, Startbild auf 4 : 3 mit 1200 × 900 px; als WebP (Qualität 82) gespeichert, ohne EXIF-Daten (nur Farbprofil). 16 : 9 und 4 : 3 entsprechen den Seitenverhältnissen, die das Layout schon zeigt. Ausschnitt mittig, außer Roboterarm (oben, damit die Kamera ganz zu sehen ist) und Besprechungsraum (unten, damit der Tisch zu sehen ist). Neues Titelbild (30.11.2026): mittig auf 4 : 3.
-- **Dateigrößen:** Roboterhand 36 KB, Headset (Strategie, seit 08.12.2026) 32 KB, Serverschränke 157 KB, Roboterarm 19 KB, Tablet 42 KB, Besprechungsraum 51 KB (alle unter 300 KB).
+- **Dateigrößen:** Roboterhand 36 KB, Headset (Strategie, seit 08.12.2026) 32 KB, Serverschränke 85 KB (seit 08.12.2026, vorher 157 KB), Roboterarm 19 KB, Tablet 42 KB, Besprechungsraum 51 KB (alle unter 300 KB).
 
 ## 1 · Startseite
 | Angabe | Eintrag |
@@ -44,6 +44,7 @@ Für alle sechs Fotos gilt:
 | Original | 5568 × 3712 px, hochgeladen 29.05.2020 |
 | Alternativtext | Gang zwischen verschlossenen Serverschränken in einem Rechenzentrum |
 | Rechteprüfung | keine Personen; in der Vergrößerung keine lesbaren Logos an Schränken oder Gerätewagen |
+| Änderungen (08.12.2026) | aus dem Original neu gespeichert (Design-Audit W7): gleicher 16 : 9-Ausschnitt, vor dem Verkleinern leicht weichgezeichnet (Gauß, Radius 2 px am Original, entfernt Bildrauschen), WebP Qualität 75, ohne EXIF; 85 KB statt 157 KB, bei normaler Größe kein sichtbarer Unterschied |
 | Abgerufen am | 30.11.2026 (Original in bilder-original/, nicht im Repository) |
 
 ## 4 · Automatisierung

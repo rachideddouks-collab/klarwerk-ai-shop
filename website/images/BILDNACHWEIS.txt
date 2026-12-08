@@ -9,7 +9,6 @@ Fotos (Pexels-Lizenz, https://www.pexels.com/license/, abgerufen am 30.11.2026; 
 Selbst erstellt (SVG):
 - team-1..4.svg: illustrierte Avatare der erfundenen Teammitglieder, erstellt am 26.11.2026
 - favicon.svg: Logo für den Browser-Tab
-- start.svg, produkt-1..5.svg: frühere Titel- und Produktbilder, seit 30.11.2026 nicht mehr eingebunden
 
 Das frühere Titelbild (Pixabay, Gerd Altmann/geralt, Pixabay Content License) wird nicht mehr verwendet und ist nicht Teil dieser Website.
 Ausführlich: Seite bildnachweis.html und docs/Bildliste.md.
