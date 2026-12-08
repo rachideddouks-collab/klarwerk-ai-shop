@@ -286,7 +286,7 @@
     var baueFormular = function () {
       var box = el("section", { "class": "konto-box korb-rechnung", "aria-labelledby": "rechnung-titel" });
       box.appendChild(el("h2", { id: "rechnung-titel" }, "Rechnungsangaben"));
-      box.appendChild(el("p", { "class": "korb-demo-hinweis" }, "Bitte nur erfundene Angaben. Es wird nichts geliefert oder berechnet."));
+      box.appendChild(el("p", { "class": "korb-demo-hinweis" }, "Bitte füllen Sie alle Felder aus und verwenden Sie nur erfundene Angaben. Es wird nichts geliefert oder berechnet."));
       box.appendChild(el("p", { "class": "feld-hilfe", id: "rechnung-konto" }));
       var form = el("form", { id: "rechnung-form", novalidate: "" });
       var reihen = {};
