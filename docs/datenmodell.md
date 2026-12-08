@@ -266,6 +266,9 @@ Hauptkennzahl ist die Warenkorb-Quote, Leitplanke die Bestellquote.
 - Jedes Ereignis wird mit seiner Variante gespeichert (`ereignis.variante`).
 - Ohne Einwilligung, nach „Ablehnen“ oder wenn kein Test läuft, gilt immer A und `variante` bleibt leer.
 - Ein Besuch zählt in der Auswertung zu der Variante seines ersten Ereignisses.
+- Ab 08.12.2026 (Design-Kritik K3) sind die Knöpfe „In den Warenkorb“ auf den Karten der Startseite nur umrandet,
+  in beiden Varianten. Der Vergleich A gegen B bleibt gültig; die Warenkorb-Quote vor und nach diesem Tag
+  nicht direkt vergleichen.
 
 ## Registrierung
 

@@ -40,7 +40,7 @@ Quellen: `docs/Projektanweisungen_Klarwerk-AI.md`, `docs/Designsystem_Stil-C.md`
 
 ## Gestaltung (Stil C „kontrastreich und kompakt“, freigegeben)
 - Farben: Nachtblau #12284C (Logo, Kopf, Überschriften, dunkle Flächen), Petrolgrün #0B6B73 (nur Buttons und Links auf hellem Grund), Hellgrau #F4F6F8 (Hintergrund), Text #1A1A1A, Text leise #4A5568, Linie #D5DBE3, Demo-Leiste #FFD966 auf #1A1A1A, Teal #6FC2C9 (große Ziffern auf dunklem Grund), Hell auf dunkel #E1E8F4, Linie dunkel #2B4670, Hellblau #E4ECF7 (Kontaktbox, Bundle-Hinweis).
-- Knopfregel: gefüllt ist nur die wichtigste Aktion (Petrolgrün, auf dunklem Grund weiß); alle weiteren Aktionen nur mit Rahmen.
+- Knopfregel: gefüllt ist nur die wichtigste Aktion (Petrolgrün, auf dunklem Grund weiß); alle weiteren Aktionen nur mit Rahmen. Startseite: „In den Warenkorb“ auf den Karten mit Rahmen, gefüllt im Abschnitt Orientierung der Knopf zum KI-Startworkshop; im Kaufkasten der Produktseite bleibt „In den Warenkorb“ gefüllt.
 - Auf dunklen Flächen sind die Hauptbuttons weiß mit nachtblauer Schrift.
 - Eine Schrift: Source Sans 3, lokal aus `website/fonts`. Fließtext 16 px, Zeilenabstand mindestens 1,5, linksbündig, etwa 80 Zeichen pro Zeile. Nur sechs Schriftgrößen: 14, 16, 20, 28, 40, 56 px. Startüberschrift 56 px (bis 860 px: 40 px). Mindestschrift 14 px.
 - Ecken 4 px, eckige Buttons, Karten mit 4-px-Balken oben, kurzer Balken über jeder h2.

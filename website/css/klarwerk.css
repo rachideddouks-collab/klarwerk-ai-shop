@@ -1103,3 +1103,7 @@
     /* der Vorteil wird zuerst gelesen; bei wenig Platz rutscht das Etikett in die nächste Zeile */
     .bundle-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 8px; }
     .bundle-kopf .kat, .bundle-kopf .ersparnis { margin: 0; }
+
+    /* ===== 30 · Startseite: „In den Warenkorb“ auf den Karten mit Rahmen (Design-Kritik K3, 08.12.2026) ===== */
+    /* gefüllt bleibt je Abschnitt nur die wichtigste Aktion (Test, Workshop, Erstgespräch); Kaufkasten der Produktseite unverändert */
+    .karte .btn-zweit { margin: 0; }
