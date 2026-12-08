@@ -6,7 +6,7 @@ Für alle sechs Fotos gilt:
 - **Lizenz:** Pexels-Lizenz, https://www.pexels.com/license/ (gelesen am 30.11.2026)
 - **Bedingungen:** kostenlos, auch bearbeitet nutzbar, Namensnennung nicht nötig; erkennbare Personen nicht in schlechtem Licht zeigen; keine Empfehlung durch Personen oder Marken andeuten; unveränderte Kopien nicht verkaufen; nicht auf Bildportalen weitergeben; nicht als Teil einer Marke oder eines Firmennamens nutzen
 - **Änderungen (30.11.2026):** Produktbilder auf 16 : 9 zugeschnitten und auf 1200 × 675 px verkleinert, Startbild auf 4 : 3 mit 1200 × 900 px; als WebP (Qualität 82) gespeichert, ohne EXIF-Daten (nur Farbprofil). 16 : 9 und 4 : 3 entsprechen den Seitenverhältnissen, die das Layout schon zeigt. Ausschnitt mittig, außer Roboterarm (oben, damit die Kamera ganz zu sehen ist) und Besprechungsraum (unten, damit der Tisch zu sehen ist). Neues Titelbild (30.11.2026): mittig auf 4 : 3.
-- **Dateigrößen:** Roboterhand 36 KB, Planungstafel 22 KB, Serverschränke 157 KB, Roboterarm 19 KB, Tablet 42 KB, Besprechungsraum 51 KB (alle unter 300 KB).
+- **Dateigrößen:** Roboterhand 36 KB, Headset (Strategie, seit 08.12.2026) 32 KB, Serverschränke 157 KB, Roboterarm 19 KB, Tablet 42 KB, Besprechungsraum 51 KB (alle unter 300 KB).
 
 ## 1 · Startseite
 | Angabe | Eintrag |
@@ -20,17 +20,19 @@ Für alle sechs Fotos gilt:
 | Rechteprüfung | Entscheidungsweg Tag 46: keine Personen, in der Vergrößerung keine Marken, Logos oder Kunstwerke gesehen; sinnbildliches Titelbild, kein Produktfoto; Original ohne GPS-Daten; auf der Bildseite kein Hinweis auf KI-Erzeugung gefunden |
 | Abgerufen am | 30.11.2026 (Original in bilder-original/, nicht im Repository) |
 
-## 2 · Strategie
+## 2 · Strategie (seit 08.12.2026)
 | Angabe | Eintrag |
 |---|---|
-| Datei | planungstafel-haftzettel.webp |
+| Datei | headset-laptop.webp |
 | Seite | Produktseite Strategie und Produktkarte |
-| Quelle | https://www.pexels.com/photo/colorful-sticky-notes-taped-to-schedule-on-whiteboard-15505432/ |
-| Urheber | Walls.io (Firmenkonto) |
-| Original | 6000 × 4000 px, hochgeladen 10.02.2023 |
-| Alternativtext | Planungstafel mit Rasterlinien und farbigen Haftzetteln |
-| Rechteprüfung | keine erkennbaren Personen (nur unscharfe Spiegelung); keine Logos; Zettel mit englischen Wörtern wie „How-to“ |
-| Abgerufen am | 30.11.2026 (Original in bilder-original/, nicht im Repository) |
+| Quelle | https://www.pexels.com/photo/a-black-headset-microphone-hanging-on-the-laptop-screen-8866726/ |
+| Urheber | Yan Krukau |
+| Original | 6000 × 4000 px, hochgeladen 23.07.2021 (bilder-original/8-headset-laptop.jpg, 1.383.776 Byte, ohne GPS-Daten) |
+| Änderungen | auf 16 : 9 zugeschnitten (Ausschnitt etwas über der Mitte, damit das Mikrofon ganz zu sehen ist), auf 1200 × 675 px verkleinert, WebP Qualität 82, ohne EXIF; 32 KB |
+| Alternativtext | Headset hängt an einem aufgeklappten Laptop auf einem Besprechungstisch |
+| Rechteprüfung | keine Personen; in der Vergrößerung kein Logo an Headset und Laptop; keine lesbare Schrift; Urheber ist eine Einzelperson |
+| Themenbezug | Headset steht für Kundenkontakt (Conversational AI); ersetzt die Planungstafel (Design-Audit 08.12.2026, C1) |
+| Abgerufen am | 08.12.2026 (Original und Nachweis in bilder-original/, nicht im Repository) |
 
 ## 3 · Governance
 | Angabe | Eintrag |
@@ -93,6 +95,10 @@ Für alle sechs Fotos gilt:
 | https://www.pexels.com/photo/32026165/ | Titelbild-Suche: Bedienpult im Science-Fiction-Stil, geschütztes Design möglich |
 | https://www.pexels.com/photo/17483874/ | Titelbild-Suche: Grafik eines Firmenkontos, kein Foto |
 | https://www.pexels.com/photo/person-reaching-out-to-a-robot-8386434/ | Titelbild-Vorschlag B, nicht gewählt |
+| https://www.pexels.com/photo/colorful-sticky-notes-taped-to-schedule-on-whiteboard-15505432/ (Walls.io) | bis 08.12.2026 Strategie-Bild; ersetzt, weil Firmenkonto statt Fotograf (Regel „kein Sammelkonto“) und lesbare Zettel „Fun Fact“, „How-to“ (Social-Media-Planung statt KI-Strategie); Datei in archiv/strategiebild-planungstafel/ |
+| Strategie-Suche 08.12.2026: /photo/7658196/, /7658191/ (Pavel Danilyuk) | Diagramm mit „© Deutsches Aktieninstitut e.V.“ und Unterschrift lesbar |
+| Strategie-Suche 08.12.2026: /photo/7709281/ (MART PRODUCTION), /6804093/ (cottonbro studio), /9052532/ (SHVETS production) | Firmen- bzw. Studiokonto |
+| Strategie-Suche 08.12.2026: /photo/27098357/ (Schach, Doğan Alpaslan Demir) | rechtlich sauber, aber ohne Bezug zum Paket (Symbolmotiv) |
 
 ## Nachweis beim Herunterladen
 Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
@@ -101,5 +107,7 @@ Gespeichert am 30.11.2026 in `bilder-original/nachweise/` (nicht im Repository):
 - `seitentexte_2026-11-30.txt` mit Adressen, Lizenztext und Angaben je Foto,
 - `Nachweise_Pexels_2026-11-30.pdf` (8 Seiten): Zusammenstellung aus diesen Bildschirmfotos und Texten (enthält noch das frühere Titelbild).
 - Neues Titelbild: `7-roboterhand-netz_2026-11-30.jpg`, `7-roboterhand-netz-angaben_2026-11-30.jpg`, `seitentext_7-roboterhand-netz_2026-11-30.txt` und `Nachweis_Pexels_8386440_2026-11-30.pdf` (Zusammenstellung).
+
+- Strategie-Bild (08.12.2026): `8-headset-laptop_bildseite_2026-12-08.jpg`, `8-headset-laptop-angaben_2026-12-08.jpg`, `pexels-lizenz_2026-12-08.jpg`, `seitentext_8-headset-laptop_2026-12-08.txt` und `Nachweis_Pexels_8866726_2026-12-08.pdf` (Zusammenstellung).
 
 Urheber, Maße und Upload-Datum auf den Seiten stimmen mit den Tabellen oben überein. Das PDF ist kein Ausdruck der Originalseiten; das Handout nennt PDF als Beispiel für das Speichern („z. B.“).

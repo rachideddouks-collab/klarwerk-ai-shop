@@ -6,13 +6,13 @@ Stand 30.11.2026. Ausführliche Angaben je Foto (Quelle, Original, Bedingungen, 
 | Datei | Seite | Urheber | Quelle |
 |---|---|---|---|
 | website/images/roboterhand-netz.webp | Startseite (Titelbild) | Tara Winstead | https://www.pexels.com/photo/8386440/ |
-| website/images/planungstafel-haftzettel.webp | Strategie | Walls.io (Firmenkonto) | https://www.pexels.com/photo/15505432/ |
+| website/images/headset-laptop.webp | Strategie | Yan Krukau | https://www.pexels.com/photo/8866726/ |
 | website/images/serverschraenke-gang.webp | Governance | Brett Sayles | https://www.pexels.com/photo/4508751/ |
 | website/images/roboterarm-greifer.webp | Automatisierung | Pavel Danilyuk | https://www.pexels.com/photo/8439084/ |
 | website/images/tablet-balkendiagramm.webp | Agenten und BI | Jakub Zerdzicki | https://www.pexels.com/photo/37685036/ |
 | website/images/besprechungsraum-leer.webp | Head of AI | Jakub Zerdzicki | https://www.pexels.com/photo/38816547/ |
 
-Alle sechs Fotos am 30.11.2026 abgerufen, zugeschnitten, verkleinert und als WebP ohne EXIF-Daten gespeichert. Originale und Lizenz-Nachweise liegen in `bilder-original/` (in `.gitignore`, nicht im Repository).
+Alle sechs Fotos am 30.11.2026 abgerufen (Strategie-Foto am 08.12.2026 ersetzt), zugeschnitten, verkleinert und als WebP ohne EXIF-Daten gespeichert. Originale und Lizenz-Nachweise liegen in `bilder-original/` (in `.gitignore`, nicht im Repository).
 
 ## Selbst erstellt
 | Datei | Quelle | Lizenz |
