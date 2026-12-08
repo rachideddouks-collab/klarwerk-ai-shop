@@ -180,7 +180,7 @@ erreichbar, Impressum und Datenschutzerklärung sind aber Platzhalter. Damit dor
 mehr gespeichert werden, hat niemand mehr das Recht `execute` auf `bestellung_anlegen` (weder `anon` noch
 `authenticated`), und das Registrieren ist in Supabase Auth ausgeschaltet. Die Website zeigt statt des Formulars
 „Rechnungsangaben“ einen Hinweis (`BESTELLEN_AKTIV = false` in `js/app.js`) und statt des Formulars
-„Neu registrieren“ einen Hinweis auf `konto.html`. Wieder einschalten: Recht zurückgeben (siehe
+„Neu registrieren“ einen Hinweis auf `konto.html`. Ausnahme für Vorführungen: In der lokalen Vorschau (127.0.0.1, localhost) zeigt die Website das Formular; Bestellungen nimmt die Datenbank nur an, wenn `execute` vorübergehend an `authenticated` vergeben ist (nur angemeldet, Gäste und Registrieren bleiben gesperrt), danach wird es wieder entzogen. Wieder einschalten: Recht zurückgeben (siehe
 `supabase/schema.sql`, Abschnitt 9), Registrieren in Supabase Auth erlauben, Schalter und Formular in der Website
 zurücksetzen. Die Beschreibung unten gilt für den eingeschalteten Zustand.
 

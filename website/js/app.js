@@ -256,9 +256,11 @@
      MwSt. in Cent gerechnet und kaufmännisch gerundet. Unter der Liste das Formular „Rechnungsangaben“.
      „Demo-Bestellung absenden“ speichert die Bestellung über die Datenbankfunktion bestellung_anlegen
      (auch als Gast; Preise rechnet die Datenbank selbst), zeigt die Bestellnummer und leert den Warenkorb.
-     Seit 08.12.2026 abgeschaltet (BESTELLEN_AKTIV = false, docs/datenmodell.md „Bestellen“): Statt Formular und
+     Seit 08.12.2026 öffentlich abgeschaltet, nur in der lokalen Vorschau an (BESTELLEN_AKTIV, docs/datenmodell.md „Bestellen“): Sonst statt Formular und
      Knopf steht ein Hinweis; die Datenbank nimmt ohnehin keine Bestellung mehr an. */
-  var BESTELLEN_AKTIV = false; // wieder einschalten: auf true setzen und das Recht in supabase/schema.sql zurückgeben
+  // Öffentlich aus; nur in der lokalen Vorschau (127.0.0.1, localhost) an, für Vorführungen mit angemeldetem Konto.
+  // Die Datenbank nimmt Bestellungen nur an, solange das Recht für authenticated freigegeben ist (supabase/schema.sql, Abschnitt 9).
+  var BESTELLEN_AKTIV = location.hostname === "127.0.0.1" || location.hostname === "localhost";
   var bereich = document.getElementById("korb");
 
   if (bereich) {
