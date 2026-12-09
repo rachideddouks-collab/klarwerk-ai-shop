@@ -16,7 +16,7 @@ Klarwerk-AI/
 │   ├── datenmodell.md (Tabellen, Schlüssel, ER-Diagramm als Mermaid, offene Fragen; seit 01.12.2026)
 │   └── Ordnerstruktur.md
 ├── datenmodell/ (index.html: Datenmodell als Seite fürs Onboarding und externe Entwickler; nicht Teil der Website; seit 01.12.2026)
-├── supabase/ (schema.sql: Tabellen, Prüfregeln, Trigger, RLS und Rechte; seed.sql: Produkte und Bundle-Inhalte; im SQL Editor in dieser Reihenfolge ausführen, beide mehrfach ausführbar; rls-test.sql: prüft die Rechte als Besucher, Kunde und Admin und nimmt alle Testdaten wieder zurück; seit 02.12.2026)
+├── supabase/ (schema.sql: Tabellen, Prüfregeln, Trigger, RLS und Rechte; seed.sql: Produkte und Bundle-Inhalte; im SQL Editor in dieser Reihenfolge ausführen, beide mehrfach ausführbar; rls-test.sql: prüft die Rechte als Besucher, Kunde und Admin und nimmt alle Testdaten wieder zurück; seit 02.12.2026; chat_protokoll.sql: Tabelle für das Chat-Protokoll mit Löschfristen; functions/chat/index.ts: Funktion chat für den Chat-Assistenten, Original für den Editor im Dashboard; seit 09.12.2026)
 ├── website/
 │   ├── index.html
 │   ├── warenkorb.html (Warenkorb-Seite, Inhalt baut js/app.js auf; seit 26.11.2026)
@@ -26,7 +26,7 @@ Klarwerk-AI/
 │   ├── bildnachweis.html (Herkunft und Lizenz aller Bilder; seit 30.11.2026)
 │   ├── 404.html („Seite nicht gefunden“)
 │   ├── css/klarwerk.css
-│   ├── js/ (app.js: Handy-Menü, Produktliste mit Preisen, Warenkorb und Warenkorb-Seite, alle Seiten; lädt Preise aus Supabase · reifegrad-test.js · potenzial-check.js · konto.js · admin.js · supabase-config.js: Project URL und Publishable Key · vendor/: supabase-2.120.0.js und LICENSE-supabase.txt; seit 02.12.2026)
+│   ├── js/ (app.js: Handy-Menü, Produktliste mit Preisen, Warenkorb und Warenkorb-Seite, alle Seiten; lädt Preise aus Supabase · chat.js: Chat-Assistent, alle Seiten außer admin.html, seit 09.12.2026 · reifegrad-test.js · potenzial-check.js · konto.js · admin.js · supabase-config.js: Project URL und Publishable Key · vendor/: supabase-2.120.0.js und LICENSE-supabase.txt; seit 02.12.2026)
 │   ├── fonts/ (SourceSans3.ttf, OFL.txt)
 │   ├── images/ (sechs Pexels-Fotos als .webp, team-1..4.svg, favicon.svg, BILDNACHWEIS.txt; frühere start.svg und produkt-1..5.svg seit 08.12.2026 in archiv/svg-bilder-bis-2026-11-30/)
 │   ├── orientierung/ (reifegrad-test.html, potenzial-check.html)

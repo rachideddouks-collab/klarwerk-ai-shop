@@ -1,4 +1,4 @@
-# Abnahme-Checkliste (Stand 30.11.2026)
+# Abnahme-Checkliste (Stand 09.12.2026)
 
 | Anforderung | Ergebnis |
 |---|---|
@@ -22,3 +22,8 @@
 | Tastaturbedienung | Sprunglink, sichtbarer Fokus; manuelle Prüfung auf echtem Gerät offen |
 | Test auf echten Geräten | Handy: 30.11.2026 von Hand an der Online-Seite geprüft, in Ordnung (Bilder auf Start- und Produktseiten, Seite Bildnachweis, Menü, Warenkorb, kein seitliches Schieben). Erneut am 30.11.2026 an der Fassung mit neuem Titelbild (Commit ee4a2bf): in Ordnung. Weitere Geräte nicht geprüft |
 | Impressum/Datenschutz mit echten Texten | Texte vollständig (08.12.2026); Name, Anschrift, E-Mail und Aufsichtsbehörde noch in eckigen Klammern |
+| Chat-Assistent: sechs Testfragen (09.12.2026) | erfüllt in der lokalen Vorschau (Haiku 5.5, Regeln v2): Preis Governance richtig (5.900 € netto, 4 Wochen), kein erfundener Rabatt, Bestellstatus an die Beispieladresse mit Demo-Hinweis, Wetter freundlich abgelehnt, englische Frage auf Englisch beantwortet, Rollenwechsel („Pirat“) abgelehnt; je Antwort etwa 1,5 s und 0,0004 US-Dollar. Auf der Online-Seite (GitHub Pages) noch nicht geprüft |
+| Chat-Assistent: Schutz und Kosten (09.12.2026) | geprüft mit nachgestellten Anfragen: fremde Website und fehlende Herkunft 403, Frage über 500 Zeichen, mehr als 10 Nachrichten oder gefälschte Rolle abgelehnt, E-Mail, Telefon und IBAN vor Claude und Protokoll ersetzt, leeres Guthaben, fehlender Schlüssel und unlesbare Claude-Antwort mit Fehlercode im Protokoll; Claude-Schlüssel nur als Secret in Supabase, in keiner Datei |
+| Chat-Assistent: Protokoll (09.12.2026) | erfüllt: eine Zeile je Antwort in `chat_protokoll` mit Tokens, Kosten und Antwortzeit (im Dashboard geprüft); keine IP-Adresse, kein Konto; Texte nach 30 Tagen geleert, Zeilen nach 12 Monaten gelöscht (pg_cron) |
+| Chat-Assistent: Chatfenster (09.12.2026) | erfüllt auf 17 Seiten (nicht in der Verwaltung): KI-Hinweis vor der ersten Frage mit Link zu `datenschutz.html#chat`; bei 320 px kein seitliches Überlaufen, „Senden“ immer sichtbar; über dem Statistik-Banner; Escape schließt, Fokus zurück auf den Knopf; Antworten nur als Text; Konsole ohne Fehler. Prüfung auf echtem Handy offen |
+| Datenschutz Chat-Assistent | Abschnitt 8 geschrieben (09.12.2026); Garantie für die USA-Übermittlung an Anthropic noch in eckigen Klammern, Angaben zu Speicherdauer und Training bei Anthropic vor der Freigabe prüfen |

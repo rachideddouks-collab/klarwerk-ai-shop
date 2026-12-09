@@ -166,6 +166,31 @@ Beispiel Bestellung 1001: Position 1 Startpaket (1 × 1.060.000 Cent), Position 
 
 Es gibt bewusst keine Spalten für Namen, E-Mail, IP-Adresse, Konto-ID, Eingaben oder Bestellnummer.
 
+### chat_protokoll
+
+Eine Zeile je Antwort des Chat-Assistenten (seit 09.12.2026). Schreibt nur die Funktion `chat` (Supabase Edge Function) mit dem Server-Zugang; lesbar nur im Supabase-Dashboard. Keine Verbindung zu anderen Tabellen.
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| protokoll_id | BIGINT | PK, fortlaufend (identity) | 17 |
+| erfasst_am | TIMESTAMPTZ | NOT NULL, setzt die Datenbank | 2026-12-09 14:02 |
+| gespraech_id | UUID | NOT NULL, Zufallswert je Gespräch im Browser; nach dem Neuladen neu; keine Verbindung zu Konto oder Person | 3f9a…-…-01bc |
+| frage_nr | SMALLINT | NOT NULL, 1 bis 99, Nummer der Frage im Gespräch | 2 |
+| seite | TEXT | optional, nur der Pfad, beginnt mit `/`, höchstens 200 Zeichen | /klarwerk-ai-shop/produkte/governance.html |
+| geraet | TEXT | NOT NULL, nur `handy` oder `desktop` | desktop |
+| modell | TEXT | NOT NULL | claude-haiku-5-5 |
+| anweisung_version | TEXT | NOT NULL, Version aus `docs/chatbot-regeln.md` | v2 |
+| status | TEXT | NOT NULL, nur `ok`, `abgelehnt` (von der Funktion, ohne Claude), `fehler` | ok |
+| fehlercode | TEXT | optional, z. B. `zu_lang`, `claude_401`, `claude_guthaben` | – |
+| tokens_ein | INTEGER | optional, ≥ 0, Eingabe-Tokens laut Claude | 2950 |
+| tokens_aus | INTEGER | optional, ≥ 0, Ausgabe-Tokens laut Claude | 85 |
+| kosten_usd | NUMERIC(10,6) | optional, ≥ 0; Haiku 5.5: 0,10 $ je 1 Mio. Eingabe-, 0,50 $ je 1 Mio. Ausgabe-Tokens | 0.000338 |
+| antwortzeit_ms | INTEGER | NOT NULL, ≥ 0, Zeit in der Funktion | 1240 |
+| frage | TEXT | optional, höchstens 500 Zeichen; E-Mail, Telefon und IBAN ersetzt; nach 30 Tagen geleert | Was kostet [E-MAIL] das Paket? |
+| antwort | TEXT | optional; E-Mail, Telefon und IBAN ersetzt; nach 30 Tagen geleert | Das Governance-Paket kostet … |
+
+Es gibt bewusst keine Spalten für IP-Adresse, Konto-ID, Namen oder Browserkennung. Ersetzt werden E-Mail-Adressen (`[E-MAIL]`), Telefonnummern (`[TELEFON]`) und IBAN (`[IBAN]`), bevor die Frage an Claude geht und bevor sie gespeichert wird. Die Kontaktadresse des Shops (`kontakt@klarwerk-ai.example`) bleibt stehen.
+
 ## Regeln, die ein Fremdschlüssel allein nicht prüft
 
 Diese Regeln prüft die Datenbank selbst mit Triggern (automatisch ausgeführten Funktionen):
@@ -293,7 +318,7 @@ Beim Registrieren legt ein Trigger auf `auth.users` automatisch die Zeile in `pr
 
 ## Rechte (Rollen-Matrix)
 
-RLS ist auf allen sieben Tabellen eingeschaltet. Zusätzlich werden die Rechte mit `grant` ausdrücklich
+RLS ist auf allen acht Tabellen eingeschaltet. Zusätzlich werden die Rechte mit `grant` ausdrücklich
 vergeben; ohne `grant` hilft auch eine Policy nicht.
 
 | Tabelle | Besucher (`anon`) | Angemeldet (`kunde`) | Admin |
@@ -305,6 +330,7 @@ vergeben; ohne `grant` hilft auch eine Policy nicht.
 | `bestellung` | – (anlegen nur über `bestellung_anlegen`; seit 08.12.2026 abgeschaltet) | eigene lesen; anlegen nur über `bestellung_anlegen` (seit 08.12.2026 abgeschaltet) | alle lesen |
 | `bestellposition` | – | Positionen eigener Bestellungen lesen | alle lesen |
 | `ereignis` | – (eintragen nur über `ereignis_erfassen`) | – (eintragen nur über `ereignis_erfassen`) | alle lesen und löschen; eigene Ereignisse werden nicht gespeichert |
+| `chat_protokoll` | – | – | – (lesen nur im Supabase-Dashboard; schreiben nur die Funktion `chat` mit dem Server-Zugang) |
 
 Nur im SQL Editor (nicht über die Website oder die API):
 - `rolle` vergeben (z. B. ersten Admin festlegen), Firmen anlegen und `firma_id` zuordnen.
@@ -327,6 +353,7 @@ Das ist eine bewusste Ausnahme von „jede Information nur einmal“.
 | Bundle | Seine Zeilen in `bundle_inhalt` werden mitgelöscht (CASCADE), sofern es nie bestellt wurde. |
 | Firma | Mit zugeordneten Profilen gesperrt (RESTRICT). |
 | Gast-Bestellung | Wird 30 Tage nach `bestellt_am` automatisch gelöscht, mit ihren Positionen. |
+| Chat-Protokoll | Frage und Antwort werden 30 Tage nach `erfasst_am` geleert, die ganze Zeile nach 12 Monaten gelöscht (pg_cron). |
 | Ereignis | Wird 30 Tage nach `erfasst_am` automatisch gelöscht. Wird ein Produkt gelöscht, bleibt das Ereignis ohne `produkt_id` (SET NULL). |
 | Anmeldung (`auth.users`) | Das Profil wird mitgelöscht (CASCADE), außer es hat Bestellungen: dann ist Löschen gesperrt (RESTRICT). Personendaten bei Bedarf anonymisieren, Bestellungen bleiben für die Aufbewahrungspflicht. |
 | Bestellung | Ihre Positionen werden mitgelöscht (CASCADE). Im Betrieb eher `status = storniert` setzen. |

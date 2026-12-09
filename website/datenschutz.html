@@ -8,11 +8,12 @@
   <meta name="robots" content="noindex">
   <title>Datenschutzerklärung – Klarwerk AI (Demo-Shop)</title>
   <meta name="description" content="Datenschutzerklärung des Demo-Shops Klarwerk AI: welche Daten wofür verarbeitet werden.">
-  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-08-18">
+  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-09-2">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <script src="js/vendor/supabase-2.120.0.js" defer></script>
-  <script src="js/supabase-config.js?v=2026-12-08-18" defer></script>
-  <script src="js/app.js?v=2026-12-08-18" defer></script>
+  <script src="js/supabase-config.js?v=2026-12-09-2" defer></script>
+  <script src="js/app.js?v=2026-12-09-2" defer></script>
+  <script src="js/chat.js?v=2026-12-09-2" defer></script>
 </head>
 <body class="seite-recht">
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -53,7 +54,7 @@
     </section>
     <section class="service">
       <div class="wrap">
-        <p>Angaben in eckigen Klammern werden noch ergänzt. Stand: 08.12.2026.</p>
+        <p>Angaben in eckigen Klammern werden noch ergänzt. Stand: 09.12.2026.</p>
 
         <h2 class="sub">1. Verantwortlicher</h2>
         <p>[Vorname Nachname]<br>[Straße Hausnummer]<br>[PLZ Ort]<br>Deutschland<br>E-Mail: [E-Mail-Adresse]</p>
@@ -89,13 +90,19 @@
         <p>Testvarianten (A/B-Test): Nach „Annehmen“ teilt Ihr Browser Ihnen zufällig eine von zwei Varianten zu (A oder B) und merkt sie sich, damit Sie bei jedem Besuch dieselbe sehen. Die Varianten unterscheiden sich nur in der Darstellung, zurzeit darin, ob auf den Produktseiten der Knopf „Frage zum Paket?“ erscheint; Preise und Leistungen sind gleich.</p>
         <p>Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Ihre Wahl wird im localStorage gespeichert, die Besuchskennung nur bis zum Schließen des Tabs (sessionStorage). Sie können die Einwilligung jederzeit mit Wirkung für die Zukunft über „Datenschutz-Einstellungen“ im Fußbereich widerrufen; danach werden Besuchskennung und Testvariante in Ihrem Browser gelöscht. Ablehnen hat keine Nachteile: Warenkorb und Bestellung funktionieren gleich.</p>
 
-        <h2 class="sub">8. Anfragen</h2>
+        <h2 class="sub" id="chat">8. Chat-Assistent (KI)</h2>
+        <p>Unten rechts auf den Seiten können Sie einem Chat-Assistenten Fragen zum Shop stellen. Die Antworten schreibt eine künstliche Intelligenz (das Sprachmodell Claude Haiku), kein Mensch; sie können Fehler enthalten. Bitte geben Sie im Chat keine persönlichen Daten ein.</p>
+        <p>Was passiert: Ihr Browser schickt Ihre Frage und die letzten Nachrichten des Gesprächs an eine Funktion bei Supabase (Abschnitt 3). Die Funktion läuft in der Supabase-Region, die Ihnen am nächsten liegt. Sie ersetzt E-Mail-Adressen, Telefonnummern und IBAN durch Platzhalter und gibt die Frage an die Claude-API der Anthropic, PBC, USA, weiter. Anthropic berechnet die Antwort und speichert Ein- und Ausgaben nach eigenen Angaben in der Regel 30 Tage; zum Training werden sie nicht genutzt. Die Daten werden dabei in die USA übermittelt. Grundlage dafür: [Garantie für die Übermittlung in die USA, z. B. Standardvertragsklauseln im Auftragsverarbeitungsvertrag mit Anthropic].</p>
+        <p>Chat-Protokoll: Je Antwort speichern wir in der Datenbank bei Supabase eine zufällige Gesprächskennung, die Nummer der Frage, die Seite, Handy oder Desktop, das Modell, Zahl und Kosten der verarbeiteten Textteile (Tokens), Status und Antwortzeit sowie Frage und Antwort mit ersetzten E-Mail-Adressen, Telefonnummern und IBAN. IP-Adresse, Konto oder Name speichern wir dabei nicht. Frage und Antwort werden nach 30 Tagen gelöscht, die übrigen Angaben nach 12 Monaten. Lesen kann das Protokoll nur die Verwaltung des Shops. Im Browser wird für den Chat nichts gespeichert; nach dem Neuladen der Seite beginnt ein neues Gespräch.</p>
+        <p>Rechtsgrundlage ist unser berechtigtes Interesse, Fragen zum Shop schnell zu beantworten und den Chat auf Fehler und Kosten zu prüfen (Art. 6 Abs. 1 lit. f DSGVO). Sie müssen den Chat nicht nutzen; alle Angaben stehen auch auf den Seiten des Shops.</p>
+
+        <h2 class="sub">9. Anfragen</h2>
         <p>Die Formulare für Anfragen und das Senden des Testergebnisses sind nur simuliert: Ihre Eingaben werden nicht übertragen und nicht gespeichert.</p>
 
-        <h2 class="sub">9. Keine Inhalte von fremden Servern</h2>
-        <p>Schriften, Skripte und Bilder liegen auf dem Server dieser Website. Es werden keine Inhalte von anderen Anbietern geladen, keine sozialen Netzwerke eingebunden und keine Werbung gezeigt. Einzige Ausnahme ist die Datenbank (Abschnitt 3).</p>
+        <h2 class="sub">10. Keine Inhalte von fremden Servern</h2>
+        <p>Schriften, Skripte und Bilder liegen auf dem Server dieser Website. Es werden keine Inhalte von anderen Anbietern geladen, keine sozialen Netzwerke eingebunden und keine Werbung gezeigt. Einzige Ausnahme ist die Datenbank (Abschnitt 3); auch der Chat-Assistent läuft über sie (Abschnitt 8).</p>
 
-        <h2 class="sub">10. Ihre Rechte</h2>
+        <h2 class="sub">11. Ihre Rechte</h2>
         <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO). Eine Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Schreiben Sie dafür an [E-Mail-Adresse].</p>
         <p>Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der für Ihren Wohnort oder für uns zuständigen Behörde: [Name und Anschrift der zuständigen Aufsichtsbehörde].</p>
         <p>Sie sind nicht verpflichtet, uns Daten bereitzustellen; ohne Konto und Bestellung können Sie den Shop vollständig ansehen. Eine automatisierte Entscheidungsfindung einschließlich Profiling findet nicht statt.</p>
