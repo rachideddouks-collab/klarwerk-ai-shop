@@ -1117,7 +1117,7 @@
     /* gefüllt bleibt je Abschnitt nur die wichtigste Aktion (Test, Workshop, Erstgespräch); Kaufkasten der Produktseite unverändert */
     .karte .btn-zweit { margin: 0; }
 
-    /* ===== 31 · Chat-Assistent: Knopf unten rechts und Chatfenster (alle Seiten außer Verwaltung) (Tag 53, 09.12.2026) ===== */
+    /* ===== 31 · Chat-Assistent: Knopf unten rechts und Chatfenster (alle Seiten außer Verwaltung) (Tag 53, 09.12.2026; überarbeitet 09.12.2026) ===== */
     /* Knopf mit Rahmen, weil der Chat keine Hauptaktion ist; gefüllt ist im Fenster nur „Senden“.
        --chat-unten setzt chat.js: Höhe des sichtbaren Statistik-Banners, damit Knopf und Fenster es nie verdecken. */
     .chat-knopf {
@@ -1133,12 +1133,16 @@
       display: flex; flex-direction: column; width: 380px; max-width: calc(100vw - 32px);
       max-height: min(620px, calc(100vh - var(--chat-unten, 0px) - 96px));
       max-height: min(620px, calc(100dvh - var(--chat-unten, 0px) - 96px));
-      background: var(--weiss); border: 1px solid var(--linie); border-top: 4px solid var(--marke); border-radius: var(--radius);
-      box-shadow: 0 12px 32px rgba(18, 40, 76, .25); overflow: hidden;
+      background: var(--weiss); border: 1px solid var(--linie); border-radius: var(--radius);
+      box-shadow: 0 16px 40px rgba(18, 40, 76, .28); overflow: hidden;
     }
     .chat-fenster[hidden] { display: none; }
+
+    /* Kopf: Klarwerk-Zeichen, Name, wofür der Chat da ist, Schließen */
     .chat-kopf, .chat-formular { flex: none; }
-    .chat-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 8px 10px 16px; background: var(--marke); color: var(--weiss); }
+    .chat-kopf { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 14px; background: var(--marke); color: var(--weiss); }
+    .chat-marke { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border: 2px solid var(--weiss); border-radius: var(--radius); }
+    .chat-titelbox { flex: 1; min-width: 0; }
     .chat-titel { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
     .chat-untertitel { margin: 0; font-size: 14px; color: var(--hell-auf-dunkel); line-height: 1.3; }
     .chat-schliessen {
@@ -1147,27 +1151,50 @@
     }
     .chat-schliessen:hover { background: var(--dunkel-linie); }
     .chat-schliessen:focus-visible { outline: 3px solid var(--weiss); outline-offset: -3px; }
-    .chat-hinweis { margin: 0; padding: 10px 16px; max-width: none; background: #E4ECF7; font-size: 14px; line-height: 1.5; border-bottom: 1px solid var(--linie); }
-    .chat-inhalt { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-    .chat-verlauf { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Mitte: KI-Hinweis, Verlauf und Schnellfragen scrollen gemeinsam auf Hellgrau, Antworten als weiße Karten */
+    .chat-inhalt { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: var(--flaeche); }
+    .chat-hinweis { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; background: #E4ECF7; color: var(--marke); border-bottom: 1px solid var(--linie); }
+    .chat-hinweis svg { flex: none; margin-top: 2px; }
+    .chat-hinweis p { margin: 0; max-width: none; font-size: 14px; line-height: 1.5; color: var(--text); }
+    .chat-verlauf { padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 12px; }
     .chat-nachricht { margin: 0; max-width: 85%; padding: 8px 12px; border-radius: var(--radius); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .chat-assistent { align-self: flex-start; background: var(--flaeche); border: 1px solid var(--linie); }
+    .chat-reihe { display: flex; align-items: flex-end; gap: 8px; max-width: 92%; }
+    .chat-reihe .chat-nachricht { max-width: none; min-width: 0; }
+    .chat-bild { display: flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; background: var(--marke); color: var(--weiss); border-radius: var(--radius); }
+    .chat-assistent { background: var(--weiss); border: 1px solid var(--linie); box-shadow: 0 1px 2px rgba(18, 40, 76, .06); }
     .chat-nutzer { align-self: flex-end; background: var(--marke); color: var(--weiss); }
-    .chat-system { align-self: stretch; max-width: none; background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--marke); font-size: 14px; }
-    .chat-wartet { color: var(--text-leise); font-style: italic; }
-    .chat-schnell { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; }
+    .chat-system { align-self: stretch; max-width: none; background: var(--weiss); border: 1px solid var(--linie); border-left: 4px solid var(--marke); font-size: 14px; }
+    .chat-wartet { display: flex; align-items: center; gap: 5px; padding: 14px; }
+    .chat-punkt { width: 7px; height: 7px; border-radius: 50%; background: var(--text-leise); animation: chat-punkt 1.2s infinite ease-in-out; }
+    .chat-punkt:nth-child(2) { animation-delay: .15s; }
+    .chat-punkt:nth-child(3) { animation-delay: .3s; }
+    @keyframes chat-punkt { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .chat-punkt { animation: none; opacity: .7; } }
+    .chat-schnell { display: flex; flex-direction: column; gap: 6px; padding: 4px 14px 16px 50px; }
     .chat-schnell[hidden] { display: none; }
-    .chat-schnell .btn-zweit { margin: 0; min-height: 40px; padding: 4px 12px; font-size: 14px; }
-    .chat-formular { padding: 12px 16px 14px; border-top: 1px solid var(--linie); }
-    .chat-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-    .chat-formular textarea {
-      display: block; width: 100%; min-height: 56px; max-height: 140px; resize: vertical;
-      font: inherit; padding: 8px 10px; border: 1px solid var(--text-leise); border-radius: 4px; color: var(--text);
+    .chat-schnell-titel { margin: 0 0 2px; font-size: 14px; font-weight: 600; color: var(--text-leise); }
+    .chat-vorschlag {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px;
+      background: var(--weiss); color: var(--aktion); border: 1px solid var(--linie); border-radius: var(--radius);
+      font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
     }
+    .chat-vorschlag::after { content: "›"; font-size: 20px; line-height: 1; }
+    .chat-vorschlag:hover { border-color: var(--aktion); background: #E4F1F2; }
+    .chat-vorschlag:focus-visible { outline: 3px solid var(--marke); outline-offset: 1px; }
+
+    /* Eingabe: Feld und „Senden“ in einer Zeile, Zähler klein darunter; „Ihre Frage“ nur für Bildschirmleser */
+    .chat-formular { padding: 12px 14px 8px; border-top: 1px solid var(--linie); background: var(--weiss); }
+    .chat-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .chat-eingabezeile { display: flex; align-items: flex-end; gap: 8px; }
+    .chat-formular textarea {
+      flex: 1; min-width: 0; height: 48px; min-height: 48px; max-height: 140px; resize: none;
+      font: inherit; line-height: 24px; padding: 11px 12px; border: 1px solid var(--text-leise); border-radius: 4px; color: var(--text); overflow-y: hidden;
+    }
+    .chat-formular textarea::placeholder { color: var(--text-leise); }
     .chat-formular textarea:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
-    .chat-fuss { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
-    .chat-zaehler { font-size: 14px; color: var(--text-leise); }
-    .chat-fuss .btn { min-height: 44px; padding: 0 20px; }
+    .chat-eingabezeile .btn { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 48px; padding: 0 16px; margin: 0; }
+    .chat-zaehler { margin: 4px 0 0; max-width: none; text-align: right; font-size: 14px; color: var(--text-leise); }
     @media (max-width: 560px) {
       .chat-knopf { right: 12px; bottom: calc(var(--chat-unten, 0px) + 12px); }
       .chat-fenster { right: 8px; left: 8px; width: auto; max-width: none; bottom: calc(var(--chat-unten, 0px) + 8px);

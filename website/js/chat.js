@@ -49,43 +49,60 @@
   var fenster = el("div", { id: "chat-fenster", "class": "chat-fenster", role: "dialog", "aria-labelledby": "chat-titel" });
   fenster.hidden = true;
 
+  // Klarwerk-Zeichen (aus dem Logo, ohne Rahmen) für Kopf und Antworten
+  function zeichen(groesse) {
+    return '<svg aria-hidden="true" focusable="false" viewBox="0 0 34 34" width="' + groesse + '" height="' + groesse + '">' +
+      '<path d="M9 24V10m0 7l7-7m-7 7l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="24" cy="17" r="3.2" fill="currentColor"/></svg>';
+  }
+
   var kopf = el("div", { "class": "chat-kopf" });
-  var titelBox = el("div");
+  var marke = el("span", { "class": "chat-marke" });
+  marke.innerHTML = zeichen(20);
+  var titelBox = el("div", { "class": "chat-titelbox" });
   titelBox.appendChild(el("p", { id: "chat-titel", "class": "chat-titel" }, "Klarwerk-Assistent"));
-  titelBox.appendChild(el("p", { "class": "chat-untertitel" }, "KI-Assistent"));
+  titelBox.appendChild(el("p", { "class": "chat-untertitel" }, "KI-Assistent für Pakete, Preise und Ablauf"));
   var schliessen = el("button", { type: "button", "class": "chat-schliessen", "aria-label": "Chat schließen" });
   schliessen.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20">' +
     '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  kopf.appendChild(marke);
   kopf.appendChild(titelBox);
   kopf.appendChild(schliessen);
 
   // KI-Hinweis vor der ersten Frage (KI-Verordnung Art. 50; Datenschutz)
-  var hinweis = el("p", { "class": "chat-hinweis", id: "chat-hinweis" },
-    "Sie chatten mit einer KI. Antworten können Fehler enthalten. Bitte geben Sie keine persönlichen Daten ein. " +
-    "Wir speichern den Chat 30 Tage, E-Mail-Adressen und Telefonnummern ersetzt. ");
+  var hinweis = el("div", { "class": "chat-hinweis" });
+  hinweis.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18">' +
+    '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var hinweisText = el("p", { id: "chat-hinweis" },
+    "Sie chatten mit einer KI, Antworten können Fehler enthalten. Bitte keine persönlichen Daten eingeben. " +
+    "Der Chat wird 30 Tage gespeichert. ");
   var dsLink = document.querySelector('footer a[href$="datenschutz.html"]');
-  if (dsLink) hinweis.appendChild(el("a", { href: dsLink.getAttribute("href") + "#chat" }, "Datenschutz"));
+  if (dsLink) hinweisText.appendChild(el("a", { href: dsLink.getAttribute("href") + "#chat" }, "Datenschutz"));
+  hinweis.appendChild(hinweisText);
 
   var liste = el("div", { "class": "chat-verlauf", role: "log", "aria-live": "polite", "aria-label": "Chatverlauf" });
-  liste.appendChild(el("p", { "class": "chat-nachricht chat-assistent" }, BEGRUESSUNG));
 
-  var schnell = el("div", { "class": "chat-schnell", role: "group", "aria-label": "Schnellfragen" });
+  var schnell = el("div", { "class": "chat-schnell", role: "group", "aria-labelledby": "chat-schnell-titel" });
+  schnell.appendChild(el("p", { id: "chat-schnell-titel", "class": "chat-schnell-titel" }, "Häufige Fragen"));
   SCHNELLFRAGEN.forEach(function (f) {
-    schnell.appendChild(el("button", { type: "button", "class": "btn btn-zweit" }, f));
+    schnell.appendChild(el("button", { type: "button", "class": "chat-vorschlag" }, f));
   });
 
   var formular = el("form", { "class": "chat-formular", novalidate: "" });
   var label = el("label", { "for": "chat-eingabe", "class": "chat-label" }, "Ihre Frage");
-  var eingabe = el("textarea", { id: "chat-eingabe", name: "frage", rows: "2", maxlength: String(MAX_ZEICHEN),
-    "aria-describedby": "chat-zaehler chat-hinweis" });
-  var fuss = el("div", { "class": "chat-fuss" });
-  var zaehler = el("span", { id: "chat-zaehler", "class": "chat-zaehler" }, "0 / " + MAX_ZEICHEN);
+  var eingabe = el("textarea", { id: "chat-eingabe", name: "frage", rows: "1", maxlength: String(MAX_ZEICHEN),
+    placeholder: "Ihre Frage …", "aria-describedby": "chat-zaehler chat-hinweis" });
   var senden = el("button", { type: "submit", "class": "btn" }, "Senden");
-  fuss.appendChild(zaehler);
-  fuss.appendChild(senden);
+  senden.insertAdjacentHTML("beforeend", '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18">' +
+    '<path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  var zeile = el("div", { "class": "chat-eingabezeile" });
+  zeile.appendChild(eingabe);
+  zeile.appendChild(senden);
+  var zaehler = el("p", { id: "chat-zaehler", "class": "chat-zaehler" }, "0 / " + MAX_ZEICHEN);
   formular.appendChild(label);
-  formular.appendChild(eingabe);
-  formular.appendChild(fuss);
+  formular.appendChild(zeile);
+  formular.appendChild(zaehler);
 
   // Hinweis, Verlauf und Schnellfragen scrollen gemeinsam; Kopf und Eingabe bleiben immer sichtbar
   var inhalt = el("div", { "class": "chat-inhalt" });
@@ -137,8 +154,16 @@
 
   /* ---------- Eingabe ---------- */
 
+  // Das Feld wächst mit dem Text bis 140 px, danach scrollt es
+  function feldHoehe() {
+    eingabe.style.height = "";
+    var h = Math.min(eingabe.scrollHeight + 2, 140);
+    eingabe.style.height = h + "px";
+    eingabe.style.overflowY = eingabe.scrollHeight + 2 > 140 ? "auto" : "hidden";
+  }
   eingabe.addEventListener("input", function () {
     zaehler.textContent = eingabe.value.length + " / " + MAX_ZEICHEN;
+    feldHoehe();
   });
   // Enter sendet, Umschalt + Enter macht eine neue Zeile
   eingabe.addEventListener("keydown", function (e) {
@@ -150,12 +175,23 @@
     if (b) frage(b.textContent);
   });
 
+  // Nachricht anzeigen, nur als Text, nie als HTML. Antworten stehen mit dem Klarwerk-Zeichen in einer Zeile.
   function zeige(text, klasse) {
-    var p = el("p", { "class": "chat-nachricht " + klasse }, text);   // nur Text, nie HTML
-    liste.appendChild(p);
+    var p = el("p", { "class": "chat-nachricht " + klasse }, text);
+    if (/chat-assistent/.test(klasse)) {
+      var reihe = el("div", { "class": "chat-reihe" });
+      var bild = el("span", { "class": "chat-bild" });
+      bild.innerHTML = zeichen(16);
+      reihe.appendChild(bild);
+      reihe.appendChild(p);
+      liste.appendChild(reihe);
+    } else {
+      liste.appendChild(p);
+    }
     inhalt.scrollTop = inhalt.scrollHeight;
     return p;
   }
+  zeige(BEGRUESSUNG, "chat-assistent");
 
   function frage(text) {
     text = (text || "").trim();
@@ -168,6 +204,7 @@
     zeige(text, "chat-nutzer");
     eingabe.value = "";
     zaehler.textContent = "0 / " + MAX_ZEICHEN;
+    feldHoehe();
     verlauf.push({ rolle: "user", text: text });
 
     // Nur die letzten 10 Nachrichten gehen mit; der Ausschnitt beginnt immer mit einer Frage
@@ -177,7 +214,10 @@
     wartet = true;
     senden.disabled = true;
     eingabe.setAttribute("aria-busy", "true");
-    var platzhalter = zeige("Antwort wird geschrieben …", "chat-assistent chat-wartet");
+    // Drei Punkte als Wartezeichen; Bildschirmleser hören den Text
+    var platzhalter = zeige("", "chat-assistent chat-wartet");
+    platzhalter.innerHTML = '<span class="chat-punkt"></span><span class="chat-punkt"></span><span class="chat-punkt"></span>' +
+      '<span class="sr-nur">Antwort wird geschrieben</span>';
 
     var abbruch = new AbortController();
     var uhr = setTimeout(function () { abbruch.abort(); }, 35000);
@@ -221,5 +261,7 @@
     verlauf.pop();
     platzhalter.textContent = text;
     platzhalter.className = "chat-nachricht chat-system";
+    var reihe = platzhalter.parentNode;   // Hinweis ohne Klarwerk-Zeichen, über die ganze Breite
+    if (reihe && reihe.className === "chat-reihe") reihe.parentNode.replaceChild(platzhalter, reihe);
   }
 })();
