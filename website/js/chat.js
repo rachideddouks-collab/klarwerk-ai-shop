@@ -3,7 +3,11 @@
    (supabase/functions/chat/index.ts); nur sie kennt den Claude-Schlüssel und die Systemanweisung.
    Vor der ersten Frage steht der KI-Hinweis. Der Verlauf liegt nur im Speicher dieser Seite:
    Nach dem Neuladen beginnt ein neues Gespräch. Antworten werden nur als Text angezeigt.
-   Regeln, Begrüßung und Schnellfragen: docs/chatbot-regeln.md. */
+   Regeln, Begrüßung und Schnellfragen: docs/chatbot-regeln.md.
+   Seit 11.12.2026 (Tag 54): Antwortet der Assistent mit aktion „kontaktformular“ oder wählt man
+   „Mit einem Menschen sprechen“, erscheint eine Formular-Karte im Verlauf. Gespeichert wird die Anfrage
+   (über dieselbe Funktion, Tabelle kontaktanfrage) nur in der lokalen Vorschau; öffentlich zeigt die Karte
+   nur die Beispieladresse. */
 (function () {
   "use strict";
 
@@ -17,6 +21,10 @@
   var BEGRUESSUNG = "Guten Tag, ich bin der KI-Assistent von Klarwerk AI. Ich beantworte Fragen zu unseren Paketen, Preisen und zum Ablauf.";
   var SCHNELLFRAGEN = ["Womit sollen wir anfangen?", "Was kosten die Pakete?", "Wie läuft ein Projekt ab?"];
   var TEXT_FEHLER = "Der Chat ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.";
+  var TEXT_MENSCH = "Mit einem Menschen sprechen";
+  // Anfragen speichern nur in der lokalen Vorschau (wie das Bestellen); die Funktion prüft es ebenfalls
+  var KONTAKT_AKTIV = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  var MAX_ANLIEGEN = 1000;
 
   var verlauf = [];      // { rolle: "user" | "assistant", text }
   var frageNr = 0;
@@ -88,6 +96,8 @@
   SCHNELLFRAGEN.forEach(function (f) {
     schnell.appendChild(el("button", { type: "button", "class": "chat-vorschlag" }, f));
   });
+  // Fester Weg zum Team: öffnet das Formular direkt, ohne Claude zu fragen
+  schnell.appendChild(el("button", { type: "button", "class": "chat-vorschlag", "data-kontakt": "" }, TEXT_MENSCH));
 
   var formular = el("form", { "class": "chat-formular", novalidate: "" });
   var label = el("label", { "for": "chat-eingabe", "class": "chat-label" }, "Ihre Frage");
@@ -172,7 +182,9 @@
   formular.addEventListener("submit", function (e) { e.preventDefault(); frage(eingabe.value); });
   schnell.addEventListener("click", function (e) {
     var b = e.target.closest("button");
-    if (b) frage(b.textContent);
+    if (!b) return;
+    if (b.hasAttribute("data-kontakt")) { schnell.hidden = true; zeigeKontakt(true); return; }
+    frage(b.textContent);
   });
 
   // Nachricht anzeigen, nur als Text, nie als HTML. Antworten stehen mit dem Klarwerk-Zeichen in einer Zeile.
@@ -242,6 +254,7 @@
           platzhalter.textContent = e.daten.antwort;
           platzhalter.classList.remove("chat-wartet");
           verlauf.push({ rolle: "assistant", text: e.daten.antwort });
+          if (e.daten.aktion === "kontaktformular") zeigeKontakt(true);   // nur dieser feste Wert zählt
         } else {
           fehler(platzhalter, typeof e.daten.fehler === "string" ? e.daten.fehler : TEXT_FEHLER);
         }
@@ -263,5 +276,153 @@
     platzhalter.className = "chat-nachricht chat-system";
     var reihe = platzhalter.parentNode;   // Hinweis ohne Klarwerk-Zeichen, über die ganze Breite
     if (reihe && reihe.className === "chat-reihe") reihe.parentNode.replaceChild(platzhalter, reihe);
+  }
+
+  /* ---------- Kontaktformular als Karte im Verlauf ---------- */
+
+  var karte = null;   // höchstens eine Karte zur Zeit
+
+  function zeigeKontakt(fokus) {
+    if (karte && karte.isConnected) {
+      if (fokus) { var erstes = karte.querySelector("input, a"); if (erstes) erstes.focus(); }
+      return;
+    }
+    var reihe = el("div", { "class": "chat-reihe chat-reihe-karte" });
+    var bild = el("span", { "class": "chat-bild" });
+    bild.innerHTML = zeichen(16);
+    karte = el("div", { "class": "chat-karte", role: "group", "aria-labelledby": "kontakt-titel" });
+    karte.appendChild(el("p", { id: "kontakt-titel", "class": "chat-karte-titel" }, "Anfrage an unser Team"));
+    reihe.appendChild(bild);
+    reihe.appendChild(karte);
+
+    if (!KONTAKT_AKTIV) {
+      // Öffentliche Vorführung: nichts wird gespeichert, nur die Beispieladresse
+      karte.appendChild(el("p", { "class": "chat-karte-text" },
+        "In der öffentlichen Vorführung werden Anfragen nicht gespeichert. Unser Team erreichen Sie unter " +
+        "kontakt@klarwerk-ai.example (Beispieladresse, Anfragen werden nicht versendet)."));
+      liste.appendChild(reihe);
+      inhalt.scrollTop = inhalt.scrollHeight;
+      return;
+    }
+
+    var form = el("form", { "class": "chat-kontakt", novalidate: "" });
+    form.appendChild(el("p", { "class": "chat-karte-text" },
+      "Wir antworten werktags innerhalb eines Arbeitstags. Bitte verwenden Sie nur erfundene Angaben."));
+
+    function feld(id, beschriftung, eingabeEl) {
+      var gruppe = el("div", { "class": "chat-feld" });
+      gruppe.appendChild(el("label", { "for": id }, beschriftung));
+      gruppe.appendChild(eingabeEl);
+      var fehlerText = el("p", { id: id + "-fehler", "class": "chat-feldfehler" });
+      fehlerText.hidden = true;
+      gruppe.appendChild(fehlerText);
+      form.appendChild(gruppe);
+      return gruppe;
+    }
+    var name = el("input", { id: "kontakt-name", name: "name", type: "text", autocomplete: "name", maxlength: "100", required: "" });
+    var email = el("input", { id: "kontakt-email", name: "email", type: "email", autocomplete: "email", maxlength: "200", required: "" });
+    var anliegen = el("textarea", { id: "kontakt-anliegen", name: "anliegen", rows: "4", maxlength: String(MAX_ANLIEGEN), required: "",
+      "aria-describedby": "kontakt-zaehler" });
+    feld("kontakt-name", "Name", name);
+    feld("kontakt-email", "E-Mail", email);
+    var gruppeAnliegen = feld("kontakt-anliegen", "Ihr Anliegen", anliegen);
+    var zaehlerAnliegen = el("p", { id: "kontakt-zaehler", "class": "chat-zaehler" }, "0 / " + MAX_ANLIEGEN);
+    gruppeAnliegen.insertBefore(zaehlerAnliegen, gruppeAnliegen.lastChild);
+    anliegen.addEventListener("input", function () { zaehlerAnliegen.textContent = anliegen.value.length + " / " + MAX_ANLIEGEN; });
+
+    var zweck = el("p", { "class": "chat-karte-klein" },
+      "Wir nutzen Ihre Angaben nur, um Ihre Anfrage zu beantworten, und löschen sie nach 30 Tagen. ");
+    var ds = document.querySelector('footer a[href$="datenschutz.html"]');
+    if (ds) zweck.appendChild(el("a", { href: ds.getAttribute("href") + "#anfragen" }, "Datenschutz"));
+    form.appendChild(zweck);
+
+    var meldung = el("p", { "class": "chat-feldfehler", role: "alert" });
+    meldung.hidden = true;
+    form.appendChild(meldung);
+
+    var knoepfe = el("div", { "class": "chat-karte-knoepfe" });
+    var absenden = el("button", { type: "submit", "class": "btn" }, "Anfrage senden");
+    var abbrechen = el("button", { type: "button", "class": "btn btn-zweit" }, "Abbrechen");
+    knoepfe.appendChild(absenden);
+    knoepfe.appendChild(abbrechen);
+    form.appendChild(knoepfe);
+    karte.appendChild(form);
+    liste.appendChild(reihe);
+    inhalt.scrollTop = inhalt.scrollHeight;
+    if (fokus) name.focus();
+
+    abbrechen.addEventListener("click", function () {
+      reihe.remove();
+      karte = null;
+      eingabe.focus();
+    });
+
+    function setzeFehler(feldEl, text) {
+      var f = document.getElementById(feldEl.id + "-fehler");
+      f.textContent = text || "";
+      f.hidden = !text;
+      if (text) {
+        feldEl.setAttribute("aria-invalid", "true");
+        feldEl.setAttribute("aria-describedby", (feldEl === anliegen ? "kontakt-zaehler " : "") + f.id);
+      } else {
+        feldEl.removeAttribute("aria-invalid");
+        if (feldEl === anliegen) feldEl.setAttribute("aria-describedby", "kontakt-zaehler"); else feldEl.removeAttribute("aria-describedby");
+      }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (absenden.disabled) return;
+      var werte = { name: name.value.trim(), email: email.value.trim(), anliegen: anliegen.value.trim() };
+      // Gleiche Prüfung wie in der Funktion; die Funktion prüft trotzdem selbst
+      var fehlerListe = {
+        name: werte.name.length < 2 ? "Bitte geben Sie Ihren Namen an (2 bis 100 Zeichen)." : "",
+        email: !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(werte.email) ? "Bitte geben Sie eine gültige E-Mail-Adresse an." : "",
+        anliegen: werte.anliegen.length < 10 ? "Bitte beschreiben Sie Ihr Anliegen (10 bis 1000 Zeichen)." : ""
+      };
+      zeigeFeldfehler(fehlerListe);
+      if (fehlerListe.name || fehlerListe.email || fehlerListe.anliegen) return;
+
+      absenden.disabled = true;
+      absenden.textContent = "Wird gesendet …";
+      meldung.hidden = true;
+      fetch(ADRESSE, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ typ: "kontakt", gespraech_id: gespraechId, seite: location.pathname.slice(0, 200),
+          name: werte.name, email: werte.email, anliegen: werte.anliegen })
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, daten: d }; });
+        })
+        .then(function (antwort) {
+          if (antwort.ok && antwort.daten.ok) {
+            // Bestätigung ersetzt die Karte
+            var danke = el("p", { "class": "chat-nachricht chat-assistent" },
+              "Danke, Ihre Anfrage ist eingegangen. Unser Team meldet sich per E-Mail.");
+            karte.parentNode.replaceChild(danke, karte);
+            karte = null;
+            eingabe.focus();
+            return;
+          }
+          if (antwort.daten.felder) zeigeFeldfehler(antwort.daten.felder);
+          melde(typeof antwort.daten.fehler === "string" ? antwort.daten.fehler : TEXT_FEHLER);
+        })
+        .catch(function () { melde(TEXT_FEHLER); });
+    });
+
+    function zeigeFeldfehler(liste2) {
+      setzeFehler(name, liste2.name);
+      setzeFehler(email, liste2.email);
+      setzeFehler(anliegen, liste2.anliegen);
+      var erstes = liste2.name ? name : liste2.email ? email : liste2.anliegen ? anliegen : null;
+      if (erstes) erstes.focus();
+    }
+    function melde(text) {
+      meldung.textContent = text;
+      meldung.hidden = false;
+      absenden.disabled = false;
+      absenden.textContent = "Anfrage senden";
+    }
   }
 })();

@@ -1195,6 +1195,27 @@
     .chat-formular textarea:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
     .chat-eingabezeile .btn { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 48px; padding: 0 16px; margin: 0; }
     .chat-zaehler { margin: 4px 0 0; max-width: none; text-align: right; font-size: 14px; color: var(--text-leise); }
+    /* Kontaktformular als Karte im Verlauf (Tag 54): weiß wie eine Antwort, „Anfrage senden“ gefüllt, „Abbrechen“ mit Rahmen */
+    .chat-reihe-karte { max-width: none; }
+    .chat-karte { flex: 1; min-width: 0; padding: 12px; background: var(--weiss); border: 1px solid var(--linie); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(18, 40, 76, .06); }
+    .chat-karte-titel { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--marke); }
+    .chat-karte-text { margin: 0 0 10px; max-width: none; font-size: 14px; line-height: 1.5; }
+    .chat-karte-klein { margin: 4px 0 10px; max-width: none; font-size: 14px; line-height: 1.5; color: var(--text-leise); }
+    .chat-feld { margin-bottom: 10px; }
+    .chat-feld label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+    .chat-feld input, .chat-feld textarea {
+      display: block; width: 100%; box-sizing: border-box; min-height: 44px; padding: 9px 10px;
+      font: inherit; line-height: 1.5; color: var(--text); background: var(--weiss);
+      border: 1px solid var(--text-leise); border-radius: var(--radius);
+    }
+    .chat-feld textarea { resize: vertical; min-height: 96px; }
+    .chat-feld input:focus-visible, .chat-feld textarea:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
+    .chat-feld [aria-invalid="true"] { border-color: #9B1C1C; border-width: 2px; }
+    .chat-feldfehler { margin: 4px 0 0; max-width: none; font-size: 14px; font-weight: 600; color: #9B1C1C; }
+    .chat-feldfehler[hidden] { display: none; }
+    .chat-karte-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chat-karte-knoepfe .btn { margin: 0; padding: 12px 18px; }
+    .chat-karte-knoepfe .btn-zweit { padding: 10px 16px; }
     @media (max-width: 560px) {
       .chat-knopf { right: 12px; bottom: calc(var(--chat-unten, 0px) + 12px); }
       .chat-fenster { right: 8px; left: 8px; width: auto; max-width: none; bottom: calc(var(--chat-unten, 0px) + 8px);

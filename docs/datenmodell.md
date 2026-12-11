@@ -19,6 +19,8 @@ Umsetzung in `supabase/schema.sql` (Tabellen, Regeln, Rechte) und `supabase/seed
 | `bestellung` | Kopf einer Bestellung mit Beträgen, Kontakt und Rechnungsadresse zum Kaufzeitpunkt (auch von Gästen ohne Konto) |
 | `bestellposition` | Einzelne Artikel einer Bestellung (löst Bestellung n : m Produkt auf) |
 | `ereignis` | Ein gezähltes Ereignis der Statistik (z. B. Seite aufgerufen), nur nach Einwilligung, ohne Personenbezug |
+| `chat_protokoll` | Eine Zeile je Antwort des Chat-Assistenten: Tokens, Kosten, Status (seit 09.12.2026) |
+| `kontaktanfrage` | Anfrage an das Team aus dem Chat-Formular: Name, E-Mail, Anliegen (seit 11.12.2026, nur lokale Vorschau) |
 
 `auth.users` ist die Anmeldetabelle von Supabase (E-Mail, Passwort-Hash). Sie gehört nicht zu unserem
 Modell, `profiles` verweist nur darauf.
@@ -179,7 +181,7 @@ Eine Zeile je Antwort des Chat-Assistenten (seit 09.12.2026). Schreibt nur die F
 | seite | TEXT | optional, nur der Pfad, beginnt mit `/`, höchstens 200 Zeichen | /klarwerk-ai-shop/produkte/governance.html |
 | geraet | TEXT | NOT NULL, nur `handy` oder `desktop` | desktop |
 | modell | TEXT | NOT NULL | claude-haiku-5-5 |
-| anweisung_version | TEXT | NOT NULL, Version aus `docs/chatbot-regeln.md` | v2 |
+| anweisung_version | TEXT | NOT NULL, Version aus `docs/chatbot-regeln.md` | v3 |
 | status | TEXT | NOT NULL, nur `ok`, `abgelehnt` (von der Funktion, ohne Claude), `fehler` | ok |
 | fehlercode | TEXT | optional, z. B. `zu_lang`, `claude_401`, `claude_guthaben` | – |
 | tokens_ein | INTEGER | optional, ≥ 0, Eingabe-Tokens laut Claude | 2950 |
@@ -190,6 +192,23 @@ Eine Zeile je Antwort des Chat-Assistenten (seit 09.12.2026). Schreibt nur die F
 | antwort | TEXT | optional; E-Mail, Telefon und IBAN ersetzt; nach 30 Tagen geleert | Das Governance-Paket kostet … |
 
 Es gibt bewusst keine Spalten für IP-Adresse, Konto-ID, Namen oder Browserkennung. Ersetzt werden E-Mail-Adressen (`[E-MAIL]`), Telefonnummern (`[TELEFON]`) und IBAN (`[IBAN]`), bevor die Frage an Claude geht und bevor sie gespeichert wird. Die Kontaktadresse des Shops (`kontakt@klarwerk-ai.example`) bleibt stehen.
+
+### kontaktanfrage
+
+Eine Zeile je Anfrage aus dem Kontaktformular im Chatfenster (seit 11.12.2026, Kursaufgabe Tag 54). Schreibt nur die Funktion `chat` mit dem Server-Zugang, und nur für Anfragen aus der lokalen Vorschau (127.0.0.1, localhost): Öffentlich ist das Speichern abgeschaltet wie das Bestellen, solange Impressum und Datenschutzerklärung Platzhalter haben. Keine Verbindung zu anderen Tabellen; `gespraech_id` ist derselbe Zufallswert wie im `chat_protokoll`. Gelöscht wird jede Anfrage 30 Tage nach Eingang (pg_cron).
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| anfrage_id | BIGINT | PK, fortlaufend (identity) | 4 |
+| erfasst_am | TIMESTAMPTZ | NOT NULL, setzt die Datenbank | 2026-12-11 10:20 |
+| gespraech_id | UUID | NOT NULL, Gesprächskennung aus dem Chatfenster | 3f9a…-…-01bc |
+| seite | TEXT | optional, nur der Pfad, beginnt mit `/`, höchstens 200 Zeichen | /klarwerk-ai-shop/ |
+| name | TEXT | NOT NULL, 2 bis 100 Zeichen | Jana Kröger |
+| email | TEXT | NOT NULL, höchstens 200 Zeichen, Form `name@domain.endung` | j.kroeger@muster-metallbau.example |
+| anliegen | TEXT | NOT NULL, 10 bis 1000 Zeichen | Ich möchte über ein Angebot für zwei Standorte sprechen. |
+| status | TEXT | NOT NULL, nur `offen` oder `erledigt`, Standard `offen` | offen |
+
+Grenzen prüft die Funktion vor dem Speichern: höchstens 3 Anfragen je Gespräch und 50 je Tag für den ganzen Shop. Die Anfrage geht nicht an Claude.
 
 ## Regeln, die ein Fremdschlüssel allein nicht prüft
 
@@ -318,7 +337,7 @@ Beim Registrieren legt ein Trigger auf `auth.users` automatisch die Zeile in `pr
 
 ## Rechte (Rollen-Matrix)
 
-RLS ist auf allen acht Tabellen eingeschaltet. Zusätzlich werden die Rechte mit `grant` ausdrücklich
+RLS ist auf allen neun Tabellen eingeschaltet. Zusätzlich werden die Rechte mit `grant` ausdrücklich
 vergeben; ohne `grant` hilft auch eine Policy nicht.
 
 | Tabelle | Besucher (`anon`) | Angemeldet (`kunde`) | Admin |
@@ -331,6 +350,7 @@ vergeben; ohne `grant` hilft auch eine Policy nicht.
 | `bestellposition` | – | Positionen eigener Bestellungen lesen | alle lesen |
 | `ereignis` | – (eintragen nur über `ereignis_erfassen`) | – (eintragen nur über `ereignis_erfassen`) | alle lesen und löschen; eigene Ereignisse werden nicht gespeichert |
 | `chat_protokoll` | – | – | – (lesen nur im Supabase-Dashboard; schreiben nur die Funktion `chat` mit dem Server-Zugang) |
+| `kontaktanfrage` | – | – | – (bis Teil C: lesen nur im Supabase-Dashboard; schreiben nur die Funktion `chat` mit dem Server-Zugang) |
 
 Nur im SQL Editor (nicht über die Website oder die API):
 - `rolle` vergeben (z. B. ersten Admin festlegen), Firmen anlegen und `firma_id` zuordnen.
