@@ -340,10 +340,11 @@
     tr.appendChild(tdName);
     tr.appendChild(el("td", { "data-label": "Anliegen", "class": "anfrage-text" }, a.anliegen));
     tr.appendChild(el("td", { "data-label": "Status", "class": "anfrage-status" }, STATUS[a.status] || a.status));
-    var tdKnopf = el("td", { "data-label": "" });
+    var tdKnopf = el("td", { "data-label": "", "class": "anfrage-knoepfe" });
     var neu = a.status === "offen" ? "erledigt" : "offen";
     tdKnopf.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-status": neu, "aria-label": (neu === "erledigt" ? "Als erledigt markieren: " : "Wieder öffnen: ") + a.name },
       neu === "erledigt" ? "Erledigt" : "Wieder öffnen"));
+    tdKnopf.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-vorschlag": a.anfrage_id, "aria-label": "Antwortvorschlag erstellen: " + a.name }, "Antwortvorschlag"));
     tr.appendChild(tdKnopf);
     return tr;
   };
@@ -367,7 +368,80 @@
       }, function () { melde(anfragenMeldung, "Keine Verbindung zur Datenbank.", true); });
   };
 
+  /* Antwortvorschlag (Tag 54, Bonus 2): Die Funktion chat schreibt mit Claude einen Entwurf. Sie prüft selbst über
+     das Login-Token und RLS, dass hier ein Admin fragt. Der Entwurf steht nur auf der Seite und wird nicht gespeichert;
+     gesendet wird nichts, zum Versenden kopiert ihn der Admin in sein E-Mail-Programm. */
+  var FUNKTION = zugang.url.replace(/\/+$/, "") + "/functions/v1/chat";
+
+  var zeigeEntwurf = function (tr, name, text) {
+    var id = tr.getAttribute("data-anfrage");
+    var alt = anfragenListe.querySelector('tr[data-entwurf="' + id + '"]');
+    if (alt) alt.parentNode.removeChild(alt);
+    var zeileEntwurf = el("tr", { "class": "anfrage-entwurf", "data-entwurf": id });
+    var td = el("td", { colspan: "5", "data-label": "" });
+    var feldId = "entwurf-" + id;
+    td.appendChild(el("label", { "for": feldId, "class": "entwurf-titel" }, "Antwortvorschlag für " + name + " (Entwurf)"));
+    var feld = el("textarea", { id: feldId, rows: "10", "aria-describedby": feldId + "-hinweis" });
+    feld.value = text;
+    td.appendChild(feld);
+    td.appendChild(el("p", { id: feldId + "-hinweis", "class": "entwurf-hinweis" },
+      "Von der KI geschrieben: Bitte prüfen und anpassen, Lücken in [eckigen Klammern] füllen. Gesendet wird nichts; zum Versenden kopieren Sie den Text in Ihr E-Mail-Programm. Der Entwurf wird nicht gespeichert."));
+    var knoepfe = el("div", { "class": "entwurf-knoepfe" });
+    knoepfe.appendChild(el("button", { type: "button", "class": "btn", "data-kopieren": id }, "Text kopieren"));
+    knoepfe.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-schliessen": id }, "Schließen"));
+    td.appendChild(knoepfe);
+    zeileEntwurf.appendChild(td);
+    tr.parentNode.insertBefore(zeileEntwurf, tr.nextSibling);
+    feld.focus();
+  };
+
+  var holeVorschlag = function (knopf) {
+    var tr = knopf.closest("tr");
+    var name = tr.querySelector(".admin-name").textContent;
+    knopf.disabled = true;
+    melde(anfragenMeldung, "Antwortvorschlag für " + name + " wird geschrieben …");
+    db.auth.getSession().then(function (s) {
+      var token = s.data && s.data.session && s.data.session.access_token;
+      if (!token) throw new Error("kein Login");
+      return fetch(FUNKTION, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({ typ: "vorschlag", anfrage_id: parseInt(knopf.getAttribute("data-vorschlag"), 10) })
+      });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (e) {
+      knopf.disabled = false;
+      if (!e.ok || typeof e.j.vorschlag !== "string") { melde(anfragenMeldung, e.j.fehler || "Der Vorschlag konnte nicht erstellt werden.", true); return; }
+      melde(anfragenMeldung, "Antwortvorschlag für " + name + " erstellt. Bitte prüfen, bevor Sie ihn verwenden.");
+      zeigeEntwurf(tr, name, e.j.vorschlag);
+    }).catch(function () {
+      knopf.disabled = false;
+      melde(anfragenMeldung, "Keine Verbindung zum Chat-Dienst. Bitte melden Sie sich neu an und versuchen Sie es erneut.", true);
+    });
+  };
+
   anfragenListe.addEventListener("click", function (e) {
+    var vorschlag = e.target.closest("button[data-vorschlag]");
+    if (vorschlag) { holeVorschlag(vorschlag); return; }
+    var kopieren = e.target.closest("button[data-kopieren]");
+    if (kopieren) {
+      var feld = document.getElementById("entwurf-" + kopieren.getAttribute("data-kopieren"));
+      var fertig = function () { melde(anfragenMeldung, "Entwurf kopiert."); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(feld.value).then(fertig, function () { feld.select(); melde(anfragenMeldung, "Bitte mit Strg+C kopieren, der Text ist markiert."); });
+      } else { feld.select(); melde(anfragenMeldung, "Bitte mit Strg+C kopieren, der Text ist markiert."); }
+      return;
+    }
+    var schliessen = e.target.closest("button[data-schliessen]");
+    if (schliessen) {
+      var id = schliessen.getAttribute("data-schliessen");
+      var zeileEntwurf = anfragenListe.querySelector('tr[data-entwurf="' + id + '"]');
+      zeileEntwurf.parentNode.removeChild(zeileEntwurf);
+      var ziel = anfragenListe.querySelector('tr[data-anfrage="' + id + '"] button[data-vorschlag]');
+      if (ziel) ziel.focus();
+      return;
+    }
     var knopf = e.target.closest("button[data-status]");
     if (!knopf) return;
     var tr = knopf.closest("tr");

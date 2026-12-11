@@ -181,7 +181,7 @@ Eine Zeile je Antwort des Chat-Assistenten (seit 09.12.2026). Schreibt nur die F
 | seite | TEXT | optional, nur der Pfad, beginnt mit `/`, höchstens 200 Zeichen | /klarwerk-ai-shop/produkte/governance.html |
 | geraet | TEXT | NOT NULL, nur `handy` oder `desktop` | desktop |
 | modell | TEXT | NOT NULL | claude-haiku-5-5 |
-| anweisung_version | TEXT | NOT NULL, Version aus `docs/chatbot-regeln.md` | v4 |
+| anweisung_version | TEXT | NOT NULL, Version aus `docs/chatbot-regeln.md`; `vorschlag-v1` bei Antwortvorschlägen der Verwaltung (Seite `/admin.html`, ohne Frage und Antwort) | v4 |
 | status | TEXT | NOT NULL, nur `ok`, `abgelehnt` (von der Funktion, ohne Claude), `fehler` | ok |
 | fehlercode | TEXT | optional, z. B. `zu_lang`, `claude_401`, `claude_guthaben` | – |
 | tokens_ein | INTEGER | optional, ≥ 0, Eingabe-Tokens laut Claude | 2950 |

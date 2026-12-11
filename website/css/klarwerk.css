@@ -1078,6 +1078,19 @@
     .anfrage-person { display: block; min-width: 0; }
     .anfragen-tabelle .admin-art { overflow-wrap: anywhere; }
     .anfrage-status { font-weight: 600; }
+    /* Antwortvorschlag (Bonus 2): Knöpfe nebeneinander, Entwurf als Zeile unter der Anfrage auf Hellgrau */
+    .anfrage-knoepfe .btn-zweit { margin: 0 8px 8px 0; }
+    .anfrage-entwurf td { background: var(--flaeche); }
+    .entwurf-titel { display: block; margin-bottom: 6px; font-weight: 700; color: var(--marke); }
+    .anfrage-entwurf textarea {
+      display: block; width: 100%; box-sizing: border-box; max-width: 80ch; padding: 10px;
+      font: inherit; line-height: 1.5; color: var(--text); background: var(--weiss);
+      border: 1px solid var(--text-leise); border-radius: var(--radius); resize: vertical;
+    }
+    .anfrage-entwurf textarea:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
+    .entwurf-hinweis { margin: 6px 0 10px; max-width: 80ch; font-size: 14px; color: var(--text-leise); }
+    .entwurf-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+    .entwurf-knoepfe .btn { margin: 0; }
     @media (max-width: 860px) {
       .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
