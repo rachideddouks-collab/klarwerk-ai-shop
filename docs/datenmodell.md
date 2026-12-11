@@ -170,7 +170,7 @@ Es gibt bewusst keine Spalten für Namen, E-Mail, IP-Adresse, Konto-ID, Eingaben
 
 ### chat_protokoll
 
-Eine Zeile je Antwort des Chat-Assistenten (seit 09.12.2026). Schreibt nur die Funktion `chat` (Supabase Edge Function) mit dem Server-Zugang; lesbar nur im Supabase-Dashboard. Keine Verbindung zu anderen Tabellen.
+Eine Zeile je Antwort des Chat-Assistenten (seit 09.12.2026). Schreibt nur die Funktion `chat` (Supabase Edge Function) mit dem Server-Zugang. Seit Tag 54 (Teil C) liest der Admin in der Verwaltung (Tab „Chat“) alle Spalten außer `frage` und `antwort` (Spaltenrecht plus RLS-Richtlinie `ist_admin()`); Frage und Antwort bleiben nur im Supabase-Dashboard lesbar (Datensparsamkeit: für Kosten und Fehler nicht nötig). Keine Verbindung zu anderen Tabellen.
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -181,7 +181,7 @@ Eine Zeile je Antwort des Chat-Assistenten (seit 09.12.2026). Schreibt nur die F
 | seite | TEXT | optional, nur der Pfad, beginnt mit `/`, höchstens 200 Zeichen | /klarwerk-ai-shop/produkte/governance.html |
 | geraet | TEXT | NOT NULL, nur `handy` oder `desktop` | desktop |
 | modell | TEXT | NOT NULL | claude-haiku-5-5 |
-| anweisung_version | TEXT | NOT NULL, Version aus `docs/chatbot-regeln.md` | v3 |
+| anweisung_version | TEXT | NOT NULL, Version aus `docs/chatbot-regeln.md` | v4 |
 | status | TEXT | NOT NULL, nur `ok`, `abgelehnt` (von der Funktion, ohne Claude), `fehler` | ok |
 | fehlercode | TEXT | optional, z. B. `zu_lang`, `claude_401`, `claude_guthaben` | – |
 | tokens_ein | INTEGER | optional, ≥ 0, Eingabe-Tokens laut Claude | 2950 |
@@ -195,7 +195,7 @@ Es gibt bewusst keine Spalten für IP-Adresse, Konto-ID, Namen oder Browserkennu
 
 ### kontaktanfrage
 
-Eine Zeile je Anfrage aus dem Kontaktformular im Chatfenster (seit 11.12.2026, Kursaufgabe Tag 54). Schreibt nur die Funktion `chat` mit dem Server-Zugang, und nur für Anfragen aus der lokalen Vorschau (127.0.0.1, localhost): Öffentlich ist das Speichern abgeschaltet wie das Bestellen, solange Impressum und Datenschutzerklärung Platzhalter haben. Keine Verbindung zu anderen Tabellen; `gespraech_id` ist derselbe Zufallswert wie im `chat_protokoll`. Gelöscht wird jede Anfrage 30 Tage nach Eingang (pg_cron).
+Eine Zeile je Anfrage aus dem Kontaktformular im Chatfenster (seit 11.12.2026, Kursaufgabe Tag 54). Schreibt nur die Funktion `chat` mit dem Server-Zugang, und nur für Anfragen aus der lokalen Vorschau (127.0.0.1, localhost): Öffentlich ist das Speichern abgeschaltet wie das Bestellen, solange Impressum und Datenschutzerklärung Platzhalter haben. Keine Verbindung zu anderen Tabellen; `gespraech_id` ist derselbe Zufallswert wie im `chat_protokoll`. Gelöscht wird jede Anfrage 30 Tage nach Eingang (pg_cron). Der Admin liest alle Anfragen in der Verwaltung (Tab „Anfragen“) und ändert nur `status` (offen ↔ erledigt); anlegen und löschen kann er nicht.
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
@@ -349,8 +349,8 @@ vergeben; ohne `grant` hilft auch eine Policy nicht.
 | `bestellung` | – (anlegen nur über `bestellung_anlegen`; seit 08.12.2026 abgeschaltet) | eigene lesen; anlegen nur über `bestellung_anlegen` (seit 08.12.2026 abgeschaltet) | alle lesen |
 | `bestellposition` | – | Positionen eigener Bestellungen lesen | alle lesen |
 | `ereignis` | – (eintragen nur über `ereignis_erfassen`) | – (eintragen nur über `ereignis_erfassen`) | alle lesen und löschen; eigene Ereignisse werden nicht gespeichert |
-| `chat_protokoll` | – | – | – (lesen nur im Supabase-Dashboard; schreiben nur die Funktion `chat` mit dem Server-Zugang) |
-| `kontaktanfrage` | – | – | – (bis Teil C: lesen nur im Supabase-Dashboard; schreiben nur die Funktion `chat` mit dem Server-Zugang) |
+| `chat_protokoll` | – | – | lesen ohne `frage` und `antwort` (Spaltenrecht); schreiben nur die Funktion `chat` mit dem Server-Zugang |
+| `kontaktanfrage` | – | – | alle lesen; nur `status` ändern (Spaltenrecht); anlegen nur die Funktion `chat` mit dem Server-Zugang |
 
 Nur im SQL Editor (nicht über die Website oder die API):
 - `rolle` vergeben (z. B. ersten Admin festlegen), Firmen anlegen und `firma_id` zuordnen.
@@ -358,6 +358,8 @@ Nur im SQL Editor (nicht über die Website oder die API):
 
 Die Prüfung „ist Admin“ übernimmt eine Funktion, die nur `profiles.rolle` der angemeldeten Person liest.
 Die Rolle steht nur in `profiles`, nicht in den Registrierungsangaben, weil Nutzer diese selbst ändern können.
+
+Spaltenrechte (seit 11.12.2026): Bei `chat_protokoll` und `kontaktanfrage` gilt das `grant` nur für einzelne Spalten. Eine Abfrage mit `select *` oder auf eine nicht freigegebene Spalte lehnt die Datenbank ab (Fehler 42501); die Verwaltung nennt deshalb jede Spalte einzeln.
 
 ## Was beim Kauf festgehalten wird
 

@@ -1071,6 +1071,13 @@
     .trichter-balken { display: block; height: 100%; background: var(--marke); }
     .trichter-zahl { font-variant-numeric: tabular-nums; }
     .statistik-tabelle td, .statistik-tabelle thead th + th { text-align: right; font-variant-numeric: tabular-nums; }
+    /* Chat und Anfragen (Tag 54, Teil C): sechs Kennzahlen in drei Spalten; Anliegen umbrechen, Status fett */
+    .kennzahlen-drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .anfragen-tabelle th[scope="row"] { white-space: nowrap; font-weight: 400; }
+    .anfrage-text { max-width: 40ch; overflow-wrap: anywhere; white-space: pre-line; }
+    .anfrage-person { display: block; min-width: 0; }
+    .anfragen-tabelle .admin-art { overflow-wrap: anywhere; }
+    .anfrage-status { font-weight: 600; }
     @media (max-width: 860px) {
       .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }

@@ -8,12 +8,12 @@
   <title>Verwaltung – Klarwerk AI (Demo-Shop)</title>
   <meta name="description" content="Verwaltung des Demo-Shops, nur für Admins.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-11">
+  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-11-3">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <script src="js/vendor/supabase-2.120.0.js" defer></script>
-  <script src="js/supabase-config.js?v=2026-12-11" defer></script>
-  <script src="js/app.js?v=2026-12-11" defer></script>
-  <script src="js/admin.js?v=2026-12-11" defer></script>
+  <script src="js/supabase-config.js?v=2026-12-11-3" defer></script>
+  <script src="js/app.js?v=2026-12-11-3" defer></script>
+  <script src="js/admin.js?v=2026-12-11-3" defer></script>
 </head>
 <body class="seite-admin">
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -50,7 +50,7 @@
       <div class="wrap">
         <p class="brot"><a href="index.html">Start</a> · <a href="admin.html" aria-current="page">Verwaltung</a></p>
         <h1 id="seitentitel">Verwaltung</h1>
-        <p class="lead">Nur für Admins. Änderungen wirken sofort im Shop; die Statistik zeigt, wie der Shop genutzt wird.</p>
+        <p class="lead">Nur für Admins. Änderungen wirken sofort im Shop; Statistik, Chat und Anfragen zeigen, wie der Shop genutzt wird.</p>
       </div>
     </section>
     <section class="admin-bereich">
@@ -70,6 +70,8 @@
             <button type="button" role="tab" id="tab-produkte" aria-controls="teil-produkte" aria-selected="true">Produkte</button>
             <button type="button" role="tab" id="tab-konten" aria-controls="teil-konten" aria-selected="false" tabindex="-1">Kundenkonten</button>
             <button type="button" role="tab" id="tab-statistik" aria-controls="teil-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+            <button type="button" role="tab" id="tab-chat" aria-controls="teil-chat" aria-selected="false" tabindex="-1">Chat</button>
+            <button type="button" role="tab" id="tab-anfragen" aria-controls="teil-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
           </div>
 
           <section class="admin-teil" id="teil-produkte" role="tabpanel" aria-labelledby="produkte-titel">
@@ -118,6 +120,48 @@
               <caption>Besuche mit Variante im gewählten Zeitraum; ein Besuch zählt zur Variante seines ersten Ereignisses</caption>
               <thead><tr><th scope="col">Variante</th><th scope="col">Besuche</th><th scope="col">Warenkorb-Quote</th><th scope="col">Bestellquote</th></tr></thead>
               <tbody id="statistik-varianten"></tbody>
+            </table>
+          </section>
+
+          <section class="admin-teil" id="teil-chat" role="tabpanel" aria-labelledby="chat-titel" hidden>
+            <h2 id="chat-titel">Chat-Assistent</h2>
+            <div class="statistik-kopf">
+              <p>Kosten, Tokens und Fehler aus dem Chat-Protokoll. Fragen und Antworten werden hier nicht angezeigt.</p>
+              <div class="zeitraum" role="group" aria-label="Zeitraum">
+                <button type="button" class="btn btn-zweit" data-chat-tage="7" aria-pressed="true">7 Tage</button>
+                <button type="button" class="btn btn-zweit" data-chat-tage="30" aria-pressed="false">30 Tage</button>
+              </div>
+            </div>
+            <p class="form-meldung" id="chat-meldung" role="status"></p>
+            <ul class="kennzahlen kennzahlen-drei" id="chat-kennzahlen"></ul>
+            <h3>Je Tag</h3>
+            <table class="tabelle karten-tabelle admin-tabelle statistik-tabelle">
+              <caption>Antworten, Tokens und Kosten je Tag, neuester Tag zuerst</caption>
+              <thead><tr><th scope="col">Tag</th><th scope="col">Antworten</th><th scope="col">Tokens rein</th><th scope="col">Tokens raus</th><th scope="col">Kosten</th></tr></thead>
+              <tbody id="chat-tage"></tbody>
+            </table>
+            <h3>Fehler und Ablehnungen</h3>
+            <table class="tabelle karten-tabelle admin-tabelle statistik-tabelle">
+              <caption>Antworten mit Fehlercode, häufigster zuerst</caption>
+              <thead><tr><th scope="col">Fehlercode</th><th scope="col">Anzahl</th></tr></thead>
+              <tbody id="chat-fehler"></tbody>
+            </table>
+            <h3>Je Version der Anweisung</h3>
+            <table class="tabelle karten-tabelle admin-tabelle statistik-tabelle">
+              <caption>Antworten, Tokens und Kosten je Version der Systemanweisung</caption>
+              <thead><tr><th scope="col">Version</th><th scope="col">Antworten</th><th scope="col">Tokens rein je Antwort</th><th scope="col">Kosten je Antwort</th></tr></thead>
+              <tbody id="chat-versionen"></tbody>
+            </table>
+          </section>
+
+          <section class="admin-teil" id="teil-anfragen" role="tabpanel" aria-labelledby="anfragen-titel" hidden>
+            <h2 id="anfragen-titel">Anfragen aus dem Chat</h2>
+            <p>Anfragen aus dem Kontaktformular im Chat, neueste zuerst. Sie werden 30 Tage nach Eingang gelöscht.</p>
+            <p class="form-meldung" id="anfragen-meldung" role="status"></p>
+            <table class="tabelle karten-tabelle admin-tabelle anfragen-tabelle">
+              <caption id="anfragen-titelzeile">Kontaktanfragen</caption>
+              <thead><tr><th scope="col">Eingang</th><th scope="col">Name und E-Mail</th><th scope="col">Anliegen</th><th scope="col">Status</th><th scope="col"><span class="sr-nur">Aktion</span></th></tr></thead>
+              <tbody id="anfragen-liste"></tbody>
             </table>
           </section>
         </div>

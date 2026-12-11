@@ -1,5 +1,6 @@
-/* Klarwerk AI · Verwaltung (admin.html): Produkte (Preis, im Shop) ändern, Kundenkonten ansehen, Statistik.
-   Drei Tabs; die Statistik lädt erst beim ersten Öffnen ihres Tabs.
+/* Klarwerk AI · Verwaltung (admin.html): Produkte (Preis, im Shop) ändern, Kundenkonten ansehen, Statistik,
+   Chat (Kosten, Tokens, Fehler aus chat_protokoll) und Anfragen aus dem Chat (Status ändern).
+   Fünf Tabs; Statistik, Chat und Anfragen laden erst beim ersten Öffnen ihres Tabs.
    Die Seite zeigt nur, was die Datenbank erlaubt: Geschützt wird über RLS und Rechte in supabase/schema.sql
    (nur die Rolle admin darf Produkte ändern und alle Profile lesen). Wer kein Admin ist, sieht „Kein Zugriff“.
    Nach jedem Speichern wird geprüft, ob die Datenbank wirklich eine Zeile geändert hat.
@@ -223,6 +224,172 @@
     });
   });
 
+  /* Chat (Tag 54, Teil C): Zeilen aus chat_protokoll, nur für Admins (RLS) und ohne frage und antwort (Spaltenrecht).
+     Jede Spalte wird einzeln genannt: select * lehnt die Datenbank wegen des Spaltenrechts ab. Zusammengezählt wird hier. */
+  var CHAT_SPALTEN = "erfasst_am, gespraech_id, anweisung_version, status, fehlercode, tokens_ein, tokens_aus, kosten_usd, antwortzeit_ms";
+  var CHAT_HOECHSTENS = 1000; // so viele Zeilen liefert die Data API höchstens auf einmal
+  var chatMeldung = document.getElementById("chat-meldung");
+  var chatTage = 7;
+  var chatGeladen = false;
+  var dollar = new Intl.NumberFormat("de-DE", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  var tagFormat = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+  var zeitFormat = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  var tagSchluessel = function (iso) { var t = new Date(iso); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); };
+
+  var zeile = function (ziel, kopf, zellen) {
+    var tr = el("tr");
+    tr.appendChild(el("th", { scope: "row" }, kopf));
+    zellen.forEach(function (z) { tr.appendChild(el("td", { "data-label": z[0] }, z[1])); });
+    ziel.appendChild(tr);
+  };
+
+  var zeigeChat = function (zeilen) {
+    var gespraeche = {}, kosten = 0, mitKosten = 0, fehler = 0, zeitSumme = 0, zeitAnzahl = 0;
+    var jeTag = {}, jeFehler = {}, jeVersion = {};
+    zeilen.forEach(function (z) {
+      gespraeche[z.gespraech_id] = true;
+      var k = Number(z.kosten_usd) || 0;
+      if (z.kosten_usd !== null) { kosten += k; mitKosten++; }
+      if (z.status !== "ok") fehler++;
+      if (z.status === "ok") { zeitSumme += z.antwortzeit_ms; zeitAnzahl++; }
+      var t = tagSchluessel(z.erfasst_am);
+      var tag = jeTag[t] || (jeTag[t] = { datum: new Date(z.erfasst_am), antworten: 0, ein: 0, aus: 0, kosten: 0 });
+      tag.antworten++; tag.ein += z.tokens_ein || 0; tag.aus += z.tokens_aus || 0; tag.kosten += k;
+      if (z.fehlercode) jeFehler[z.fehlercode] = (jeFehler[z.fehlercode] || 0) + 1;
+      var v = jeVersion[z.anweisung_version] || (jeVersion[z.anweisung_version] = { antworten: 0, mitTokens: 0, ein: 0, kosten: 0 });
+      v.antworten++; v.kosten += k;
+      if (z.tokens_ein !== null) { v.mitTokens++; v.ein += z.tokens_ein; }
+    });
+    var anzahl = zeilen.length;
+
+    var kennzahlen = document.getElementById("chat-kennzahlen");
+    kennzahlen.textContent = "";
+    [
+      ["Antworten", ganz.format(anzahl), "alle Anfragen an den Chat"],
+      ["Gespräche", ganz.format(Object.keys(gespraeche).length), anzahl ? prozent.format(anzahl / Object.keys(gespraeche).length) + " Antworten je Gespräch" : ""],
+      ["Kosten", dollar.format(kosten), "laut Tokens, Haiku-Preise"],
+      ["Kosten je Antwort", mitKosten ? dollar.format(kosten / mitKosten) : "–", mitKosten + " Antworten mit Kosten"],
+      ["Fehlerquote", anteil(fehler, anzahl), fehler + " von " + anzahl + " abgelehnt oder Fehler"],
+      ["Antwortzeit", zeitAnzahl ? ganz.format(Math.round(zeitSumme / zeitAnzahl)) + " ms" : "–", "Durchschnitt erfolgreicher Antworten"]
+    ].forEach(function (k) {
+      var li = el("li", { "class": "kennzahl" });
+      li.appendChild(el("span", { "class": "kennzahl-name" }, k[0]));
+      li.appendChild(el("span", { "class": "kennzahl-wert" }, k[1]));
+      if (k[2]) li.appendChild(el("span", { "class": "kennzahl-basis" }, k[2]));
+      kennzahlen.appendChild(li);
+    });
+
+    var tage = document.getElementById("chat-tage");
+    tage.textContent = "";
+    Object.keys(jeTag).sort().reverse().forEach(function (t) {
+      var w = jeTag[t];
+      zeile(tage, tagFormat.format(w.datum), [["Antworten", ganz.format(w.antworten)], ["Tokens rein", ganz.format(w.ein)], ["Tokens raus", ganz.format(w.aus)], ["Kosten", dollar.format(w.kosten)]]);
+    });
+
+    var fehlerListe = document.getElementById("chat-fehler");
+    fehlerListe.textContent = "";
+    var codes = Object.keys(jeFehler).sort(function (a, b) { return jeFehler[b] - jeFehler[a]; });
+    if (!codes.length) zeile(fehlerListe, "keine", [["Anzahl", "0"]]);
+    codes.forEach(function (c) { zeile(fehlerListe, c, [["Anzahl", ganz.format(jeFehler[c])]]); });
+
+    var versionen = document.getElementById("chat-versionen");
+    versionen.textContent = "";
+    Object.keys(jeVersion).sort().reverse().forEach(function (n) {
+      var w = jeVersion[n];
+      zeile(versionen, n, [["Antworten", ganz.format(w.antworten)], ["Tokens rein je Antwort", w.mitTokens ? ganz.format(Math.round(w.ein / w.mitTokens)) : "–"], ["Kosten je Antwort", w.antworten ? dollar.format(w.kosten / w.antworten) : "–"]]);
+    });
+
+    melde(chatMeldung, !anzahl ? "Im Zeitraum gab es keine Anfragen an den Chat."
+      : anzahl >= CHAT_HOECHSTENS ? "Zeitraum: letzte " + chatTage + " Tage. Angezeigt werden nur die neuesten " + ganz.format(CHAT_HOECHSTENS) + " Antworten."
+      : "Zeitraum: letzte " + chatTage + " Tage.");
+  };
+
+  var ladeChat = function () {
+    chatGeladen = true;
+    melde(chatMeldung, "Chat-Protokoll wird geladen …");
+    var ab = new Date(Date.now() - chatTage * 86400000).toISOString();
+    return db.from("chat_protokoll").select(CHAT_SPALTEN).gte("erfasst_am", ab).order("erfasst_am", { ascending: false }).limit(CHAT_HOECHSTENS)
+      .then(function (antwort) {
+        if (antwort.error || !antwort.data) { melde(chatMeldung, "Das Chat-Protokoll konnte nicht geladen werden.", true); return; }
+        zeigeChat(antwort.data);
+      }, function () { melde(chatMeldung, "Keine Verbindung zur Datenbank.", true); });
+  };
+
+  document.querySelectorAll(".zeitraum button[data-chat-tage]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      chatTage = parseInt(b.getAttribute("data-chat-tage"), 10);
+      document.querySelectorAll(".zeitraum button[data-chat-tage]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      ladeChat();
+    });
+  });
+
+  /* Anfragen (Tag 54, Teil C): kontaktanfrage lesen; ändern darf der Admin nur den Status (Spaltenrecht plus RLS) */
+  var anfragenListe = document.getElementById("anfragen-liste");
+  var anfragenMeldung = document.getElementById("anfragen-meldung");
+  var anfragenGeladen = false;
+  var STATUS = { offen: "Offen", erledigt: "Erledigt" };
+
+  var anfrageZeile = function (a) {
+    var tr = el("tr", { "data-anfrage": a.anfrage_id });
+    tr.appendChild(el("th", { scope: "row" }, zeitFormat.format(new Date(a.erfasst_am))));
+    var tdName = el("td", { "data-label": "Name und E-Mail" });
+    var person = el("span", { "class": "anfrage-person" }); // ein Block, damit die Karte bis 700 px Name und E-Mail zusammen rechts zeigt
+    person.appendChild(el("span", { "class": "admin-name" }, a.name));
+    person.appendChild(el("span", { "class": "admin-art" }, a.email));
+    tdName.appendChild(person);
+    tr.appendChild(tdName);
+    tr.appendChild(el("td", { "data-label": "Anliegen", "class": "anfrage-text" }, a.anliegen));
+    tr.appendChild(el("td", { "data-label": "Status", "class": "anfrage-status" }, STATUS[a.status] || a.status));
+    var tdKnopf = el("td", { "data-label": "" });
+    var neu = a.status === "offen" ? "erledigt" : "offen";
+    tdKnopf.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-status": neu, "aria-label": (neu === "erledigt" ? "Als erledigt markieren: " : "Wieder öffnen: ") + a.name },
+      neu === "erledigt" ? "Erledigt" : "Wieder öffnen"));
+    tr.appendChild(tdKnopf);
+    return tr;
+  };
+
+  var zeigeAnfragenZahl = function () {
+    var alle = anfragenListe.querySelectorAll("tr[data-anfrage]").length;
+    var offen = anfragenListe.querySelectorAll('button[data-status="erledigt"]').length;
+    document.getElementById("anfragen-titelzeile").textContent = "Kontaktanfragen: " + alle + " insgesamt, davon " + offen + " offen";
+  };
+
+  var ladeAnfragen = function () {
+    anfragenGeladen = true;
+    melde(anfragenMeldung, "Anfragen werden geladen …");
+    return db.from("kontaktanfrage").select("anfrage_id, erfasst_am, name, email, anliegen, status").order("erfasst_am", { ascending: false }).limit(500)
+      .then(function (antwort) {
+        if (antwort.error || !antwort.data) { melde(anfragenMeldung, "Die Anfragen konnten nicht geladen werden.", true); return; }
+        anfragenListe.textContent = "";
+        antwort.data.forEach(function (a) { anfragenListe.appendChild(anfrageZeile(a)); });
+        zeigeAnfragenZahl();
+        melde(anfragenMeldung, antwort.data.length ? "" : "Noch keine Anfragen.");
+      }, function () { melde(anfragenMeldung, "Keine Verbindung zur Datenbank.", true); });
+  };
+
+  anfragenListe.addEventListener("click", function (e) {
+    var knopf = e.target.closest("button[data-status]");
+    if (!knopf) return;
+    var tr = knopf.closest("tr");
+    var id = parseInt(tr.getAttribute("data-anfrage"), 10);
+    var name = tr.querySelector(".admin-name").textContent;
+    knopf.disabled = true;
+    melde(anfragenMeldung, "Anfrage von " + name + " wird gespeichert …");
+    db.from("kontaktanfrage").update({ status: knopf.getAttribute("data-status") }).eq("anfrage_id", id)
+      .select("anfrage_id, erfasst_am, name, email, anliegen, status")
+      .then(function (antwort) {
+        knopf.disabled = false;
+        if (antwort.error) { melde(anfragenMeldung, "Nicht gespeichert. Die Datenbank hat die Änderung abgelehnt.", true); return; }
+        // RLS ohne passende Regel ändert still nichts: deshalb Zeilen zählen
+        if (!antwort.data || antwort.data.length !== 1) { melde(anfragenMeldung, "Nicht gespeichert, es wurde keine Zeile geändert. Fehlen Admin-Rechte?", true); return; }
+        var neu = anfrageZeile(antwort.data[0]);
+        tr.parentNode.replaceChild(neu, tr);
+        neu.querySelector("button").focus();
+        zeigeAnfragenZahl();
+        melde(anfragenMeldung, "Anfrage von " + name + ": " + STATUS[antwort.data[0].status] + ".");
+      }, function () { knopf.disabled = false; melde(anfragenMeldung, "Keine Verbindung zur Datenbank.", true); });
+  });
+
   /* Tabs: Klick oder Pfeiltasten (links, rechts, Pos1, Ende) wechseln den Bereich */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.admin-tabs [role="tab"]'));
   var waehleTab = function (tab, fokus) {
@@ -234,6 +401,8 @@
     });
     if (fokus) tab.focus();
     if (tab.id === "tab-statistik" && !statistikGeladen) ladeStatistik();
+    if (tab.id === "tab-chat" && !chatGeladen) ladeChat();
+    if (tab.id === "tab-anfragen" && !anfragenGeladen) ladeAnfragen();
   };
   tabs.forEach(function (t, i) {
     t.addEventListener("click", function () { waehleTab(t, false); });
