@@ -1038,6 +1038,12 @@
     .link-knopf:focus-visible { outline-color: var(--weiss); }
     /* Datenschutzseite: Abstand vor weiteren Zwischenüberschriften */
     .seite-recht p + .recht-titel { margin-top: 32px; }
+    /* Datenschutz: Widerspruchsrecht getrennt hervorgehoben (Art. 21 Abs. 4 DSGVO), Stil wie die Kontaktbox (14.12.2026) */
+    .seite-recht .widerspruch { background: #E4ECF7; border: 1px solid var(--linie); border-left: 8px solid var(--aktion); border-radius: var(--radius); padding: 20px 24px; margin: 24px 0; max-width: 80ch; }
+    .seite-recht .widerspruch h3 { color: var(--marke); font-size: 20px; margin: 0 0 8px; }
+    .seite-recht .widerspruch p { margin: 0; }
+    .seite-recht .tabelle + p { margin-top: 16px; }
+    @media (max-width: 560px) { .seite-recht .widerspruch { padding: 16px; } }
 
     /* ===== 24 · Verwaltung: Tabs und Statistik (body.seite-admin) (04.12.2026) ===== */
     /* Tabs: aktiver Tab nachtblau mit Balken unten, die anderen wie Links in Petrolgrün */
