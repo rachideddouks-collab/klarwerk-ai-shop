@@ -57,24 +57,34 @@ das `noindex` verhindert weiterhin die *Indexierung*.
 
 PageSpeed Insights, live geprüft (Mobil, `https://rachideddouks-collab.github.io/klarwerk-ai-shop/`):
 
-| Kategorie | Wert |
-|---|---|
-| Leistung | 83 |
-| Barrierefreiheit | 100 |
-| Best Practices | 100 |
-| SEO | 63 (beabsichtigt, wegen `noindex`) |
+| Kategorie | Erster Check | Nach dem CLS-Fix |
+|---|---|---|
+| Leistung | 83 | 99 |
+| Barrierefreiheit | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 63 (beabsichtigt, wegen `noindex`) | 63 |
+| Cumulative Layout Shift | 0,34 | 0,03 |
 
-Ein Hinweis umgesetzt, einer bewusst nicht:
+**Cumulative Layout Shift gefunden und behoben – in zwei Versuchen:**
 
-- **Umgesetzt (versucht, dann zurückgenommen):** Cumulative Layout Shift 0,34 – der Aktionsbanner erscheint erst
-  nach der Datenbankabfrage und schiebt den Seiteninhalt nach unten. Ein sanfter CSS-Übergang hat den Messwert
-  nicht verbessert (Lighthouse zählt die tatsächliche Verschiebung, nicht wie sanft sie animiert ist) und brachte
-  eine neue Meldung („nicht zusammengesetzte Animation“) – deshalb zurückgenommen. Eine echte Lösung bräuchte
-  entweder dauerhaft reservierten Platz (auch ohne Banner sichtbar) oder Server-Rendering, beides für diesen
-  Demo-Shop nicht sinnvoll. Als bekannte Einschränkung dokumentiert (`CLAUDE.md`, CSS-Abschnitt 32).
-- **Nicht umgesetzt:** CSS/JS komprimieren, ungenutztes JavaScript reduzieren (Einsparung jeweils im einstelligen
-  bis niedrigen zweistelligen KB-Bereich). Das bräuchte einen Build-Schritt (Minifizieren/Bundler), den dieses
-  Projekt bewusst nicht hat – für einen Demo-Shop dieser Größe nicht sinnvoll.
+1. Erste Vermutung: der Aktionsbanner erscheint erst nach der Datenbankabfrage und schiebt den Seiteninhalt nach
+   unten. Ein sanfter CSS-Übergang hat den Messwert nicht verbessert (Lighthouse zählt die tatsächliche
+   Verschiebung, nicht wie sanft sie animiert ist) und brachte eine neue Meldung („nicht zusammengesetzte
+   Animation“) – deshalb zurückgenommen. Danach dauerhaft Platz für die Banner-Zeile reserviert (auch leer, wenn
+   kein Banner läuft): der Wert sank kaum (0,34 → 0,33).
+2. PageSpeed zeigt unter „Verursacher von Layout Shifts“ genau, welches Element wie viel beiträgt – das zeigte den
+   wahren Verursacher: die Webschrift Source Sans 3 (`font-display: swap`). Der Browser rendert zuerst mit einer
+   Ersatzschrift und tauscht sie nach dem Laden gegen die echte Schrift aus; weil beide Schriften unterschiedlich
+   breit sind, verschiebt der Tausch Überschrift und Fließtext. Behoben, indem jede der 18 Seiten die Schriftdatei
+   vorab lädt (`<link rel="preload" as="font">` vor dem Stylesheet), sodass sie meist schon vor dem ersten Rendern
+   bereitsteht. Live geprüft: CLS 0,34 → 0,03, Leistung 83 → 99 (Desktop: CLS 0, Leistung 99).
+
+Lehre für die Fehlersuche: Die erste plausible Erklärung (neues Feature = neue Ursache) war hier falsch. Erst der
+Blick in die von PageSpeed selbst gelieferte Verursacher-Liste zeigte das tatsächliche Element.
+
+**Nicht umgesetzt:** CSS/JS komprimieren, ungenutztes JavaScript reduzieren (Einsparung jeweils im einstelligen
+bis niedrigen zweistelligen KB-Bereich). Das bräuchte einen Build-Schritt (Minifizieren/Bundler), den dieses
+Projekt bewusst nicht hat – für einen Demo-Shop dieser Größe nicht sinnvoll.
 
 Ein Platz 1 in den Suchergebnissen ist damit weiterhin nicht das Ziel (und wegen `noindex` auch nicht zu erwarten) –
 der Check hat seinen Zweck erfüllt: die technischen Grundlagen sind geprüft und die sinnvollen Hinweise umgesetzt.
@@ -83,4 +93,5 @@ der Check hat seinen Zweck erfüllt: die technischen Grundlagen sind geprüft un
 
 `docs/datenmodell.md`, `supabase/cms.sql`, `supabase/cms_seed.sql`, `website/admin.html`, `website/js/admin.js`,
 `website/js/app.js`, `website/service/faq.html`, `website/index.html`, `website/css/klarwerk.css`,
-`website/sitemap.xml`, `CLAUDE.md`, `docs/Abnahme-Checkliste.md`.
+`website/sitemap.xml`, `CLAUDE.md`, `docs/Abnahme-Checkliste.md`. Für den CLS-Fix zusätzlich: `website/css/klarwerk.css`
+(reservierter Platz für den Aktionsbanner), alle 18 HTML-Seiten (Font-Preload).
