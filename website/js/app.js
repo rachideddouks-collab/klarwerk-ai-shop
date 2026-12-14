@@ -953,7 +953,7 @@
         } else {
           text.textContent = b.text;
         }
-        bannerFeld.classList.add("sichtbar");
+        bannerFeld.hidden = false;
       }, function () { /* ohne Verbindung bleibt der Banner einfach verborgen */ });
   }
 })();
