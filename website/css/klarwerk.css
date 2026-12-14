@@ -1275,14 +1275,11 @@
     }
 
     /* ===== 32 · Mini-CMS: Aktionsbanner (Startseite) und FAQ aus der Datenbank (Tag 56, 14.12.2026) ===== */
-    /* Bekannte Einschränkung (PageSpeed-Check 14.12.2026): Der Banner lädt erst nach der Datenbankabfrage
-       und verschiebt beim Erscheinen den übrigen Inhalt nach unten (Cumulative Layout Shift). Ein sanfter
-       Übergang (max-height) ändert daran nichts, Lighthouse zählt die Verschiebung trotzdem voll. Ohne
-       Server-Rendering wäre nur eine dauerhaft reservierte Fläche eine echte Lösung – dafür müsste der
-       Platz auch ohne veröffentlichten Banner leer stehen, das wollten wir nicht. Tritt nur auf, wenn
-       gerade ein Banner veröffentlicht ist. */
-    .aktionsbanner { background: #E4ECF7; border-bottom: 1px solid var(--linie); }
-    .aktionsbanner .wrap { padding: 12px 20px; border-left: 8px solid var(--aktion); }
+    /* Platz ist dauerhaft reserviert (PageSpeed-Check 14.12.2026: ein Übergang nach dem Laden verschob den
+       Seiteninhalt trotzdem, Cumulative Layout Shift). Die Zeile ist deshalb immer da, auch leer, solange
+       kein Banner veröffentlicht ist – damit wird nichts mehr nach unten geschoben. */
+    .aktionsbanner { min-height: 48px; display: flex; align-items: center; background: #E4ECF7; border-bottom: 1px solid var(--linie); }
+    .aktionsbanner .wrap { width: 100%; padding: 12px 20px; border-left: 8px solid var(--aktion); }
     .aktionsbanner p { margin: 0; font-weight: 600; }
     .aktionsbanner a { color: var(--aktion); }
     .service-faq-hinweis.fehler { color: #9B1C1C; font-weight: 600; }

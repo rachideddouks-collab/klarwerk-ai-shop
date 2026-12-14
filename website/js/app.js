@@ -953,7 +953,6 @@
         } else {
           text.textContent = b.text;
         }
-        bannerFeld.hidden = false;
-      }, function () { /* ohne Verbindung bleibt der Banner einfach verborgen */ });
+      }, function () { /* ohne Verbindung bleibt die reservierte Zeile leer */ });
   }
 })();
