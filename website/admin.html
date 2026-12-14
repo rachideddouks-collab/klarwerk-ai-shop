@@ -8,12 +8,12 @@
   <title>Verwaltung – Klarwerk AI (Demo-Shop)</title>
   <meta name="description" content="Verwaltung des Demo-Shops, nur für Admins.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-14">
+  <link rel="stylesheet" href="css/klarwerk.css?v=2026-12-14-3">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <script src="js/vendor/supabase-2.120.0.js" defer></script>
-  <script src="js/supabase-config.js?v=2026-12-14" defer></script>
-  <script src="js/app.js?v=2026-12-14" defer></script>
-  <script src="js/admin.js?v=2026-12-14" defer></script>
+  <script src="js/supabase-config.js?v=2026-12-14-3" defer></script>
+  <script src="js/app.js?v=2026-12-14-3" defer></script>
+  <script src="js/admin.js?v=2026-12-14-3" defer></script>
 </head>
 <body class="seite-admin">
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -72,6 +72,7 @@
             <button type="button" role="tab" id="tab-statistik" aria-controls="teil-statistik" aria-selected="false" tabindex="-1">Statistik</button>
             <button type="button" role="tab" id="tab-chat" aria-controls="teil-chat" aria-selected="false" tabindex="-1">Chat</button>
             <button type="button" role="tab" id="tab-anfragen" aria-controls="teil-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
+            <button type="button" role="tab" id="tab-inhalte" aria-controls="teil-inhalte" aria-selected="false" tabindex="-1">Inhalte</button>
           </div>
 
           <section class="admin-teil" id="teil-produkte" role="tabpanel" aria-labelledby="produkte-titel">
@@ -163,6 +164,42 @@
               <thead><tr><th scope="col">Eingang</th><th scope="col">Name und E-Mail</th><th scope="col">Anliegen</th><th scope="col">Status</th><th scope="col"><span class="sr-nur">Aktion</span></th></tr></thead>
               <tbody id="anfragen-liste"></tbody>
             </table>
+          </section>
+
+          <section class="admin-teil" id="teil-inhalte" role="tabpanel" aria-labelledby="inhalte-titel" hidden>
+            <h2 id="inhalte-titel">Inhalte</h2>
+            <p>Fragen und Antworten für „Fragen und Antworten“ sowie ein zeitlich befristeter Hinweistext für die Startseite. Erst „Veröffentlicht“ erscheint im Shop.</p>
+
+            <h3>Fragen und Antworten</h3>
+            <p class="form-meldung" id="faq-meldung" role="status"></p>
+            <table class="tabelle karten-tabelle admin-tabelle inhalte-tabelle">
+              <caption>Alle Fragen, auch Entwürfe</caption>
+              <thead><tr><th scope="col">Frage</th><th scope="col">Antwort</th><th scope="col">Reihenfolge</th><th scope="col">Zahlung, Rücktritt, Kündigung</th><th scope="col">Status</th><th scope="col"><span class="sr-nur">Aktion</span></th></tr></thead>
+              <tbody id="faq-liste"></tbody>
+            </table>
+            <h4 class="admin-neu-titel">Neue Frage anlegen</h4>
+            <form id="faq-neu-form" class="admin-neu">
+              <div class="feld"><label for="faq-neu-frage">Frage</label><input type="text" id="faq-neu-frage" required maxlength="200"></div>
+              <div class="feld"><label for="faq-neu-antwort">Antwort</label><textarea id="faq-neu-antwort" required></textarea></div>
+              <div class="feld admin-neu-schmal"><label for="faq-neu-reihenfolge">Reihenfolge</label><input type="number" id="faq-neu-reihenfolge" value="0" step="1"></div>
+              <button type="submit" class="btn">Anlegen</button>
+            </form>
+
+            <h3>Aktionsbanner</h3>
+            <p class="form-meldung" id="banner-meldung" role="status"></p>
+            <table class="tabelle karten-tabelle admin-tabelle inhalte-tabelle">
+              <caption>Alle Banner, auch außerhalb ihres Zeitraums</caption>
+              <thead><tr><th scope="col">Text</th><th scope="col">Link</th><th scope="col">Sichtbar von</th><th scope="col">Sichtbar bis</th><th scope="col">Status</th><th scope="col"><span class="sr-nur">Aktion</span></th></tr></thead>
+              <tbody id="banner-liste"></tbody>
+            </table>
+            <h4 class="admin-neu-titel">Neuen Banner anlegen</h4>
+            <form id="banner-neu-form" class="admin-neu">
+              <div class="feld"><label for="banner-neu-text">Text</label><input type="text" id="banner-neu-text" required maxlength="200"></div>
+              <div class="feld"><label for="banner-neu-link">Link (Pfad ohne führendes „/“, optional)</label><input type="text" id="banner-neu-link" placeholder="orientierung/reifegrad-test.html"></div>
+              <div class="feld admin-neu-schmal"><label for="banner-neu-von">Sichtbar von</label><input type="datetime-local" id="banner-neu-von" required></div>
+              <div class="feld admin-neu-schmal"><label for="banner-neu-bis">Sichtbar bis</label><input type="datetime-local" id="banner-neu-bis" required></div>
+              <button type="submit" class="btn">Anlegen</button>
+            </form>
           </section>
         </div>
       </div>

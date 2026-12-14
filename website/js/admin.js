@@ -464,6 +464,244 @@
       }, function () { knopf.disabled = false; melde(anfragenMeldung, "Keine Verbindung zur Datenbank.", true); });
   });
 
+  /* Inhalte (Tag 56): Mini-CMS für faq und aktionsbanner. Beide Tabellen lesen alle (RLS zeigt Besuchern nur
+     Veröffentlichtes); hier zeigt der Admin auch Entwürfe und pflegt sie: anlegen, ändern, löschen. */
+  var INHALTE_STATUS = { entwurf: "Entwurf", veroeffentlicht: "Veröffentlicht" };
+  var inhalteGeladen = false;
+  var statusAuswahl = function (aktuell, beschriftung) {
+    var s = el("select", { "class": "admin-status", "aria-label": "Status: " + beschriftung });
+    ["entwurf", "veroeffentlicht"].forEach(function (wert) {
+      var opt = el("option", { value: wert }, INHALTE_STATUS[wert]);
+      if (wert === aktuell) opt.setAttribute("selected", "selected");
+      s.appendChild(opt);
+    });
+    return s;
+  };
+  var isoZuLocal = function (iso) {
+    var d = new Date(iso);
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  };
+
+  /* FAQ */
+  var faqListe = document.getElementById("faq-liste");
+  var faqMeldung = document.getElementById("faq-meldung");
+
+  var faqZeile = function (f) {
+    var tr = el("tr", { "data-faq": f.faq_id });
+    var tdFrage = el("td", { "data-label": "Frage" });
+    var frage = el("input", { type: "text", "class": "admin-frage", maxlength: "200", "aria-label": "Frage" });
+    frage.value = f.frage;
+    tdFrage.appendChild(frage); tr.appendChild(tdFrage);
+
+    var tdAntwort = el("td", { "data-label": "Antwort" });
+    var antwort = el("textarea", { "class": "admin-antwort", "aria-label": "Antwort: " + f.frage });
+    antwort.value = f.antwort;
+    tdAntwort.appendChild(antwort); tr.appendChild(tdAntwort);
+
+    var tdReihe = el("td", { "data-label": "Reihenfolge" });
+    var reihe = el("input", { type: "number", step: "1", "class": "admin-reihenfolge", "aria-label": "Reihenfolge: " + f.frage });
+    reihe.value = f.reihenfolge;
+    tdReihe.appendChild(reihe); tr.appendChild(tdReihe);
+
+    var tdKondition = el("td", { "data-label": "Zahlung, Rücktritt, Kündigung" });
+    var labelK = el("label", { "class": "admin-schalter" });
+    var kondition = el("input", { type: "checkbox", "class": "admin-kondition" });
+    kondition.checked = !!f.ist_kondition;
+    labelK.appendChild(kondition);
+    labelK.appendChild(el("span", {}, "ja"));
+    labelK.appendChild(el("span", { "class": "sr-nur" }, ": " + f.frage));
+    tdKondition.appendChild(labelK); tr.appendChild(tdKondition);
+
+    var tdStatus = el("td", { "data-label": "Status" });
+    tdStatus.appendChild(statusAuswahl(f.status, f.frage)); tr.appendChild(tdStatus);
+
+    var tdKnopf = el("td", { "data-label": "" });
+    tdKnopf.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-faq-speichern": f.faq_id, "aria-label": "Speichern: " + f.frage }, "Speichern"));
+    tdKnopf.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-faq-loeschen": f.faq_id, "aria-label": "Löschen: " + f.frage }, "Löschen"));
+    tr.appendChild(tdKnopf);
+    return tr;
+  };
+
+  var ladeFaq = function () {
+    melde(faqMeldung, "Fragen werden geladen …");
+    return db.from("faq").select("faq_id, frage, antwort, reihenfolge, ist_kondition, status").order("reihenfolge", { ascending: true })
+      .then(function (antwort) {
+        if (antwort.error) { melde(faqMeldung, "Die Fragen konnten nicht geladen werden.", true); return; }
+        faqListe.textContent = "";
+        antwort.data.forEach(function (f) { faqListe.appendChild(faqZeile(f)); });
+        melde(faqMeldung, antwort.data.length ? "" : "Noch keine Fragen.");
+      }, function () { melde(faqMeldung, "Keine Verbindung zur Datenbank.", true); });
+  };
+
+  faqListe.addEventListener("click", function (e) {
+    var loeschen = e.target.closest("button[data-faq-loeschen]");
+    if (loeschen) {
+      var trL = loeschen.closest("tr");
+      var frageTextL = trL.querySelector(".admin-frage").value;
+      if (!window.confirm("Frage wirklich löschen: " + frageTextL + "?")) return;
+      loeschen.disabled = true;
+      melde(faqMeldung, "Wird gelöscht …");
+      db.from("faq").delete().eq("faq_id", parseInt(loeschen.getAttribute("data-faq-loeschen"), 10)).select("faq_id")
+        .then(function (antwort) {
+          if (antwort.error || !antwort.data || antwort.data.length !== 1) { loeschen.disabled = false; melde(faqMeldung, "Nicht gelöscht, es wurde keine Zeile geändert. Fehlen Admin-Rechte?", true); return; }
+          trL.parentNode.removeChild(trL);
+          melde(faqMeldung, "Frage gelöscht.");
+        }, function () { loeschen.disabled = false; melde(faqMeldung, "Keine Verbindung zur Datenbank.", true); });
+      return;
+    }
+    var speichern = e.target.closest("button[data-faq-speichern]");
+    if (!speichern) return;
+    var tr = speichern.closest("tr");
+    var frage = tr.querySelector(".admin-frage").value.trim();
+    var antwortText = tr.querySelector(".admin-antwort").value.trim();
+    if (!frage || !antwortText) { melde(faqMeldung, "Frage und Antwort dürfen nicht leer sein.", true); return; }
+    var reihenfolge = parseInt(tr.querySelector(".admin-reihenfolge").value, 10) || 0;
+    var istKondition = tr.querySelector(".admin-kondition").checked;
+    var status = tr.querySelector(".admin-status").value;
+    speichern.disabled = true;
+    melde(faqMeldung, frage + " wird gespeichert …");
+    db.from("faq").update({ frage: frage, antwort: antwortText, reihenfolge: reihenfolge, ist_kondition: istKondition, status: status })
+      .eq("faq_id", parseInt(speichern.getAttribute("data-faq-speichern"), 10)).select("faq_id")
+      .then(function (antwort) {
+        speichern.disabled = false;
+        if (antwort.error) { melde(faqMeldung, frage + ": nicht gespeichert. Die Datenbank hat die Änderung abgelehnt.", true); return; }
+        if (!antwort.data || antwort.data.length !== 1) { melde(faqMeldung, frage + ": nicht gespeichert, es wurde keine Zeile geändert. Fehlen Admin-Rechte?", true); return; }
+        melde(faqMeldung, frage + " gespeichert.");
+      }, function () { speichern.disabled = false; melde(faqMeldung, frage + ": keine Verbindung zur Datenbank.", true); });
+  });
+
+  document.getElementById("faq-neu-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var frage = document.getElementById("faq-neu-frage");
+    var antwort = document.getElementById("faq-neu-antwort");
+    var reihenfolge = document.getElementById("faq-neu-reihenfolge");
+    if (!frage.value.trim() || !antwort.value.trim()) { melde(faqMeldung, "Frage und Antwort dürfen nicht leer sein.", true); return; }
+    melde(faqMeldung, "Frage wird angelegt …");
+    db.from("faq").insert({ frage: frage.value.trim(), antwort: antwort.value.trim(), reihenfolge: parseInt(reihenfolge.value, 10) || 0 })
+      .select("faq_id, frage, antwort, reihenfolge, ist_kondition, status")
+      .then(function (antwortDb) {
+        if (antwortDb.error || !antwortDb.data || antwortDb.data.length !== 1) { melde(faqMeldung, "Nicht angelegt. Fehlen Admin-Rechte?", true); return; }
+        faqListe.appendChild(faqZeile(antwortDb.data[0]));
+        frage.value = ""; antwort.value = ""; reihenfolge.value = "0";
+        melde(faqMeldung, "Frage angelegt (als Entwurf).");
+      }, function () { melde(faqMeldung, "Keine Verbindung zur Datenbank.", true); });
+  });
+
+  /* Aktionsbanner */
+  var bannerListe = document.getElementById("banner-liste");
+  var bannerMeldung = document.getElementById("banner-meldung");
+
+  var bannerZeile = function (b) {
+    var tr = el("tr", { "data-banner": b.banner_id });
+    var tdText = el("td", { "data-label": "Text" });
+    var text = el("input", { type: "text", "class": "admin-banner-text", maxlength: "200", "aria-label": "Text" });
+    text.value = b.text;
+    tdText.appendChild(text); tr.appendChild(tdText);
+
+    var tdLink = el("td", { "data-label": "Link" });
+    var link = el("input", { type: "text", "class": "admin-banner-link", "aria-label": "Link: " + b.text });
+    link.value = b.link || "";
+    tdLink.appendChild(link); tr.appendChild(tdLink);
+
+    var tdVon = el("td", { "data-label": "Sichtbar von" });
+    var von = el("input", { type: "datetime-local", "class": "admin-banner-von", "aria-label": "Sichtbar von: " + b.text });
+    von.value = isoZuLocal(b.sichtbar_von);
+    tdVon.appendChild(von); tr.appendChild(tdVon);
+
+    var tdBis = el("td", { "data-label": "Sichtbar bis" });
+    var bis = el("input", { type: "datetime-local", "class": "admin-banner-bis", "aria-label": "Sichtbar bis: " + b.text });
+    bis.value = isoZuLocal(b.sichtbar_bis);
+    tdBis.appendChild(bis); tr.appendChild(tdBis);
+
+    var tdStatus = el("td", { "data-label": "Status" });
+    tdStatus.appendChild(statusAuswahl(b.status, b.text)); tr.appendChild(tdStatus);
+
+    var tdKnopf = el("td", { "data-label": "" });
+    tdKnopf.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-banner-speichern": b.banner_id, "aria-label": "Speichern: " + b.text }, "Speichern"));
+    tdKnopf.appendChild(el("button", { type: "button", "class": "btn btn-zweit", "data-banner-loeschen": b.banner_id, "aria-label": "Löschen: " + b.text }, "Löschen"));
+    tr.appendChild(tdKnopf);
+    return tr;
+  };
+
+  var ladeBanner = function () {
+    melde(bannerMeldung, "Banner werden geladen …");
+    return db.from("aktionsbanner").select("banner_id, text, link, sichtbar_von, sichtbar_bis, status").order("sichtbar_von", { ascending: false })
+      .then(function (antwort) {
+        if (antwort.error) { melde(bannerMeldung, "Die Banner konnten nicht geladen werden.", true); return; }
+        bannerListe.textContent = "";
+        antwort.data.forEach(function (b) { bannerListe.appendChild(bannerZeile(b)); });
+        melde(bannerMeldung, antwort.data.length ? "" : "Noch keine Banner.");
+      }, function () { melde(bannerMeldung, "Keine Verbindung zur Datenbank.", true); });
+  };
+
+  bannerListe.addEventListener("click", function (e) {
+    var loeschen = e.target.closest("button[data-banner-loeschen]");
+    if (loeschen) {
+      var trL = loeschen.closest("tr");
+      var textL = trL.querySelector(".admin-banner-text").value;
+      if (!window.confirm("Banner wirklich löschen: " + textL + "?")) return;
+      loeschen.disabled = true;
+      melde(bannerMeldung, "Wird gelöscht …");
+      db.from("aktionsbanner").delete().eq("banner_id", parseInt(loeschen.getAttribute("data-banner-loeschen"), 10)).select("banner_id")
+        .then(function (antwort) {
+          if (antwort.error || !antwort.data || antwort.data.length !== 1) { loeschen.disabled = false; melde(bannerMeldung, "Nicht gelöscht, es wurde keine Zeile geändert. Fehlen Admin-Rechte?", true); return; }
+          trL.parentNode.removeChild(trL);
+          melde(bannerMeldung, "Banner gelöscht.");
+        }, function () { loeschen.disabled = false; melde(bannerMeldung, "Keine Verbindung zur Datenbank.", true); });
+      return;
+    }
+    var speichern = e.target.closest("button[data-banner-speichern]");
+    if (!speichern) return;
+    var tr = speichern.closest("tr");
+    var text = tr.querySelector(".admin-banner-text").value.trim();
+    var link = tr.querySelector(".admin-banner-link").value.trim();
+    var vonFeld = tr.querySelector(".admin-banner-von");
+    var bisFeld = tr.querySelector(".admin-banner-bis");
+    if (!text) { melde(bannerMeldung, "Text darf nicht leer sein.", true); return; }
+    if (!vonFeld.value || !bisFeld.value) { melde(bannerMeldung, "Bitte Sichtbar von und bis ausfüllen.", true); return; }
+    var von = new Date(vonFeld.value), bis = new Date(bisFeld.value);
+    if (bis <= von) { melde(bannerMeldung, "„Sichtbar bis“ muss nach „Sichtbar von“ liegen.", true); return; }
+    speichern.disabled = true;
+    melde(bannerMeldung, text + " wird gespeichert …");
+    db.from("aktionsbanner").update({
+      text: text, link: link || null, sichtbar_von: von.toISOString(), sichtbar_bis: bis.toISOString(),
+      status: tr.querySelector(".admin-status").value
+    }).eq("banner_id", parseInt(speichern.getAttribute("data-banner-speichern"), 10)).select("banner_id")
+      .then(function (antwort) {
+        speichern.disabled = false;
+        if (antwort.error) { melde(bannerMeldung, text + ": nicht gespeichert. Die Datenbank hat die Änderung abgelehnt.", true); return; }
+        if (!antwort.data || antwort.data.length !== 1) { melde(bannerMeldung, text + ": nicht gespeichert, es wurde keine Zeile geändert. Fehlen Admin-Rechte?", true); return; }
+        melde(bannerMeldung, text + " gespeichert.");
+      }, function () { speichern.disabled = false; melde(bannerMeldung, text + ": keine Verbindung zur Datenbank.", true); });
+  });
+
+  document.getElementById("banner-neu-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = document.getElementById("banner-neu-text");
+    var link = document.getElementById("banner-neu-link");
+    var vonFeld = document.getElementById("banner-neu-von");
+    var bisFeld = document.getElementById("banner-neu-bis");
+    if (!text.value.trim()) { melde(bannerMeldung, "Text darf nicht leer sein.", true); return; }
+    if (!vonFeld.value || !bisFeld.value) { melde(bannerMeldung, "Bitte Sichtbar von und bis ausfüllen.", true); return; }
+    var von = new Date(vonFeld.value), bis = new Date(bisFeld.value);
+    if (bis <= von) { melde(bannerMeldung, "„Sichtbar bis“ muss nach „Sichtbar von“ liegen.", true); return; }
+    melde(bannerMeldung, "Banner wird angelegt …");
+    db.from("aktionsbanner").insert({ text: text.value.trim(), link: link.value.trim() || null, sichtbar_von: von.toISOString(), sichtbar_bis: bis.toISOString() })
+      .select("banner_id, text, link, sichtbar_von, sichtbar_bis, status")
+      .then(function (antwort) {
+        if (antwort.error || !antwort.data || antwort.data.length !== 1) { melde(bannerMeldung, "Nicht angelegt. Fehlen Admin-Rechte?", true); return; }
+        bannerListe.appendChild(bannerZeile(antwort.data[0]));
+        text.value = ""; link.value = ""; vonFeld.value = ""; bisFeld.value = "";
+        melde(bannerMeldung, "Banner angelegt (als Entwurf).");
+      }, function () { melde(bannerMeldung, "Keine Verbindung zur Datenbank.", true); });
+  });
+
+  var ladeInhalte = function () {
+    inhalteGeladen = true;
+    return Promise.all([ladeFaq(), ladeBanner()]);
+  };
+
   /* Tabs: Klick oder Pfeiltasten (links, rechts, Pos1, Ende) wechseln den Bereich */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.admin-tabs [role="tab"]'));
   var waehleTab = function (tab, fokus) {
@@ -477,6 +715,7 @@
     if (tab.id === "tab-statistik" && !statistikGeladen) ladeStatistik();
     if (tab.id === "tab-chat" && !chatGeladen) ladeChat();
     if (tab.id === "tab-anfragen" && !anfragenGeladen) ladeAnfragen();
+    if (tab.id === "tab-inhalte" && !inhalteGeladen) ladeInhalte();
   };
   tabs.forEach(function (t, i) {
     t.addEventListener("click", function () { waehleTab(t, false); });

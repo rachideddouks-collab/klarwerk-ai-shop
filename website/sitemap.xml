@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Klarwerk AI – Sitemap (Tag 56, SEO-Bonus). Nur öffentliche Inhaltsseiten:
+     ohne konto.html (Login/Formular, noindex), admin.html (noindex, nofollow),
+     warenkorb.html (Funktionsseite ohne eigenen Inhalt) und 404.html (Fehlerseite).
+     Hinweis: Jede Seite trägt zusätzlich <meta name="robots" content="noindex">,
+     weil der Shop nur ein Übungsprojekt ist (siehe CLAUDE.md). Das bleibt so; die
+     Sitemap ändert daran nichts, sie hilft nur beim Auffinden der Seiten, falls
+     die Indexierung später bewusst eingeschaltet wird. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/index.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/leistungen/index.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/produkte/strategie.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/produkte/governance.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/produkte/automatisierung.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/produkte/agenten-bi.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/produkte/head-of-ai.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/orientierung/reifegrad-test.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/orientierung/potenzial-check.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/service/index.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/service/faq.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/impressum.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/datenschutz.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://rachideddouks-collab.github.io/klarwerk-ai-shop/bildnachweis.html</loc><lastmod>2026-12-14</lastmod></url>
+</urlset>

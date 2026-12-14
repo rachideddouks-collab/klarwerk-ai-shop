@@ -1,6 +1,6 @@
 # Datenmodell – Klarwerk AI (Demo-Shop)
 
-Stand: 04.12.2026. Alles ist erfunden: keine echten Firmen-, Personen- oder Kundendaten.
+Stand: 14.12.2026. Alles ist erfunden: keine echten Firmen-, Personen- oder Kundendaten.
 Datenbank: Supabase (PostgreSQL). Die Anmeldung übernimmt Supabase Auth. Gezählt wird die Nutzung nur nach
 Einwilligung (siehe „Statistik (Webanalyse)“).
 Umsetzung in `supabase/schema.sql` (Tabellen, Regeln, Rechte) und `supabase/seed.sql` (Produkte).
@@ -21,6 +21,8 @@ Umsetzung in `supabase/schema.sql` (Tabellen, Regeln, Rechte) und `supabase/seed
 | `ereignis` | Ein gezähltes Ereignis der Statistik (z. B. Seite aufgerufen), nur nach Einwilligung, ohne Personenbezug |
 | `chat_protokoll` | Eine Zeile je Antwort des Chat-Assistenten: Tokens, Kosten, Status (seit 09.12.2026) |
 | `kontaktanfrage` | Anfrage an das Team aus dem Chat-Formular: Name, E-Mail, Anliegen (seit 11.12.2026, nur lokale Vorschau) |
+| `faq` | Fragen und Antworten der Seite „Fragen und Antworten“, im Admin-Bereich pflegbar (seit 14.12.2026) |
+| `aktionsbanner` | Zeitlich befristeter Hinweistext auf der Startseite, im Admin-Bereich pflegbar (seit 14.12.2026) |
 
 `auth.users` ist die Anmeldetabelle von Supabase (E-Mail, Passwort-Hash). Sie gehört nicht zu unserem
 Modell, `profiles` verweist nur darauf.
@@ -210,6 +212,57 @@ Eine Zeile je Anfrage aus dem Kontaktformular im Chatfenster (seit 11.12.2026, K
 
 Grenzen prüft die Funktion vor dem Speichern: höchstens 3 Anfragen je Gespräch und 50 je Tag für den ganzen Shop. Die Anfrage geht nicht an Claude.
 
+### faq
+
+Mini-CMS für die Seite `service/faq.html` (seit 14.12.2026, Tag 56). Bisher stand jede Frage fest im HTML;
+jetzt pflegt der Admin sie im Verwaltungsbereich, die Seite liest nur veröffentlichte Fragen aus der Datenbank.
+Es gibt bisher nur die Rolle `admin` (keine eigene Rolle „Redaktion“), darum pflegt und veröffentlicht vorerst
+dieselbe Person.
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| faq_id | BIGINT | PK, fortlaufend (identity) | 1 |
+| frage | TEXT | NOT NULL, höchstens 200 Zeichen | Kann ich Pakete kombinieren? |
+| antwort | TEXT | NOT NULL; reiner Text, kein HTML (siehe „Sicher anzeigen“) | Ja. Zum Einstieg empfehlen wir … |
+| reihenfolge | INTEGER | NOT NULL, bestimmt die Anzeigereihenfolge | 10 |
+| ist_kondition | BOOLEAN | NOT NULL, Standard false | true |
+| status | TEXT | NOT NULL, nur `entwurf` oder `veroeffentlicht`, Standard `entwurf` | veroeffentlicht |
+| angelegt_am | TIMESTAMPTZ | NOT NULL, Standard jetzt | 2026-12-14 09:00+01 |
+| geaendert_am | TIMESTAMPTZ | NOT NULL, Standard jetzt, bei jeder Änderung aktualisiert (Trigger) | 2026-12-14 09:00+01 |
+
+Warum `ist_kondition`: Die Produktseiten verlinken auf `service/faq.html#konditionen` zu „Zahlung, Rücktritt und
+Kündigung“ (siehe `CLAUDE.md`); die Seite öffnet dort bisher die `<details>`-Elemente mit `data-konditionen`
+automatisch. Diese Markierung muss beim Umzug in die Datenbank erhalten bleiben, sonst bricht der bestehende Link.
+Die Website setzt `data-konditionen` beim Rendern selbst und vergibt dem ersten so markierten Eintrag `id="konditionen"`.
+
+Anzeigen: Nur Fragen mit `status = veroeffentlicht`, sortiert nach `reihenfolge`. Entwürfe sieht nur der Admin
+im Verwaltungsbereich.
+
+### aktionsbanner
+
+Zeitlich befristeter Hinweistext, z. B. für Aktionen oder Neuheiten (seit 14.12.2026, Tag 56). Vorschlag aus dem
+Aufgabenblatt Tag 56; bisher gibt es auf der Startseite keinen solchen Banner.
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| banner_id | BIGINT | PK, fortlaufend (identity) | 1 |
+| text | TEXT | NOT NULL, höchstens 200 Zeichen | Nur im Dezember: KI-Reifegrad-Test in 10 Minuten |
+| link | TEXT | optional, relativer Pfad ohne führendes „/“ (wie von `index.html` aus verlinkt), höchstens 200 Zeichen | orientierung/reifegrad-test.html |
+| sichtbar_von | TIMESTAMPTZ | NOT NULL | 2026-12-01 00:00+01 |
+| sichtbar_bis | TIMESTAMPTZ | NOT NULL, > sichtbar_von | 2026-12-31 23:59+01 |
+| status | TEXT | NOT NULL, nur `entwurf` oder `veroeffentlicht`, Standard `entwurf` | veroeffentlicht |
+| angelegt_am | TIMESTAMPTZ | NOT NULL, Standard jetzt | 2026-12-14 09:00+01 |
+
+Warum `link` kein führendes „/“ haben darf: Der Shop läuft auf GitHub Pages im Unterordner `/klarwerk-ai-shop/`.
+Ein Pfad mit führendem „/“ würde als `<a href>` am Domain-Root ansetzen und am Unterordner vorbeizeigen
+(dasselbe Problem, das `website/404.html` mit vollen Pfaden umgeht). Der Banner erscheint nur auf `index.html`,
+darum reicht ein Pfad relativ dazu, z. B. `orientierung/reifegrad-test.html`.
+
+Anzeigen: Der Banner erscheint nur, wenn `status = veroeffentlicht` und die aktuelle Zeit zwischen `sichtbar_von`
+und `sichtbar_bis` liegt. Gibt es mehrere gültige Banner gleichzeitig, zeigt die Website den mit der frühesten
+`sichtbar_bis` (läuft zuerst ab); dass redaktionell immer nur einer veröffentlicht ist, prüft die Datenbank
+bewusst nicht technisch (kleiner Demo-Shop, Admin behält die Übersicht selbst).
+
 ## Regeln, die ein Fremdschlüssel allein nicht prüft
 
 Diese Regeln prüft die Datenbank selbst mit Triggern (automatisch ausgeführten Funktionen):
@@ -351,6 +404,8 @@ vergeben; ohne `grant` hilft auch eine Policy nicht.
 | `ereignis` | – (eintragen nur über `ereignis_erfassen`) | – (eintragen nur über `ereignis_erfassen`) | alle lesen und löschen; eigene Ereignisse werden nicht gespeichert |
 | `chat_protokoll` | – | – | lesen ohne `frage` und `antwort` (Spaltenrecht); schreiben nur die Funktion `chat` mit dem Server-Zugang |
 | `kontaktanfrage` | – | – | alle lesen; nur `status` ändern (Spaltenrecht); anlegen nur die Funktion `chat` mit dem Server-Zugang |
+| `faq` | veröffentlichte lesen | veröffentlichte lesen | alle lesen, anlegen, ändern, löschen |
+| `aktionsbanner` | veröffentlichte und gültige lesen | veröffentlichte und gültige lesen | alle lesen, anlegen, ändern, löschen |
 
 Nur im SQL Editor (nicht über die Website oder die API):
 - `rolle` vergeben (z. B. ersten Admin festlegen), Firmen anlegen und `firma_id` zuordnen.
@@ -379,6 +434,8 @@ Das ist eine bewusste Ausnahme von „jede Information nur einmal“.
 | Ereignis | Wird 30 Tage nach `erfasst_am` automatisch gelöscht. Wird ein Produkt gelöscht, bleibt das Ereignis ohne `produkt_id` (SET NULL). |
 | Anmeldung (`auth.users`) | Das Profil wird mitgelöscht (CASCADE), außer es hat Bestellungen: dann ist Löschen gesperrt (RESTRICT). Personendaten bei Bedarf anonymisieren, Bestellungen bleiben für die Aufbewahrungspflicht. |
 | Bestellung | Ihre Positionen werden mitgelöscht (CASCADE). Im Betrieb eher `status = storniert` setzen. |
+| FAQ-Eintrag | Admin löscht direkt; keine andere Tabelle verweist darauf. |
+| Aktionsbanner | Admin löscht direkt, auch nach Ablauf von `sichtbar_bis`; keine andere Tabelle verweist darauf. |
 
 ## ER-Diagramm (Krähenfuß-Notation)
 
@@ -391,6 +448,23 @@ erDiagram
     PRODUKT ||--o{ BUNDLE_INHALT : "ist Bundle von"
     PRODUKT ||--o{ BUNDLE_INHALT : "ist enthalten in"
     PRODUKT |o--o{ EREIGNIS : "betrifft"
+
+    FAQ {
+        bigint faq_id PK
+        text frage
+        text antwort
+        int reihenfolge
+        boolean ist_kondition
+        text status
+    }
+    AKTIONSBANNER {
+        bigint banner_id PK
+        text text
+        text link
+        timestamptz sichtbar_von
+        timestamptz sichtbar_bis
+        text status
+    }
 
     FIRMA {
         int firma_id PK
@@ -499,6 +573,10 @@ werden aber wie ein Beleg festgehalten.
 
 ## Entscheidungen
 
+- 14.12.2026 (Tag 56): Mini-CMS im Admin-Bereich. Neue Tabellen `faq` (löst die feste FAQ in `service/faq.html` ab,
+  Status Entwurf/veröffentlicht, Markierung `ist_kondition` für den bestehenden Link `#konditionen`) und
+  `aktionsbanner` (Hinweistext mit Gültigkeitszeitraum für die Startseite). Pflege vorerst nur über die Rolle
+  `admin`, da es noch keine eigene Rolle „Redaktion“ gibt.
 - 07.12.2026 (Tag 51): A/B-Test im Shop. Neue optionale Spalte `ereignis.variante` (`A` oder `B`), Zuteilung erst nach
   der Einwilligung, gespeichert im localStorage `klarwerk-variante` und nach „Ablehnen“ gelöscht.
   `ereignis_erfassen` bekommt den Wert `variante`, `statistik(tage)` liefert zusätzlich `je_variante`.
@@ -516,6 +594,8 @@ werden aber wie ein Beleg festgehalten.
 
 ## Offene Fragen
 
+- Soll später eine eigene Rolle „Redaktion“ dazukommen (schreibt Entwürfe für `faq`/`aktionsbanner`, veröffentlicht
+  aber nicht selbst)? Aktuell pflegt nur `admin`.
 - Soll die Verwaltungsseite die Bestellungen anzeigen und den Status ändern können? (später)
 - Sollen Ergebnisse des Reifegrad-Tests und Anfragen zum Erstgespräch gespeichert werden? Dann kämen eigene Tabellen dazu (Entscheidung beim Thema Tracking).
 - Bonus Tag 50: Welche Ereignisse kommen zusätzlich dazu (z. B. Reifegrad-Test begonnen und abgeschlossen,

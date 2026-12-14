@@ -8,12 +8,12 @@
   <meta name="robots" content="noindex">
   <title>Fragen und Antworten – Klarwerk AI (Demo-Shop)</title>
   <meta name="description" content="Häufige Fragen zu Ablauf, Zahlung, Daten und Rücktritt. Alle Inhalte sind erfunden.">
-  <link rel="stylesheet" href="../css/klarwerk.css?v=2026-12-14">
+  <link rel="stylesheet" href="../css/klarwerk.css?v=2026-12-14-3">
   <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
   <script src="../js/vendor/supabase-2.120.0.js" defer></script>
-  <script src="../js/supabase-config.js?v=2026-12-14" defer></script>
-  <script src="../js/app.js?v=2026-12-14" defer></script>
-  <script src="../js/chat.js?v=2026-12-14" defer></script>
+  <script src="../js/supabase-config.js?v=2026-12-14-3" defer></script>
+  <script src="../js/app.js?v=2026-12-14-3" defer></script>
+  <script src="../js/chat.js?v=2026-12-14-3" defer></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -54,48 +54,8 @@
     </section>
     <section class="service">
       <div class="wrap">
-        <details>
-          <summary>Wer ist mein Ansprechpartner?</summary>
-          <div><p>Jedes Projekt hat eine verantwortliche Person aus unserem Team. Sie lernen sie im Kick-off kennen und erreichen sie bis zum Ende der Nachbetreuung direkt.</p></div>
-        </details>
-        <details>
-          <summary>Kann ich Pakete kombinieren?</summary>
-          <div><p>Ja. Zum Einstieg empfehlen wir den KI-Startworkshop, danach die Pakete in dieser Reihenfolge: Strategie, Governance, Automatisierung, Agenten &amp; BI, Head of AI. Für drei Kombinationen gibt es <a href="../index.html#bundles-titel">Bundles</a> mit rund 5 Prozent Ersparnis. Zur Anrechnung des Workshops siehe <a href="../orientierung/potenzial-check.html">Angebot KI-Startworkshop</a>.</p></div>
-        </details>
-        <details id="konditionen" data-konditionen>
-          <summary>Was passiert nach dem Head-of-AI-Paket?</summary>
-          <div><p>Nach den 3 Monaten Mindestlaufzeit läuft das Paket monatlich weiter. Sie können mit 30 Tagen Frist zum Monatsende kündigen, frühestens zum Ende der Mindestlaufzeit.</p></div>
-        </details>
-        <details>
-          <summary>Vertraulichkeit und Daten</summary>
-          <div><ul>
-            <li>Auf Wunsch unterzeichnen wir vorab eine Vertraulichkeitsvereinbarung (NDA).</li>
-            <li>Wir arbeiten mit Testdaten oder anonymisierten Daten. Personenbezogene Daten sind nicht nötig.</li>
-            <li>Bei Bedarf schließen wir einen Auftragsverarbeitungsvertrag nach DSGVO.</li>
-          </ul></div>
-        </details>
-        <details data-konditionen>
-          <summary>Zahlung und Rechnung</summary>
-          <div><ul>
-            <li>Alle Preise verstehen sich zzgl. MwSt.</li>
-            <li>Die Rechnung für ein Paket folgt nach dem Kick-off, zahlbar in 14 Tagen.</li>
-            <li>Das Head-of-AI-Paket wird monatlich abgerechnet.</li>
-            <li>Für den KI-Startworkshop gelten die <a href="../orientierung/potenzial-check.html">Konditionen im Angebot</a>.</li>
-            <li>Im Demo-Shop gibt es keine Bezahlfunktion.</li>
-          </ul></div>
-        </details>
-        <details>
-          <summary>Was nicht enthalten ist</summary>
-          <div><ul>
-            <li>Programmierung und technische Umsetzung, die über den beschriebenen Paketumfang hinausgehen.</li>
-            <li>Rechtsberatung: Die Berichte geben Hinweise, ersetzen aber keine anwaltliche Prüfung.</li>
-            <li>Garantie bestimmter Einspar- oder Umsatzeffekte: Nutzenangaben sind Schätzungen.</li>
-          </ul></div>
-        </details>
-        <details data-konditionen>
-          <summary>Rücktritt</summary>
-          <div><p>Pakete können Sie bis 7 Tage vor Projektstart kostenlos stornieren, danach berechnen wir anteilig. Für den KI-Startworkshop gelten die <a href="../orientierung/potenzial-check.html">Konditionen im Angebot</a>.</p></div>
-        </details>
+        <p class="form-meldung service-faq-hinweis" id="faq-hinweis" role="status">Fragen werden geladen …</p>
+        <div id="faq-liste"></div>
 
         <p class="weiter"><a class="btn" href="../index.html#kontakt">Erstgespräch anfragen</a><a class="btn btn-zweit" href="index.html">Zurück zum Service</a></p>
       </div>

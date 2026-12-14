@@ -4,6 +4,7 @@
    3. Warenkorb-Seite (warenkorb.html): Liste, Mengen, Summen, Demo-Bestellung. Es wird nichts bestellt.
    4. Produkte aus der Datenbank (Startseite, Produktseiten, Warenkorb): Preise, Laufzeiten, nur aktive Produkte.
    5. Statistik (alle Seiten): Banner zur Einwilligung, „Datenschutz-Einstellungen“ im Fuß, Ereignisse nur nach „Annehmen“.
+   6. Inhalte aus der Datenbank: FAQ (service/faq.html) und Aktionsbanner (Startseite), nur veröffentlichte Einträge.
    Außerdem: Kopf-Link „Anmelden“ / „Mein Konto“ (alle Seiten).
    Jeder Teil läuft nur, wenn seine Elemente auf der Seite vorhanden sind. */
 (function () {
@@ -896,4 +897,63 @@
   zeigeVariante();
   if (wahl === "ja") zaehleAufruf();
   else if (wahl === null) zeigeBanner(false);
+
+  /* 6 · Inhalte aus der Datenbank (FAQ, Aktionsbanner), Tag 56
+     Läuft nur, wenn die jeweiligen Container auf der Seite vorhanden sind und die Datenbank erreichbar ist (db, Abschnitt 4).
+     Besucher sehen nur veröffentlichte Einträge (RLS in supabase/cms.sql). Das Feld ist_kondition markiert Fragen zu
+     Zahlung, Rücktritt und Kündigung für den Anker #konditionen (siehe „Link auf #konditionen“ weiter oben). */
+  var faqListe = document.getElementById("faq-liste");
+  if (faqListe && db) {
+    var faqHinweis = document.getElementById("faq-hinweis");
+    db.from("faq").select("frage, antwort, ist_kondition").eq("status", "veroeffentlicht").order("reihenfolge", { ascending: true })
+      .then(function (antwort) {
+        if (antwort.error || !Array.isArray(antwort.data)) {
+          if (faqHinweis) { faqHinweis.textContent = "Die Fragen konnten nicht geladen werden. Bitte laden Sie die Seite später erneut."; faqHinweis.classList.add("fehler"); }
+          return;
+        }
+        var ersteKondition = true;
+        antwort.data.forEach(function (f) {
+          var details = document.createElement("details");
+          if (f.ist_kondition) {
+            details.setAttribute("data-konditionen", "");
+            if (ersteKondition) { details.id = "konditionen"; ersteKondition = false; }
+          }
+          var summary = document.createElement("summary");
+          summary.textContent = f.frage;
+          details.appendChild(summary);
+          var inhalt = document.createElement("div");
+          var p = document.createElement("p");
+          p.textContent = f.antwort;
+          inhalt.appendChild(p);
+          details.appendChild(inhalt);
+          faqListe.appendChild(details);
+        });
+        if (faqHinweis) faqHinweis.textContent = antwort.data.length ? "" : "Es gibt noch keine Fragen.";
+        window.dispatchEvent(new Event("hashchange")); // öffnet #konditionen, falls der Link so aufgerufen wurde
+      }, function () {
+        if (faqHinweis) { faqHinweis.textContent = "Keine Verbindung zur Datenbank."; faqHinweis.classList.add("fehler"); }
+      });
+  }
+
+  var bannerFeld = document.getElementById("aktionsbanner");
+  if (bannerFeld && db) {
+    var jetzt = new Date().toISOString();
+    db.from("aktionsbanner").select("text, link, sichtbar_bis").eq("status", "veroeffentlicht")
+      .lte("sichtbar_von", jetzt).gte("sichtbar_bis", jetzt).order("sichtbar_bis", { ascending: true }).limit(1)
+      .then(function (antwort) {
+        if (antwort.error || !antwort.data || !antwort.data.length) return;
+        var b = antwort.data[0];
+        var text = document.getElementById("aktionsbanner-text");
+        text.textContent = "";
+        if (b.link) {
+          var a = document.createElement("a");
+          a.href = b.link;
+          a.textContent = b.text;
+          text.appendChild(a);
+        } else {
+          text.textContent = b.text;
+        }
+        bannerFeld.hidden = false;
+      }, function () { /* ohne Verbindung bleibt der Banner einfach verborgen */ });
+  }
 })();

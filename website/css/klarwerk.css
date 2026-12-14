@@ -1000,6 +1000,32 @@
       .admin-tabelle td[data-label=""] { display: block; padding-top: 8px; }
     }
 
+    /* ===== 21b · Verwaltung: Mini-CMS für Inhalte (FAQ, Aktionsbanner) (14.12.2026) ===== */
+    .admin-frage, .admin-banner-text, .admin-banner-link, .admin-banner-von, .admin-banner-bis,
+    .inhalte-tabelle input[type=text], .inhalte-tabelle input[type=datetime-local], .admin-neu input {
+      width: 100%; min-height: 44px; font: inherit; color: var(--text); background: var(--weiss);
+      border: 1px solid var(--text-leise); border-radius: 4px; padding: 8px 10px;
+    }
+    .admin-antwort, .admin-neu textarea {
+      width: 100%; min-height: 72px; resize: vertical; font: inherit; color: var(--text);
+      background: var(--weiss); border: 1px solid var(--text-leise); border-radius: 4px; padding: 8px 10px;
+    }
+    .admin-reihenfolge { width: 6em; }
+    .admin-status, .admin-neu select {
+      min-height: 44px; font: inherit; color: var(--text); background: var(--weiss);
+      border: 1px solid var(--text-leise); border-radius: 4px; padding: 8px 10px;
+    }
+    .inhalte-tabelle input:focus-visible, .inhalte-tabelle textarea:focus-visible,
+    .inhalte-tabelle select:focus-visible, .admin-neu input:focus-visible,
+    .admin-neu textarea:focus-visible, .admin-neu select:focus-visible {
+      outline: 3px solid var(--aktion); outline-offset: 1px;
+    }
+    .inhalte-tabelle .btn-zweit + .btn-zweit { margin-top: 8px; }
+    .admin-neu-titel { font-size: 20px; margin: 32px 0 12px; }
+    .admin-neu { display: grid; gap: 14px; max-width: 640px; margin-bottom: 40px; }
+    .admin-neu .feld label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .admin-neu-schmal { max-width: 220px; }
+
     /* ===== 22 · Warenkorb: Rechnungsangaben (body.seite-warenkorb) (02.12.2026) ===== */
     .seite-warenkorb .korb-rechnung { margin-top: 32px; }
     .korb-demo-hinweis { font-weight: 600; }
@@ -1247,4 +1273,11 @@
       .chat-fenster { right: 8px; left: 8px; width: auto; max-width: none; bottom: calc(var(--chat-unten, 0px) + 8px);
         max-height: calc(100vh - var(--chat-unten, 0px) - 16px); max-height: calc(100dvh - var(--chat-unten, 0px) - 16px); }
     }
+
+    /* ===== 32 · Mini-CMS: Aktionsbanner (Startseite) und FAQ aus der Datenbank (Tag 56, 14.12.2026) ===== */
+    .aktionsbanner { background: #E4ECF7; border-bottom: 1px solid var(--linie); }
+    .aktionsbanner .wrap { padding: 12px 20px; border-left: 8px solid var(--aktion); }
+    .aktionsbanner p { margin: 0; font-weight: 600; }
+    .aktionsbanner a { color: var(--aktion); }
+    .service-faq-hinweis.fehler { color: #9B1C1C; font-weight: 600; }
     @media print { .chat-knopf, .chat-fenster { display: none; } }
