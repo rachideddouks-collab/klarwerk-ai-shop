@@ -42,7 +42,7 @@ dem Code prüfbar.
 |---|---|
 | Supabase-Region Europa/Frankfurt | ✅ laut Datenschutzerklärung: „Rechenzentrum in der EU (Frankfurt am Main)“ |
 | Registrieren, Anmelden, Mein Konto, Abmelden | ⚠️ Anmelden/Mein Konto/Abmelden funktionieren; **Registrieren ist seit 08.12.2026 öffentlich abgeschaltet** (gleicher Grund wie oben), nur bestehende Konten können sich anmelden |
-| Zwei Testkonten (Kunde, admin) | ❔ nicht aus dem Code prüfbar – das liegt in deiner Supabase Auth, bitte selbst bestätigen |
+| Zwei Testkonten (Kunde, admin) | ✅ geprüft (14.12.2026, lokale Vorschau): `test@klarwerk.example` (Admin) sieht „Zur Verwaltung“ und hat Zugriff auf `admin.html`; `kunde-test@klarwerk.example` (Kunde) sieht den Link nicht, `admin.html` zeigt „Kein Zugriff“ |
 | Nur Project URL und Publishable Key im Code | ✅ `js/supabase-config.js` enthält nur `sb_publishable_…` und die URL, kein Secret Key |
 
 ## 5 · Statistik und Einwilligung
@@ -88,9 +88,8 @@ dem Code prüfbar.
 
 ## Offene Punkte
 
-1. **Zwei Testkonten (Kunde, admin):** Kann ich nicht aus dem Code prüfen – bitte in Supabase Auth selbst bestätigen.
-2. **Registrieren und Demo-Bestellung öffentlich abgeschaltet** seit 08.12.2026, bis Name/Anschrift der
+1. **Registrieren und Demo-Bestellung öffentlich abgeschaltet** seit 08.12.2026, bis Name/Anschrift der
    verantwortlichen Person in Impressum und Datenschutzerklärung eingetragen sind (bekannte, dokumentierte
    Einschränkung, keine neue Lücke).
-3. **„inkl. MwSt.“/Versandhinweis** gilt für den in der Vorlage angenommenen B2C-Shop mit Versand; Klarwerk ist
+2. **„inkl. MwSt.“/Versandhinweis** gilt für den in der Vorlage angenommenen B2C-Shop mit Versand; Klarwerk ist
    bewusst ein B2B-Beratungsshop mit Nettopreisen – diese Checklistenpunkte passen nicht auf dieses Geschäftsmodell.
