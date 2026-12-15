@@ -1246,6 +1246,13 @@
     .chat-formular textarea::placeholder { color: var(--text-leise); }
     .chat-formular textarea:focus-visible { outline: 3px solid var(--aktion); outline-offset: 1px; }
     .chat-eingabezeile .btn { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 48px; padding: 0 16px; margin: 0; }
+    /* Spracheingabe (Tag 57): eigener Rahmenknopf, aktiv während der Browser zuhört */
+    .chat-mikrofon {
+      flex: none; width: 48px; min-height: 48px; padding: 0; margin: 0;
+      background: #fff; color: var(--marke); border: 1px solid var(--text-leise); border-radius: 4px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .chat-mikrofon-aktiv { background: var(--aktion); color: #fff; border-color: var(--aktion); }
     .chat-zaehler { margin: 4px 0 0; max-width: none; text-align: right; font-size: 14px; color: var(--text-leise); }
     /* Kontaktformular als Karte im Verlauf (Tag 54): weiß wie eine Antwort, „Anfrage senden“ gefüllt, „Abbrechen“ mit Rahmen */
     .chat-reihe-karte { max-width: none; }

@@ -7,7 +7,11 @@
    Seit 11.12.2026 (Tag 54): Antwortet der Assistent mit aktion „kontaktformular“ oder wählt man
    „Mit einem Menschen sprechen“, erscheint eine Formular-Karte im Verlauf. Gespeichert wird die Anfrage
    (über dieselbe Funktion, Tabelle kontaktanfrage) nur in der lokalen Vorschau; öffentlich zeigt die Karte
-   nur die Beispieladresse. */
+   nur die Beispieladresse.
+   Seit 15.12.2026 (Tag 57): Mikrofon-Knopf neben dem Eingabefeld nutzt die Spracherkennung des Browsers
+   (SpeechRecognition, siehe docs/Tag57-Plan-Sprachfunktion.md). Der erkannte Text kommt nur ins Eingabefeld,
+   gesendet wird weiter per Hand; es wird kein Audio gespeichert oder an Supabase geschickt. Ohne
+   Unterstützung im Browser bleibt der Knopf verborgen, Tippen funktioniert unverändert. */
 (function () {
   "use strict";
 
@@ -84,7 +88,7 @@
     '<path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var hinweisText = el("p", { id: "chat-hinweis" },
     "Sie chatten mit einer KI, Antworten können Fehler enthalten. Bitte keine persönlichen Daten eingeben. " +
-    "Der Chat wird 30 Tage gespeichert. ");
+    "Bei der Spracheingabe kann Ihr Browser Ihre Stimme an seinen Anbieter senden. Der Chat wird 30 Tage gespeichert. ");
   var dsLink = document.querySelector('footer a[href$="datenschutz.html"]');
   if (dsLink) hinweisText.appendChild(el("a", { href: dsLink.getAttribute("href") + "#chat" }, "Datenschutz"));
   hinweis.appendChild(hinweisText);
@@ -106,8 +110,37 @@
   var senden = el("button", { type: "submit", "class": "btn" }, "Senden");
   senden.insertAdjacentHTML("beforeend", '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18">' +
     '<path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  // Spracheingabe: nutzt nur die eingebaute Spracherkennung des Browsers, kein Fremddienst (Tag 57)
+  var SpracherkennungKlasse = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var mikrofon = el("button", { type: "button", "class": "chat-mikrofon", "aria-label": "Frage einsprechen" });
+  mikrofon.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18">' +
+    '<path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z" fill="none" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M6 11v1a6 6 0 0 0 12 0v-1M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  if (SpracherkennungKlasse) {
+    var erkennung = new SpracherkennungKlasse();
+    erkennung.lang = "de-DE";
+    erkennung.interimResults = false;
+    var hoert = false;
+    erkennung.addEventListener("result", function (e) {
+      var text = e.results[0][0].transcript;
+      eingabe.value = (eingabe.value ? eingabe.value + " " : "") + text;
+      eingabe.dispatchEvent(new Event("input"));
+      eingabe.focus();
+    });
+    erkennung.addEventListener("end", function () { hoert = false; mikrofon.classList.remove("chat-mikrofon-aktiv"); });
+    erkennung.addEventListener("error", function () { hoert = false; mikrofon.classList.remove("chat-mikrofon-aktiv"); });
+    mikrofon.addEventListener("click", function () {
+      if (hoert) { erkennung.stop(); return; }
+      hoert = true;
+      mikrofon.classList.add("chat-mikrofon-aktiv");
+      erkennung.start();
+    });
+  } else {
+    mikrofon.hidden = true;
+  }
   var zeile = el("div", { "class": "chat-eingabezeile" });
   zeile.appendChild(eingabe);
+  zeile.appendChild(mikrofon);
   zeile.appendChild(senden);
   var zaehler = el("p", { id: "chat-zaehler", "class": "chat-zaehler" }, "0 / " + MAX_ZEICHEN);
   formular.appendChild(label);
